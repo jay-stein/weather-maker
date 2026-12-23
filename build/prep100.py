@@ -34,11 +34,40 @@ def numbers(x,d,k):
     prof=np.nanmean(x,0);pk=np.argmax(prof);pk=(pk+0.5*(prof[pk-1]-prof[(pk+1)%48])/(prof[pk-1]-2*prof[pk]+prof[(pk+1)%48]))/2
     return dict(max=M(mx),min=M(mn),sdmax=M(ax,np.nanstd),sdmin=M(an,np.nanstd),skmax=M(ax,skew),skmin=M(an,skew),lag=lag,drop=M(ax-q,skew),
         lat=S.lat[k],peak=pk,yearsd=sd)
-cities={};lib=[];mets=[];states=[];off=0;metaL=[]
+RAIN=json.load(open(R+'/build/rain.json'));RAIN['cairo']=dict(mm=[4,7,12,2,2,0,0,2,0,5,10,11],wet=[1.2,1.3,1,.6,.4,0,0,.1,0,.7,1.2,1.4])   # climatestotravel.com, 1991-2020
+SUN=dict(sydney=2628,melbourne=2373,perth=3230,singapore=2022,tokyo=1877,beijing=2671,delhi=2685,dubai=3509,cairo=3542,nairobi=2492,johannesburg=3124,london=1633,paris=1662,moscow=1901,reykjavik=1326,newyork=2535,losangeles=3254,mexicocity=2555,saopaulo=1894,anchorage=2061)   # hours a year, national normals listed by Wikipedia
+BUMP=np.maximum(0,np.cos((np.arange(48)/2+.25-14.5)/24*2*np.pi));BUMP/=BUMP.max()
+def extras(k,d,sh,x):
+    """Humidity, wind, cloud and rain on the same sun-time days, in eight 3-hour blocks, and how wet each day ranks in its month."""
+    z=np.load(f'{R}/data/e/{k}.npz');o={};m=d.month.to_numpy()-1
+    for v in('dew','wind','cloud','rain'):
+        f=np.roll(z[v].astype(float).ravel(),-sh)
+        if sh>0:f[-sh:]=np.nan
+        elif sh<0:f[:-sh]=np.nan
+        o[v]=f.reshape(-1,48)
+        if v!='rain': o[v][np.isnan(o[v]).sum(1)>12]=np.nan
+    b={v:np.nanmean(o[v].reshape(-1,8,6),2) for v in o};b['rain']=np.nan_to_num(b['rain']);b['cloud']=np.nan_to_num(b['cloud'],nan=.5)
+    tot=np.nansum(o['rain'],1);dep=np.nanmean(x-o['dew'],1);dep=np.where(np.isfinite(dep),dep,np.nanmean(dep))
+    score=np.where(tot>1.2,20+tot,b['cloud'].mean(1)*6-dep*.2);rank=np.zeros(len(d))
+    ok=np.isfinite(x).all(1)
+    for i in range(12):
+        q=(m==i);src=np.sort(score[q&ok]) if (q&ok).any() else np.sort(score[q]);rank[q]=np.searchsorted(src,score[q],side='right')/len(src)
+    return o,b,rank,m
+def extra_numbers(k,o,b,m,d):
+    day=np.nanmean(o['dew'],1);M=lambda v:np.array([np.nanmean(v[m==i]) for i in range(12)])
+    W=np.array([np.nanmean(o['wind'][m==i],0) for i in range(12)]);A=np.column_stack([1-BUMP,BUMP]);w=np.linalg.lstsq(A,W.T,rcond=None)[0]
+    r=dict(dew=M(day),sddew=np.array([np.nanstd(day[m==i]) for i in range(12)]),windlow=w[0],windhigh=w[1],rain=np.array(RAIN[k]['mm'],float),wet=np.array(RAIN[k]['wet'],float))
+    dl=daylight(S.lat[k],d.dayofyear.to_numpy());h=(np.arange(48)+.5)/2;up=(abs(h[None]-12)<dl[:,None]/2);c=np.nan_to_num(o['cloud'],nan=.5);lo,hi=.1,8
+    for _ in range(40):
+        g=(lo+hi)/2;hrs=365.25*((1-c**g)*up).sum(1).mean()/2;lo,hi=(g,hi) if hrs<SUN[k] else (lo,g)
+    r['sun']=np.array([100*((1-c**g)*up)[m==i].sum()/up[m==i].sum() for i in range(12)]);r['sun']=np.minimum(r['sun'],97);return r
+ext=[];cities={};lib=[];mets=[];states=[];off=0;metaL=[]
 for k in S.index:
     x,d,noon,sh=load(k)
     if ODD: x[d.year%2==0]=np.nan
     N=numbers(x,d,k);N['noon']=noon
+    E=extras(k,d,sh,x)
+    if S.page[k]==1: N.update(extra_numbers(k,E[0],E[1],E[3],d))
     cities[k]={a:(np.round(b,3).tolist() if hasattr(b,'tolist') else round(float(b),3)) for a,b in N.items()}
     if k in HELD or np.isnan(x).any(1).mean()>.7: 
         if k not in HELD: print('skip',k)
@@ -49,13 +78,17 @@ for k in S.index:
     ok=np.isfinite(z).all(1);yc=pd.Series(ok).groupby(d.year).sum().sort_values(ascending=False,kind='stable')
     ys=set(yc.index[:LIBYEARS]);ok&=np.isin(d.year,list(ys))
     st=np.column_stack([z[:,47],z[:,36:].mean(1),z[:,24:34].mean(1),z[:,:12].mean(1),pd.Series(z.mean(1)).shift(1),pd.Series(z.mean(1)).rolling(7,min_periods=4).mean()])
-    st=np.vstack([np.full(6,np.nan),st[:-1]]);ok&=np.isfinite(st).all(1);i=np.flatnonzero(ok)
+    st=np.vstack([np.full(6,np.nan),st[:-1]]);ok&=np.isfinite(st).all(1);o,b,rank,_=E;ok&=np.isfinite(b['dew']).all(1)&np.isfinite(b['wind']).all(1);i=np.flatnonzero(ok)
+    dm=np.array([np.nanmean(b['dew'][m==j]) for j in range(12)]);ds=np.array([np.nanstd(b['dew'][m==j].mean(1)) for j in range(12)]);wm=np.array([np.nanmean(b['wind'][m==j],0) for j in range(12)])
+    u8=lambda v,f:np.clip(np.round(v*f),0,255).astype('uint8');pr=np.r_[rank[0],rank[:-1]]
+    ext.append(np.column_stack([u8(rank[i],255),u8(pr[i],255),np.clip(np.round((b['dew'][i]-dm[m[i],None])/ds[m[i],None]*25),-127,127).astype('int8').view('uint8'),u8(b['wind'][i]/wm[m[i]],50),u8(b['cloud'][i],250),u8(np.sqrt(b['rain'][i]),80)]))
     rng=(N['max']-N['min'])[:,None];p=(mu-N['min'][:,None])/rng;w=np.clip(p,0,1)
     q=sd/(w*N['sdmax'][:,None]+(1-w)*N['sdmin'][:,None])
     metaL.append(dict(key=k,start=off,n=len(i),profile=p.round(4).tolist(),scale=q.round(4).tolist()))
     lib.append(np.clip(np.round(z[i]*20),-127,127).astype('int8'));states.append(np.clip(np.round(st[i]*20),-127,127).astype('int8'));mets.append(d.dayofyear.to_numpy()[i]);off+=len(i)
 L=np.vstack(lib);Z=np.vstack(states);D=np.concatenate(mets).astype('<i2')
 open(OUT+'/library.bin','wb').write(D.tobytes()+Z.tobytes()+L.tobytes())
+open(OUT+'/weather.bin','wb').write(np.vstack(ext).tobytes());assert len(np.vstack(ext))==off
 json.dump(dict(days=int(off),cities=metaL),open(OUT+'/library.json','w'),separators=(',',':'))
 json.dump(cities,open(OUT+'/numbers.json','w'),separators=(',',':'))
 print(len(metaL),'cities',off,'days',(L.nbytes+Z.nbytes+D.nbytes)/1e6,'MB; clipped',(abs(L.astype(int))==127).mean())

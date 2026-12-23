@@ -1,11 +1,13 @@
-/* The 100-number temperature model.
+/* The weather model.
  *
- * A city is 8 numbers for each month plus 4 for the whole year. Everything else
+ * A city is 8 temperature numbers for each month, 7 more for humidity, rain, wind and
+ * sunshine, and 4 for the whole year. Everything else
  * comes from a library of day patterns shared by all cities. To simulate a month,
  * the engine finds the months elsewhere in the world whose numbers look most like
  * it, and borrows how their weather moves from day to day and hour to hour. The
  * borrowed patterns are in units of "how unusual", so they are rescaled to the
- * city's own averages and spread.
+ * city's own averages and spread. Humidity, cloud, wind and rain are borrowed from the
+ * same real day as the temperature, which is what makes them hang together.
  *
  * Works in a browser (window.Engine) and in Node (module.exports).
  */
@@ -15,6 +17,11 @@
   const MID = []; LEN.reduce((s, n) => (MID.push(s + n / 2), s + n), 0);
   const NEAR = 8;          // similar city-months to borrow from
   const NEIGHBOURS = 30;   // similar days to choose tomorrow from
+  const COLS = 34;         // weather bytes per library day: 2 wetness ranks, then dew point, wind, cloud, rain (8 each)
+  const RANK_WEIGHT = 4; // how much yesterday's wetness matters when choosing today
+  const HEAVY = 1.4;       // how far the wettest days reach beyond an ordinary wet day
+  const HEAVY_MEAN = 1.2422; // gamma(1 + HEAVY)
+  const BUMP = Array.from({ length: 48 }, (_, h) => Math.max(0, Math.cos((h / 2 + 0.25 - 14.5) / 24 * 2 * Math.PI)));
   const MONTHLY = ["max", "min", "sdmax", "sdmin", "skmax", "skmin", "lag", "drop"];
 
   // ---- random numbers with a seed ----
@@ -47,7 +54,7 @@
   }
 
   // ---- the shared library ----
-  function openLibrary(meta, buffer, numbers) {
+  function openLibrary(meta, buffer, numbers, weatherBuffer) {
     const n = meta.days, doy = new Int16Array(buffer, 0, n), state = new Int8Array(buffer, 2 * n, 6 * n), z = new Int8Array(buffer, 8 * n, 48 * n);
     const months = [];
     for (const c of meta.cities) {
@@ -56,7 +63,7 @@
       for (let m = 0; m < 12; m++) if (rows[m].length > 60) months.push({ key: c.key, m, rows: rows[m], profile: c.profile[m], scale: c.scale[m], f: features(numbers[c.key], m) });
     }
     const size = months[0].f.length, sd = Array.from({ length: size }, (_, k) => { const v = months.map(x => x.f[k]), a = v.reduce((s, x) => s + x, 0) / v.length; return Math.sqrt(v.reduce((s, x) => s + (x - a) ** 2, 0) / v.length); });
-    return { months, sd, state, z };
+    return { months, sd, state, z, w: weatherBuffer ? new Uint8Array(weatherBuffer) : null };
   }
   const WEIGHT = [1, 1, 1, 1.5, 1, 1.5, 1.5, 1.2, 0.7, 0.5];
   function features(c, m) {
@@ -96,12 +103,12 @@
    * correct any drift of the average maximum and minimum away from the city's numbers.
    * city: {max, min, sdmax, sdmin, skmax, skmin, lag, drop (12 each), lat, peak, yearsd, noon}
    * exclude: a library city not to borrow from (a city never borrows its own days).
-   * trim: {max, min} saved from an earlier practice run of the same city, to skip it.
+   * trim: what an earlier practice run of the same city found, to skip it.
    */
   function prepare(lib, city, exclude, trim, practice = 40) {
     const plans = []; for (let m = 0; m < 12; m++) plans.push(plan(lib, city, m, exclude));
     const ready = { lib, city, plans, trimMax: new Array(12).fill(0), trimMin: new Array(12).fill(0) };
-    if (trim) { ready.trimMax = trim.max; ready.trimMin = trim.min; return ready; }
+    if (trim) { ready.trimMax = trim.max; ready.trimMin = trim.min; ready.wet = trim.wet; return ready; }
     const got = simulate(Object.assign({}, ready, { city: Object.assign({}, city, { yearsd: 0 }) }), { year: 2001, years: practice, seed: 99 });
     const sum = [0, 1].map(() => new Float64Array(12)), n = new Float64Array(12);
     for (let t = 0; t < got.days; t++) {
@@ -115,30 +122,62 @@
       return out;
     };
     ready.trimMax = smooth(sum[0], city.max); ready.trimMin = smooth(sum[1], city.min);
+    if (lib.w && city.rain) ready.wet = practiseWeather(lib, city, got.rows);
     return ready;
   }
 
+  // From the practice days: how the borrowed wetness ranks are spread, the drift of dew point and
+  // wind, and the power that turns reported cloud into the city's own share of sunshine.
+  function practiseWeather(lib, city, rows) {
+    const out = { rank: [], dew: [], wind: [], power: [] }, by = Array.from({ length: 12 }, () => []);
+    rows.forEach((r, t) => by[new Date(Date.UTC(2001, 0, 1) + t * 864e5).getUTCMonth()].push(r * COLS));
+    by.forEach((list, m) => {
+      const ranks = list.map(r => lib.w[r]).sort((a, b) => a - b), at = q => ranks[Math.min(ranks.length - 1, Math.floor(q * ranks.length))];
+      out.rank.push(Array.from({ length: 41 }, (_, i) => at(i / 40)));
+      let dew = 0, wind = 0; for (const r of list) for (let b = 2; b < 10; b++) { dew += (lib.w[r + b] << 24 >> 24) / 25; wind += lib.w[r + b + 8] / 50; }
+      out.dew.push(+(dew / list.length / 8).toFixed(3)); out.wind.push(+(wind / list.length / 8).toFixed(3));
+      const half = daylight(city.lat, MID[m]) / 2, share = Array.from({ length: 8 }, (_, b) => Math.max(0, Math.min(12 + half, b * 3 + 3) - Math.max(12 - half, b * 3))), all = share.reduce((a, b) => a + b, 0) * list.length;
+      let lo = 0.05, hi = 20;
+      for (let k = 0; k < 30; k++) {
+        const g = Math.sqrt(lo * hi); let sun = 0;
+        for (const r of list) for (let b = 0; b < 8; b++) if (share[b]) sun += share[b] * (1 - Math.pow(Math.min(1, lib.w[r + 18 + b] / 250), g));
+        if (100 * sun < city.sun[m] * all) lo = g; else hi = g;
+      }
+      out.power.push(+Math.sqrt(lo * hi).toFixed(3));
+    });
+    return out;
+  }
+
   /* Simulate whole calendar years from a prepared city.
-   * options: {year, years, seed, warmMax, warmMin (12 each, deg C added to days / nights)}
-   * Returns {values: Float32Array of 48 per day, days}. Local standard time, no daylight saving.
-   * The same seed gives the same weather whatever the warming, so years can be compared.
+   * options: {year, years, seed,
+   *   warmMax, warmMin      12 each, deg C added to days and nights
+   *   spreadMax, spreadMin  12 each, multiply how far days and nights stray from usual
+   *   rain, wetDays         12 each, multiply the rain total and the number of wet days
+   *   lean                  above 0, borrow more often from wet days; below 0, from dry ones
+   *   sun, wind             multiply the clearness of the sky and the wind speed
+   *   humid                 shift of relative humidity (about 25 points per 1 at middling humidity)}
+   * Returns {days, rows, values (deg C), and if the library has weather: humidity (%), rain (mm in the
+   * half hour), wind (m/s), solar (W/m2), cloud (0 to 1)}: Float32Arrays of 48 per day.
+   * Local standard time, no daylight saving. The same seed gives the same weather whatever the
+   * warming, so years can be compared.
    */
   function simulate(ready, options) {
-    const { lib, city, plans } = ready, o = Object.assign({ year: 2025, years: 1, seed: 1 }, options), u = random(o.seed * 7919 + 13);
-    // warming moves the averages only: patterns are chosen from the city's own numbers
-    const addMax = ready.trimMax.map((v, m) => v + (o.warmMax ? o.warmMax[m] : 0)), addMin = ready.trimMin.map((v, m) => v + (o.warmMin ? o.warmMin[m] : 0));
-    const mean = [], spread = [];
+    const { lib, city, plans } = ready, o = Object.assign({ year: 2025, years: 1, seed: 1, lean: 0, sun: 1, wind: 1, humid: 0 }, options), u = random(o.seed * 7919 + 13);
+    const one = new Array(12).fill(1), zero = new Array(12).fill(0), warmMax = o.warmMax || zero, warmMin = o.warmMin || zero, swellMax = o.spreadMax || one, swellMin = o.spreadMin || one;
+    const mean = [], spread = [], mean0 = [], spread0 = [];      // with and without the changes asked for
     for (let h = 0; h < 48; h++) {
-      mean.push(knots(plans.map((p, m) => p.mean[h] + addMin[m] + Math.max(0, Math.min(1, (p.mean[h] - city.min[m]) / (city.max[m] - city.min[m]))) * (addMax[m] - addMin[m]))));
-      spread.push(plans.map(p => p.spread[h]));
+      const top = plans.map((p, m) => Math.max(0, Math.min(1, (p.mean[h] - city.min[m]) / (city.max[m] - city.min[m]))));
+      const usual = plans.map((p, m) => p.mean[h] + ready.trimMin[m] + top[m] * (ready.trimMax[m] - ready.trimMin[m]));
+      mean0.push(knots(usual)); mean.push(knots(usual.map((v, m) => v + warmMin[m] + top[m] * (warmMax[m] - warmMin[m]))));
+      spread0.push(plans.map(p => p.spread[h])); spread.push(plans.map((p, m) => p.spread[h] * (swellMin[m] + top[m] * (swellMax[m] - swellMin[m]))));
     }
     const start = Date.UTC(o.year, 0, 1), days = Math.round((Date.UTC(o.year + o.years, 0, 1) - start) / 864e5), warm = 20, total = days + warm + 2;
-    const out = new Float32Array(total * 48);
+    const out = new Float32Array(total * 48), base = new Float32Array(total * 48), chosenRow = new Int32Array(total); let wetness = 0.5;
     const rho = Math.exp(-1 / 180), lagAvg = city.lag.reduce((a, b) => a + b, 0) / 12;
     const v = city.sdmax.reduce((s, x, m) => s + ((x + city.sdmin[m]) / 2.4) ** 2, 0) / 12 * (1 + lagAvg) / (1 - lagAvg) / 365;
     const slowSd = Math.sqrt(Math.max(0, city.yearsd ** 2 - v) / 0.564); let slow = slowSd * u.normal();
     let s = new Float64Array(6), hist = [0, 0, 0, 0, 0, 0, 0];
-    const best = new Float64Array(NEIGHBOURS), who = new Int32Array(NEIGHBOURS), slot = new Int32Array(NEIGHBOURS), pred = new Float64Array(48), day = new Float64Array(48);
+    const best = new Float64Array(NEIGHBOURS), who = new Int32Array(NEIGHBOURS), slot = new Int32Array(NEIGHBOURS), odds = new Float64Array(NEIGHBOURS), pred = new Float64Array(48), day = new Float64Array(48);
     for (let t = 0; t < total; t++) {
       const date = new Date(start + (t - warm - 1) * 864e5), doy = Math.round((date - Date.UTC(date.getUTCFullYear(), 0, 1)) / 864e5) + 1;
       const [i, j, f] = blend(doy), p = plans[u() < f ? j : i];     // near a month's edge, draw from either month
@@ -147,39 +186,112 @@
       for (let q = 0; q < p.rows.length; q++) {
         const r = 6 * p.rows[q]; let d = 0;
         for (let k = 0; k < 6; k++) { const e = lib.state[r + k] / 20 - s[k]; d += e * e; }
+        if (lib.w) { const e = lib.w[p.rows[q] * COLS + 1] / 255 - wetness; d += RANK_WEIGHT * e * e; }
         if (count === NEIGHBOURS && d >= best[count - 1]) continue;
         let k = count < NEIGHBOURS ? count++ : count - 1;
         while (k > 0 && best[k - 1] > d) { best[k] = best[k - 1]; who[k] = who[k - 1]; slot[k] = slot[k - 1]; k--; }
         best[k] = d; who[k] = p.rows[q]; slot[k] = q;
       }
       for (let h = 0; h < 48; h++) { let a = p.B[0][h]; for (let k = 0; k < 6; k++) a += p.B[k + 1][h] * s[k]; pred[h] = a; }
-      let share = 0; for (let q = 0; q < count; q++) share += p.rw[slot[q]] / (q + 3);
+      let share = 0;
+      for (let q = 0; q < count; q++) { odds[q] = p.rw[slot[q]] / (q + 3) * (o.lean ? Math.exp(o.lean * (lib.w[who[q] * COLS] / 255 - 0.5)) : 1); share += odds[q]; }
       let least = Infinity, chosen = null;
       for (let tries = 0; tries < 12 && least > 0; tries++) {
         // nearer days are likelier, and so are days from the closer-matching months
         let pickAt = u() * share, r = who[0];
-        for (let q = 0; q < count; q++) { pickAt -= p.rw[slot[q]] / (q + 3); if (pickAt <= 0) { r = who[q]; break; } }
+        for (let q = 0; q < count; q++) { pickAt -= odds[q]; if (pickAt <= 0) { r = who[q]; break; } }
         let over = 0;
         for (let h = 0; h < 48; h++) {
           let a = p.B[0][h]; for (let k = 0; k < 6; k++) a += p.B[k + 1][h] * lib.state[6 * r + k] / 20;
           day[h] = pred[h] + lib.z[48 * r + h] / 20 - a;
           over = Math.max(over, day[h] - p.hi, p.lo - day[h]);
         }
-        if (over < least) { least = Math.max(0, over); chosen = Float64Array.from(day); }
+        if (over < least) { least = Math.max(0, over); chosen = Float64Array.from(day); chosenRow[t] = r; }
       }
       slow = rho * slow + slowSd * Math.sqrt(1 - rho * rho) * u.normal();
       let e = 0, a = 0, n = 0, all = 0;
       for (let h = 0; h < 48; h++) {
         const x = chosen[h]; all += x; if (h >= 36) e += x; if (h >= 24 && h < 34) a += x; if (h < 12) n += x;
         out[t * 48 + h] = mean[h][i] * (1 - f) + mean[h][j] * f + (spread[h][i] * (1 - f) + spread[h][j] * f) * x + slow;
+        base[t * 48 + h] = mean0[h][i] * (1 - f) + mean0[h][j] * f + (spread0[h][i] * (1 - f) + spread0[h][j] * f) * x + slow;
       }
+      if (lib.w) wetness = lib.w[chosenRow[t] * COLS] / 255;
       hist.push(all / 48); hist.shift();
       s = Float64Array.of(chosen[47], e / 12, a / 10, n / 12, hist[5], hist.reduce((x, y) => x + y, 0) / 7);
     }
     const shift = Math.round((city.noon - 12) * 2), from = (warm + 1) * 48 - shift;    // sun time to clock time
-    return { values: out.slice(from, from + days * 48), days };
+    const cut = v => v.slice(from, from + days * 48), result = { values: cut(out), days, rows: chosenRow.slice(warm + 1, warm + 1 + days) };
+    if (ready.wet) { const w = weather(ready, o, start - (warm + 1) * 864e5, chosenRow, out, base); for (const k in w) result[k] = cut(w[k]); }
+    return result;
   }
 
-  const api = { MONTHLY, openLibrary, prepare, simulate, random, daylight };
+  // Humidity, rain, wind and sun from the days that were chosen for their temperature.
+  function weather(ready, o, start, rows, temp, base) {
+    const { lib, city, wet } = ready, W = lib.w, total = rows.length, n = total * 48, u = random(o.seed * 104729 + 7), one = new Array(12).fill(1);
+    const dewZ = new Float32Array(total * 8), windR = new Float32Array(total * 8), cloudB = new Float32Array(total * 8);
+    const humidity = new Float32Array(n), rain = new Float32Array(n), wind = new Float32Array(n), solar = new Float32Array(n), cloud = new Float32Array(n);
+    const dewMean = knots(city.dew), low = knots(city.windlow), high = knots(city.windhigh), rainBy = o.rain || one, wetBy = o.wetDays || one, bit = new Float64Array(48);
+    for (let t = 0; t < total; t++) for (let b = 0; b < 8; b++) {
+      const r = rows[t] * COLS + 2 + b; dewZ[t * 8 + b] = (W[r] << 24 >> 24) / 25; windR[t * 8 + b] = W[r + 8] / 50; cloudB[t * 8 + b] = Math.min(1, W[r + 16] / 250);
+    }
+    for (let t = 0; t < total; t++) {
+      const date = new Date(start + t * 864e5), m = date.getUTCMonth(), doy = Math.round((date - Date.UTC(date.getUTCFullYear(), 0, 1)) / 864e5) + 1, [i, j, f] = blend(doy), mix = v => v[i] * (1 - f) + v[j] * f;
+      const dm = mix(dewMean) - mix(wet.dew) * mix(city.sddew), ds = mix(city.sddew), wl = Math.max(0, mix(low)) * o.wind / mix(wet.wind), wh = Math.max(0, mix(high)) * o.wind / mix(wet.wind), g = mix(wet.power) * o.sun;
+      const dec = -0.4091 * Math.cos(2 * Math.PI * (doy + 10) / 365.25), la = city.lat * Math.PI / 180, A = Math.sin(la) * Math.sin(dec), B = Math.cos(la) * Math.cos(dec);
+      for (let h = 0; h < 48; h++) {
+        const q = t * 48 + h, x = Math.max(0, Math.min(total * 8 - 1.001, t * 8 + (h - 2.5) / 6)), k = Math.floor(x), e = x - k, at = v => v[k] * (1 - e) + v[k + 1] * e;
+        const c = cloud[q] = Math.pow(at(cloudB), g);
+        wind[q] = at(windR) * (wl + (wh - wl) * BUMP[h]);
+        // relative humidity comes from the unwarmed day and is kept as the air warms
+        const dew = Math.min(dm + at(dewZ) * ds, base[q]); let rh = Math.exp(17.625 * dew / (243.04 + dew) - 17.625 * base[q] / (243.04 + base[q]));
+        if (o.humid) { rh = Math.max(0.005, Math.min(0.995, rh)); rh = 1 / (1 + (1 - rh) / rh * Math.exp(-o.humid)); }
+        humidity[q] = 100 * Math.min(1, rh);
+        const z = A + B * Math.cos((h + 0.5 - 24) / 24 * Math.PI);
+        solar[q] = z > 0.01 ? 1098 * z * Math.exp(-0.057 / z) * (0.33 + 0.67 * (1 - c)) : 0;
+      }
+      // rain falls when the borrowed day ranks among the city's wettest share of days
+      const days = city.wet[m] * wetBy[m], p = Math.min(0.97, days / LEN[m]), knot = wet.rank[m], r = Math.max(knot[0], Math.min(255, W[rows[t] * COLS] + u() - 0.5)); let a = 0; while (a < 39 && knot[a + 1] < r) a++;
+      const place = Math.min(0.9995, Math.max(0, (a + Math.min(1, (r - knot[a]) / Math.max(1, knot[a + 1] - knot[a]))) / 40));
+      if (p > 0 && place > 1 - p) {
+        const usual = city.rain[m] * rainBy[m] / (p * LEN[m]), least = Math.min(1, usual / 2), mm = least + (usual - least) * Math.pow(-Math.log(1 - Math.min(0.9997, (place - 1 + p) / p)), HEAVY) / HEAVY_MEAN;
+        let sum = 0, any = 0; for (let b = 0; b < 8; b++) any += W[rows[t] * COLS + 26 + b];
+        for (let h = 0; h < 48; h++) { const b = h / 6 | 0, w = any ? (W[rows[t] * COLS + 26 + b] / 80) ** 2 : cloudB[t * 8 + b] ** 6; bit[h] = w * u() ** 5; sum += bit[h]; }
+        for (let h = 0; h < 48; h++) rain[t * 48 + h] = sum ? mm * bit[h] / sum : mm / 48;
+      }
+    }
+    return { humidity, rain, wind, solar, cloud };
+  }
+
+  // Wet-bulb temperature (deg C) from temperature and relative humidity: Stull, 2011.
+  function wetBulb(t, rh) {
+    return t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh) - Math.atan(rh - 1.676331) + 0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) - 4.686035;
+  }
+
+  /* Turn a projection and the what-if dials into options for simulate().
+   * place: a city's entry in cities.json. g: world warming since the city's records, deg C.
+   * dial: {warm, rain, swings, seasons, sun, wind, humid}; missing dials change nothing.
+   */
+  function changes(place, numbers, g, dial = {}) {
+    const d = Object.assign({ warm: 0, rain: 1, swings: 1, seasons: 1, sun: 1, wind: 1, humid: 0 }, dial), avg = v => v.reduce((a, b) => a + b, 0) / 12;
+    const heat = (w, usual) => { const a = avg(usual); return w.map((v, m) => v * g + d.warm + (d.seasons - 1) * (usual[m] - a)); };
+    const swell = v => v.map(x => Math.max(0.5, Math.min(1.6, Math.exp(x * g))) * d.swings), wetter = place.rain.month.map(x => Math.max(0.3, Math.min(2.5, Math.exp(x * g))));
+    return {
+      warmMax: heat(place.warm.max, numbers.max), warmMin: heat(place.warm.min, numbers.min), spreadMax: swell(place.spread.max), spreadMin: swell(place.spread.min),
+      rain: wetter.map(v => v * d.rain), wetDays: wetter.map(Math.sqrt), lean: 1.6 * Math.log(d.rain), sun: d.sun, wind: d.wind, humid: d.humid
+    };
+  }
+
+  /* Koppen-Geiger climate type from 12 monthly mean temperatures (deg C) and rain totals (mm). */
+  function climateType(t, p, lat) {
+    const sum = v => v.reduce((a, b) => a + b, 0), P = sum(p), T = sum(t) / 12, summer = [3, 4, 5, 6, 7, 8].map(m => (lat >= 0 ? m : (m + 6) % 12)), winter = summer.map(m => (m + 6) % 12);
+    const ps = summer.map(m => p[m]), pw = winter.map(m => p[m]), need = 20 * T + (sum(ps) >= 0.7 * P ? 280 : sum(pw) >= 0.7 * P ? 0 : 140), cold = Math.min(...t), hot = Math.max(...t);
+    if (P < need) return (P < need / 2 ? "BW" : "BS") + (T >= 18 ? "h" : "k");
+    if (cold >= 18) { const dry = Math.min(...p); return dry >= 60 ? "Af" : dry >= 100 - P / 25 ? "Am" : "Aw"; }
+    if (hot < 10) return hot > 0 ? "ET" : "EF";
+    const rains = Math.min(...ps) < 40 && Math.min(...ps) < Math.max(...pw) / 3 ? "s" : Math.min(...pw) < Math.max(...ps) / 10 ? "w" : "f";
+    return (cold > 0 ? "C" : "D") + rains + (hot >= 22 ? "a" : t.filter(v => v >= 10).length >= 4 ? "b" : cold < -38 ? "d" : "c");
+  }
+
+  const api = { MONTHLY, openLibrary, prepare, simulate, random, daylight, wetBulb, changes, climateType };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== "undefined" ? self : this);
