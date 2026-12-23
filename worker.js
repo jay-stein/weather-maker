@@ -1,5 +1,5 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js?v=3");
+importScripts("engine.js?v=4");
 let lib = null, ready = null, readyFor = "";
 
 async function bytes(url, tell) {
@@ -59,7 +59,7 @@ onmessage = async e => {
     if (q.type === "load") {
       const got = {}; let last = 0;
       const tell = k => n => { got[k] = n; const sum = Object.values(got).reduce((a, b) => a + b, 0); if (sum - last > 2e5) { last = sum; postMessage({ type: "progress", bytes: sum }); } };
-      const [buffer, weather, meta] = await Promise.all([bytes("data/patterns.json?v=3", tell("a")).then(unpack), bytes("data/weather.json?v=3", tell("b")).then(unpack), fetch("data/library.json?v=3").then(r => r.json())]);
+      const [buffer, weather, meta] = await Promise.all([bytes("data/patterns.json?v=4", tell("a")).then(unpack), bytes("data/weather.json?v=4", tell("b")).then(unpack), fetch("data/library.json?v=4").then(r => r.json())]);
       lib = Engine.openLibrary(meta, buffer, q.library, weather);
       postMessage({ type: "loaded" }); return;
     }

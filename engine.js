@@ -111,6 +111,9 @@
   function prepare(lib, city, exclude, trim, practice = 40) {
     const plans = []; for (let m = 0; m < 12; m++) plans.push(plan(lib, city, m, exclude));
     const ready = { lib, city, plans, trimMax: new Array(12).fill(0), trimMin: new Array(12).fill(0) };
+    // how many half-hours the borrowed days' warmest point must move to meet the city's own (peak is in sun time)
+    const day = Array.from({ length: 48 }, (_, h) => plans.reduce((q, p) => q + p.mean[h], 0) / 12), top = day.indexOf(Math.max(...day)), [l, c, r] = [day[top - 1], day[top], day[top + 1]];
+    ready.late = city.peak ? Math.max(-4, Math.min(4, 2 * city.peak - (top + 0.5 * (l - r) / (l - 2 * c + r)))) : 0;
     if (trim) { ready.trimMax = trim.max; ready.trimMin = trim.min; ready.wet = trim.wet; return ready; }
     const got = simulate(Object.assign({}, ready, { city: Object.assign({}, city, { yearsd: 0 }) }), { year: 2001, years: practice, seed: 99 });
     const sum = [0, 1].map(() => new Float64Array(12)), n = new Float64Array(12);
@@ -161,6 +164,15 @@
       out.power.push(+Math.sqrt(lo * hi).toFixed(3));
     });
     return out;
+  }
+
+  // Bring the warmest point of every day forward (or back) by some half-hours. The nights stay put, so days keep their highs and lows.
+  function move(v, late) {
+    const w = Array.from({ length: 48 }, (_, h) => (h > 12 && h < 44 ? Math.sin(Math.PI * (h - 12) / 32) ** 2 : 0)), day = new Float32Array(48);
+    for (let t = 0; t < v.length; t += 48) {
+      for (let h = 0; h < 48; h++) { const x = Math.min(47, h - late * w[h]), k = Math.min(46, Math.floor(x)); day[h] = v[t + k] * (1 - x + k) + v[t + k + 1] * (x - k); }
+      v.set(day, t);
+    }
   }
 
   /* Simulate whole calendar years from a prepared city.
@@ -234,6 +246,7 @@
       hist.push(all / 48); hist.shift();
       s = Float64Array.of(chosen[47], e / 12, a / 10, n / 12, hist[5], hist.reduce((x, y) => x + y, 0) / 7);
     }
+    if (Math.abs(ready.late) > 0.2) { move(out, ready.late); move(base, ready.late); }
     const shift = Math.round((city.noon - 12) * 2), from = (warm + 1) * 48 - shift;    // sun time to clock time
     const cut = v => v.slice(from, from + days * 48), result = { values: cut(out), days, rows: chosenRow.slice(warm + 1, warm + 1 + days) };
     if (ready.wet) { const w = weather(ready, o, start - (warm + 1) * 864e5, chosenRow, out, base); for (const k in w) result[k] = cut(w[k]); }
