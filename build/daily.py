@@ -15,7 +15,7 @@ def f(j):
         la=xr.DataArray([int(abs(d.lat.values-x).argmin()) for x in S.lat],dims='c');lo=xr.DataArray([int(np.minimum(abs(d.lon.values-x%360),360-abs(d.lon.values-x%360)).argmin()) for x in S.lon],dims='c')
         out=[]
         for a,b in((2015,2034),(2080,2099)):
-            i=np.flatnonzero((t>=a)&(t<=b));x=d.isel(time=slice(i[0],i[-1]+1)).load().isel(lat=la,lon=lo).values;q=mo[i[0]:i[-1]+1];y=t[i[0]:i[-1]+1]
+            i=np.flatnonzero((t>=a)&(t<=b));x=np.concatenate([d.isel(time=slice(k,min(k+1500,i[-1]+1))).load().isel(lat=la,lon=lo).values for k in range(i[0],i[-1]+1,1500)]);q=mo[i[0]:i[-1]+1];y=t[i[0]:i[-1]+1]
             r=np.zeros((12,3,len(S)))
             for k in range(12):
                 z=x[q==k+1].astype(float);w=y[q==k+1]-y.mean();mean=z.mean(0);z=z-mean;z=z-w[:,None]*(w@z/(w@w))   # take out the trend inside the 20 years
@@ -27,7 +27,7 @@ if __name__=='__main__':
     t0=time.time();D={}
     if len(sys.argv)>2: M=sys.argv[2:]
     from concurrent.futures import as_completed
-    with ProcessPoolExecutor(2) as p:
+    with ProcessPoolExecutor(2 if len(M)>1 else 1) as p:
         for u in as_completed([p.submit(f,(m,v)) for m in M for v in('tasmax','tasmin')]):
             j,o=u.result();print(j,o if isinstance(o,str) else 'ok',round(time.time()-t0),flush=True)
             if not isinstance(o,str): np.save(R+'/build/day_'+'_'.join(j)+'.npy',o)

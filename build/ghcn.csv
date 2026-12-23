@@ -18,3 +18,151 @@ losangeles,USW00023174,LAX Airport
 mexicocity,MXM00076680,Tacubaya
 saopaulo,BR00E3-0520,Congonhas Airport
 anchorage,USW00026451,Anchorage Airport
+brisbane,ASN00040223,Brisbane Aero
+adelaide,ASN00023000,Adelaide West Terrace
+hobart,ASN00094029,Hobart (Ellerslie Road)
+darwin,ASN00014015,Darwin Airport
+canberra,ASN00070015,Canberra Forestry
+chicago,USW00094846,Chicago Ohare Intl Ap
+toronto,CAN06158731,Toronto Intl A
+madrid,SP000003195,Madrid - Retiro
+berlin,GM000003319,Berlin-Dahlem
+seoul,KS000047112,Incheon
+buenosaires,ARM00087576,Ministro Pistarini
+lima,PEM00084628,Jorge Chavez Intl
+honolulu,USW00022521,Honolulu Intl Ap
+bangkok,TH000048456,Don Muang
+denver,USW00023062,Denver-Stapleton
+helsinki,FIE00142080,Vantaa Helsinki-Vantaan Lentoa
+hongkong,MCM00045011,Macau Intl
+mumbai,IN012070800,Bombay/Santacruz
+lagos,NIM00065201,Murtala Muhammed
+casablanca,MO000060156,Nouasseur
+santiago,CIM00085574,Arturo Merino Benitez Intl
+miami,USW00012839,Miami Intl Ap
+phoenix,USW00023183,Phoenix Ap
+winnipeg,CAN0502S001,Winnipeg A Cs
+shanghai,CHM00058362,Shanghai
+auckland,NZM00093110,Auckland Aero Aws
+seattle,USC00454169,Kent
+rome,IT000016239,Roma Ciampino
+stockholm,SWE00139148,Uppsala_Aut
+novosibirsk,RSM00029638,Ogurcovo
+amsterdam,NLE00152485,Schiphol
+zurich,SZ000003700,Zuerich/Fluntern
+dublin,EI000003969,Dublin Phoenix Park
+brussels,BE000006447,Uccle
+copenhagen,SWE00137494,Falsterbo
+detroit,CAN06139520,Windsor Riverside
+boston,USC00190736,Blue Hill Coop
+washington,USW00013743,Washington Reagan Natl Ap
+prague,EZM00011518,Ruzyne
+minneapolis,USW00014922,Minneapolis-St Paul Intl Ap
+philadelphia,USW00013739,Phila Intl Ap
+saltlakecity,USW00024127,Salt Lake City Intl Ap
+dallas,USC00413691,Grapevine Dam
+atlanta,USW00013874,Atlanta Hartsfield-Jackson Int
+tromso,NO000001026,Tromso
+warsaw,PLM00012375,Okecie
+neworleans,USW00012930,New Orleans Audubon
+vienna,AU000005901,Wien
+houston,USW00012960,Houston Intercontinental Ap
+cairns,ASN00031010,Cairns Post Office
+oslo,NOE00109514,Gardermoen Sor
+fairbanks,USC00509641,University Exp Stn
+halifax,CAN08204800,St Margaret'S Bay
+alicesprings,ASN00015590,Alice Springs Airport
+ankara,TUM00017130,Ankara/Central
+sofia,BUM00015614,Sofia
+sanjuan,RQW00011641,San Juan L M Marin Intl Ap
+vancouver,CAN01108395,Vancouver Intl A
+barcelona,SP000008181,Barcelona/Aeropuerto
+noumea,NCW00082608,Noumea Nf
+sanfrancisco,USW00023234,San Francisco Intl Ap
+sandiego,USW00023188,San Diego Intl Ap
+montreal,CAN07014290,Les Cedres
+stpetersburg,RSM00026063,St. Petersburg
+calgary,CAN03031094,Calgary Int'L Cs
+sapporo,JA000047424,Tomakomai
+lasvegas,USW00023169,Mccarran Intl Ap
+bucharest,ROE00108889,Bucuresti-Baneasa
+antananarivo,MA000067083,Antananarivo/Ivato
+jakarta,IDM00096749,Soekarno Hatta Intl
+osaka,JA000047777,Wakayama
+tehran,IR000407540,Tehran-Mehrabad
+belgrade,RIE00100818,Belgrade (Observatory)
+guangzhou,CHM00059287,Guangzhou
+tunis,TSM00060715,Carthage
+tashkent,UZM00038457,Tashkent
+algiers,AG000060390,Alger-Dar El Beida
+kualalumpur,MYM00048650,Kuala Lumpur Intl
+marrakesh,MOM00060230,Menara
+ulaanbaatar,MGM00044292,Chinggis Khaan Intl
+kyiv,UPM00033345,Kiev
+ushuaia,ARM00087938,Ushuaia Malvinas Argentinas
+telaviv,ISM00040180,Ben Gurion
+abidjan,IVM00065578,Abidjan Felix Houphouet Boign
+chennai,IN020040900,Madras/Minambakkam
+manchester,UKE00105905,Buxton
+sanjosecr,CSM00078762,Juan Santamaria Intl
+munich,GM000004199,Munchen-Nymphenburg
+almaty,KZ000036870,Almaty
+edinburgh,UKE00105888,Edinburgh: Royal Botanic Garde
+montevideo,UYM00086580,Carrasco Intl
+ahmedabad,IN005010600,Ahmadabad
+wellington,NZM00093439,Wellington Aero Aws
+budapest,HUE00100247,Budapest
+christchurch,NZM00093781,Christchurch Intl
+bogota,CO000080222,Bogota/Eldorado
+kolkata,IN024141500,Calcutta/Dum Dum
+lapaz,BLM00085201,El Alto Intl
+doha,QAM00041170,Doha Intl
+lisbon,PO000008535,Lisboa Geofisica
+capetown,SFM00068816,Cape Town Intl
+asuncion,PAM00086218,Silvio Pettirossi Intl
+kuwait,KU000405820,Kuwait Internationa
+chongqing,CHM00057516,Chongqing
+manila,RP000098429,Ninoy Aquino Intern
+vladivostok,RSM00031960,Vladivostok
+yangon,BMM00048097,Yangon Intl
+kingston,JMM00078397,Norman Manley Intl
+dakar,SG000061641,Dakar/Yoff
+havana,CUM00078325,Casa Blanca   La Habana
+suva,FJM00091683,Nausori
+bengaluru,IN009012800,Bangalore/Hindustan
+urumqi,CHM00051463,Wu Lu Mu Qi
+athens,GR000016716,Hellinikon
+phnompenh,CBM00048991,Phnom Penh Intl
+daressalaam,TZ000063894,Dar Es Salaam Airpo
+kathmandu,NP000444540,Kathmandu Airport
+monterrey,MXM00076393,Monterrey (City)
+muscat,MUM00041256,Seeb Intl
+kinshasa,CGM00064210,Ndjili Intl
+wuhan,CHM00057494,Wuhan
+guadalajara,MXM00076612,Guadalajara
+hyderabad,IN001080500,Begumpet        Obsy
+riodejaneiro,BRM00083746,Galeao Antonio Carlos Jobim
+accra,GHM00065472,Kotoka Intl
+yakutsk,RSM00024959,Jakutsk
+riyadh,SAM00040437,King Khaled Intl
+beirut,LEM00040100,Rafic Hariri Intl
+bali,IDM00097230,Denpasar Ngurah Rai
+colombo,CEM00043466,Colombo
+jeddah,SA000041024,Jeddah (King Abdul
+dhaka,BGM00041923,Tejgaon
+karachi,PKM00041780,Jinnah Intl
+busan,KSW00043213,Pusan Ast - Rok K-9
+khartoum,SU000062721,Khartoum
+quito,ECM00084088,Izobamba
+windhoek,WA007848390,Hosea Kutako Intl A
+harare,ZI000067775,Harare (Kutsaga)
+kabul,AFM00040948,Kabul Intl
+lahore,PK000041640,Lahore City
+panamacity,PMW00010701,Balboa Albrook
+chengdu,CHM00056187,Wenjiang
+islamabad,PKM00041571,Chaklala
+xian,CHM00057131,Jinghe
+caracas,VEM00080415,Simon Bolivar Intl
+addisababa,ET000063450,Addis Ababa-Bole
+luanda,AO000066160,Luanda
+kano,NIM00065046,Mallam Aminu Intl

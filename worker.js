@@ -1,5 +1,5 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js");
+importScripts("engine.js?v=3");
 let lib = null, ready = null, readyFor = "";
 
 async function bytes(url, tell) {
@@ -59,7 +59,7 @@ onmessage = async e => {
     if (q.type === "load") {
       const got = {}; let last = 0;
       const tell = k => n => { got[k] = n; const sum = Object.values(got).reduce((a, b) => a + b, 0); if (sum - last > 2e5) { last = sum; postMessage({ type: "progress", bytes: sum }); } };
-      const [buffer, weather, meta] = await Promise.all([bytes("data/patterns.json", tell("a")).then(unpack), bytes("data/weather.json", tell("b")).then(unpack), fetch("data/library.json").then(r => r.json())]);
+      const [buffer, weather, meta] = await Promise.all([bytes("data/patterns.json?v=3", tell("a")).then(unpack), bytes("data/weather.json?v=3", tell("b")).then(unpack), fetch("data/library.json?v=3").then(r => r.json())]);
       lib = Engine.openLibrary(meta, buffer, q.library, weather);
       postMessage({ type: "loaded" }); return;
     }
@@ -68,8 +68,8 @@ onmessage = async e => {
     const early = q.change.lean ? longRun(q.change) : null, run = change => Engine.simulate(ready, Object.assign({ year: q.year, years: q.years, seed: q.seed }, change));
     const year = run(q.change), now = run(q.today);
     if (early) for (let i = 0; i < year.rain.length; i++) year.rain[i] *= early.scale;
-    postMessage({ type: "year", id: q.id, year: q.year, years: q.years, now: now.values, nowRain: now.rain, days: year.days, values: year.values, humidity: year.humidity, rain: year.rain, wind: year.wind, solar: year.solar, cloud: year.cloud });
+    postMessage({ type: "year", id: q.id, key: q.key, year: q.year, years: q.years, now: now.values, nowRain: now.rain, days: year.days, values: year.values, humidity: year.humidity, rain: year.rain, wind: year.wind, solar: year.solar, cloud: year.cloud });
     const bid = id + JSON.stringify(q.today); if (bid !== baseFor) { base = longRun(q.today).stats; baseFor = bid; }
-    postMessage({ type: "stats", id: q.id, then: (early || longRun(q.change)).stats, now: base });
+    postMessage({ type: "stats", id: q.id, key: q.key, then: (early || longRun(q.change)).stats, now: base });
   } catch (err) { postMessage({ type: "error", id: q.id, message: String(err.message || err) }); }
 };

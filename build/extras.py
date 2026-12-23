@@ -39,4 +39,4 @@ def f(k):
     return k,{v:round(float(np.isfinite(x).all(1).mean()),2) for v,x in out.items()},{v:round(float(np.nanmean(x)),2) for v,x in out.items()},'wet days/yr %.0f'%(365*np.nanmean(np.nansum(out['rain'],1)>1.5))
 if __name__=='__main__':
     with ProcessPoolExecutor(4) as p:
-        for r in p.map(f,sorted(S.index)): print(*r)
+        for r in p.map(f,sys.argv[2:] or sorted(S.index)): print(*r)

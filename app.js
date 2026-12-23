@@ -16,9 +16,10 @@ const MEASURES = {
   wet: ["Days with rain", "Days with at least 1 mm.", 0.5, 0, 28],
   windlow: ["Wind overnight, m/s", "Average in the calmest part of the day.", 0.1, 0, 20],
   windhigh: ["Wind in mid-afternoon, m/s", "Average around 2 to 3 pm, sun time.", 0.1, 0, 20],
+  windk: ["Steadiness of the wind", "The shape of the Weibull curve. Near 1.2, mostly calm with rare gales. Near 2.5, a steady breeze. Most cities sit between 1.4 and 2.1.", 0.05, 0.7, 5],
   sun: ["Sunshine, % of daylight", "The share of daylight hours with clear sun.", 1, 3, 97]
 };
-const TYPES = { Af: "tropical rainforest: hot, with rain in every month", Am: "tropical monsoon: hot, with a short dry season and very heavy rains", Aw: "tropical savanna: warm all year, with a clear dry season", BWh: "hot desert", BWk: "cold desert", BSh: "hot semi-dry: too dry for forest, not dry enough for desert", BSk: "cool semi-dry: too dry for forest, not dry enough for desert", Csa: "hot-summer Mediterranean: dry, hot summers and mild, wet winters", Csb: "warm-summer Mediterranean: dry, warm summers and mild, wet winters", Csc: "cool-summer Mediterranean", Cwa: "monsoon-influenced subtropical: hot, wet summers and mild, dry winters", Cwb: "subtropical highland: mild all year, with wet summers and dry winters", Cwc: "cold subtropical highland", Cfa: "humid subtropical: hot, humid summers and mild winters", Cfb: "oceanic: mild summers, cool winters and rain all year", Cfc: "subpolar oceanic: cool summers and long, chilly but not severe winters", Dsa: "hot, dry-summer continental", Dsb: "warm, dry-summer continental: cold, snowy winters", Dsc: "subarctic with dry summers", Dwa: "monsoon continental: hot, wet summers and cold, dry winters", Dwb: "warm-summer monsoon continental", Dwc: "monsoon subarctic", Dfa: "hot-summer continental: hot summers and cold, snowy winters", Dfb: "warm-summer continental: warm summers and cold, snowy winters", Dfc: "subarctic: short, cool summers and long, cold winters", ET: "tundra", EF: "ice cap" };
+const TYPES = { Af: "tropical rainforest: hot, with rain in every month", Am: "tropical monsoon: hot, with a short dry season and very heavy rains", Aw: "tropical savanna: warm all year, with a clear dry season", BWh: "hot desert", BWk: "cold desert", BSh: "hot semi-dry: too dry for forest, not dry enough for desert", BSk: "cool semi-dry: too dry for forest, not dry enough for desert", Csa: "hot-summer Mediterranean: dry, hot summers and mild, wet winters", Csb: "warm-summer Mediterranean: dry, warm summers and mild, wet winters", Csc: "cool-summer Mediterranean", Cwa: "monsoon-influenced subtropical: hot, wet summers and mild, dry winters", Cwb: "subtropical highland: mild all year, with wet summers and dry winters", Cwc: "cold subtropical highland", Cfa: "humid subtropical: hot, humid summers and mild winters", Cfb: "oceanic: mild summers, cool winters and rain all year", Cfc: "subpolar oceanic: cool summers and long, chilly but not severe winters", Dsa: "hot, dry-summer continental", Dsb: "warm, dry-summer continental: cold, snowy winters", Dsc: "subarctic with dry summers", Dwa: "monsoon continental: hot, wet summers and cold, dry winters", Dwb: "warm-summer monsoon continental", Dwc: "monsoon subarctic", Dfa: "hot-summer continental: hot summers and cold, snowy winters", Dfb: "warm-summer continental: warm summers and cold, snowy winters", Dfd: "extreme subarctic: brutally cold winters and short, warm summers", Dwd: "extreme monsoon subarctic", Dfc: "subarctic: short, cool summers and long, cold winters", ET: "tundra", EF: "ice cap" };
 const typeName = k => (TYPES[k] || "cold climate").split(":");
 const kmh = 3.6;
 // ramps go from the quiet end to the strong end; rain is squeezed so that light rain shows
@@ -41,6 +42,12 @@ const DIALS = {   // slider value -> what the model gets
   wind: ["Calmer or windier", -60, 100, 10, 0, v => 1 + v / 100, v => pc(1 + v / 100), "Scales every breeze and gale."]
 };
 const PRESETS = { "Back to normal": {}, "Drought": { rain: -60, warm: 1, sun: 0.5 }, "Big wet": { rain: 80, sun: -0.5, humid: 0.5 }, "Heatwave years": { warm: 2, swings: 40 }, "Volcanic winter": { warm: -3, sun: -2, seasons: 10 }, "Endless spring": { seasons: -60, swings: -30 }, "Wild ride": { swings: 60, wind: 60, seasons: 30 } };
+const CYCLES = {   // two ends, name, units, what it is
+  nino: ["La Niña", "El Niño", "El Niño and La Niña", "A slow warming (El Niño) or cooling (La Niña) of the tropical Pacific that shifts weather around the world every few years.", "°C in the tropical Pacific"],
+  iod: ["Negative dipole", "Positive dipole", "Indian Ocean dipole", "Positive means the western Indian Ocean is warmer than usual and the east cooler. It is strongest from about August to November.", "°C between the two sides of the ocean"],
+  nao: ["Weak westerlies", "Strong westerlies", "North Atlantic Oscillation", "The pressure gap between the Azores and Iceland. When it is wide, Atlantic winds push mild, wet air into northern Europe. It matters most in winter.", "hPa of pressure gap"]
+};
+const EVENTS = { "Neutral": {}, "Strong El Niño": { nino: 2 }, "Strong La Niña": { nino: -2 }, "El Niño with positive dipole": { nino: 2, iod: 2 }, "La Niña with negative dipole": { nino: -2, iod: -2 }, "Strong westerlies": { nao: 2 }, "Weak westerlies": { nao: -2 } };
 const YEARLY = { lat: ["Latitude", 0.5, -66, 66], peak: ["Warmest hour, sun time", 0.1, 10, 18], yearsd: ["Year-to-year spread, °C", 0.05, 0, 2], noon: ["Clock time of solar noon", 0.05, 10, 14] };
 const PATHS = { ssp126: "Strong cuts", ssp245: "Middle path", ssp370: "High", ssp585: "Very high" };
 const STOPS = [[-35, 22, 28, 92], [-12, 38, 88, 180], [4, 134, 180, 226], [17, 244, 239, 228], [26, 245, 178, 104], [34, 222, 84, 40], [43, 142, 18, 32], [54, 52, 4, 16]];
@@ -49,17 +56,17 @@ function colour(t) {
   const a = STOPS[i - 1], b = STOPS[i], f = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
   return [1, 2, 3].map(k => Math.round(a[k] + f * (b[k] - a[k])));
 }
-let layer = "values", view = 0, clock = 9000, playing = 0, dials = {};
+let layer = "values", view = 0, clock = 9000, playing = 0, dials = {}, cycles = {}, land = "", wanted = "";
 let D, G, city, numbers, edited = false, seed = 1, last = null, stats = null, ask = 0, busy = false, timer = 0, downloads = null, libraryReady = false;
-const worker = new Worker("worker.js");
-const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, layer, numbers: edited ? numbers : null });
+const worker = new Worker("worker.js?v=3");
+const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, cycles, layer, numbers: edited ? numbers : null });
 
 // ---- climate ----
 const world = (y, path = $("path").value, which = "best") => G[path][which][y - 2000];
 function baseWorld(c, path) { let s = 0, n = 0; for (let y = c.period[0]; y <= c.period[1]; y++) { s += world(y, path); n++; } return s / n; }
 const growth = (c, y) => world(y) - baseWorld(c);
 const dialled = () => Object.fromEntries(Object.entries(DIALS).map(([k, d]) => [k, d[5](dials[k] || 0)]));
-const tweaked = () => Object.keys(DIALS).some(k => dials[k]);
+const tweaked = () => Object.keys(DIALS).some(k => dials[k]) || Object.keys(CYCLES).some(k => cycles[k]);
 function range(c, y) {   // city warming since 2025, with world and local uncertainty combined
   const g = world(y) - world(2025), lo = world(y, undefined, "low") - world(2025, undefined, "low"), hi = world(y, undefined, "high") - world(2025, undefined, "high"), w = c.warm, mid = g * w.mean;
   return [mid, mid - Math.hypot((g - lo) * w.mean, g * (w.mean - w.lo)), mid + Math.hypot((hi - g) * w.mean, g * (w.hi - w.mean))];
@@ -68,15 +75,16 @@ function range(c, y) {   // city warming since 2025, with world and local uncert
 // ---- asking the model ----
 function request(wait = 0) { clearTimeout(timer); timer = setTimeout(send, wait); }
 function send() {
-  if (!libraryReady) return;
+  if (!libraryReady || !city) return;
   if (busy) { timer = setTimeout(send, 60); return; }
   busy = true; const y = +$("year").value;
   $("msg").textContent = "Simulating…";
-  worker.postMessage({ type: "run", id: ++ask, key: city.key, numbers, trim: edited ? null : city.trim, year: y, years: +$("years").value, seed, change: Engine.changes(city, numbers, growth(city, y), dialled()), today: Engine.changes(city, numbers, growth(city, 2025)) });
+  worker.postMessage({ type: "run", id: ++ask, key: city.key, numbers, trim: edited ? null : city.trim, year: y, years: +$("years").value, seed, change: Engine.changes(city, numbers, growth(city, y), dialled(), cycles), today: Engine.changes(city, numbers, growth(city, 2025)) });
 }
 worker.onmessage = e => {
   const m = e.data;
-  if (m.type === "progress") $("msg").textContent = "Loading the shared weather library… " + (m.bytes / 1e6).toFixed(1) + " MB of about 10 MB";
+  if (m.key && m.key !== city.key) { busy = false; return; }
+  if (m.type === "progress") $("msg").textContent = "Loading the shared weather library… " + (m.bytes / 1e6).toFixed(1) + " MB of about 10 MB. You can read about the city while it loads.";
   else if (m.type === "loaded") { libraryReady = true; send(); }
   else if (m.type === "year") { last = m; starts(); view = Math.min(view, m.years - 1); drawWhich(); clock = Math.min(clock, daysIn(view) * 48 - 1); $("clock").max = daysIn(view) * 48 - 1; drawStrip(); drawClose(); drawSky(); }
   else if (m.type === "stats") { busy = false; stats = m; $("msg").textContent = ""; drawFigs(); drawRecord(); }
@@ -182,7 +190,7 @@ function drawFigs() {
   const t = stats.then, n = stats.now, y = +$("year").value, r = range(city, y), k = v => v < 10 && v > 0 ? v.toFixed(1) : Math.round(v);
   const F = [["Average temperature", t.mean, n.mean, 1], ["Hottest day of the year", t.top, n.top, 1], ["Coldest night of the year", t.low, n.low, 1], ["Days at 30 °C or more", t.hot30, n.hot30], ["Days at 35 °C or more", t.hot35, n.hot35], ["Nights that stay above 20 °C", t.warmNight, n.warmNight], ["Nights at or below 0 °C", t.frost, n.frost], ["Rain in the year", t.rain, n.rain, "mm"], ["Days with rain", t.rainDays, n.rainDays], ["Hours of sunshine", t.sun, n.sun], ["Average humidity", t.humidity, n.humidity, "%"], ["Days with wet bulb at 26 °C or more", t.muggy, n.muggy]].filter(f => f[3] || Math.max(f[1], f[2]) >= 0.3), show = (f, v) => f[3] === 1 ? v.toFixed(1) + " °C" : f[3] ? Math.round(v).toLocaleString("en-AU") + (f[3] === "%" ? "%" : " mm") : k(v).toLocaleString("en-AU");
   $("figs").innerHTML = F.map(f => `<div><b>${show(f, f[1])}</b>${f[0]}<span>${y > 2025 || tweaked() ? "2025 climate: " + show(f, f[2]) : "in the 2025 climate"}</span></div>`).join("");
-  $("figsnote").textContent = "Averages over 20 simulated years. " + (y > 2025 ? `${city.name} is projected to be ${r[0].toFixed(1)} °C warmer in ${y} than in 2025 on this path, with a range of ${r[1].toFixed(1)} to ${r[2].toFixed(1)} °C.` : "Move the year to see the climate change.") + (tweaked() ? " Your what-if dials are added on top, and are not part of any projection." : "") + " Wet bulb shows how well sweat can cool you. Lab tests put the limit for healthy young people near 31 °C, and harm starts well below that.";
+  $("figsnote").textContent = "Averages over 20 simulated years. " + (y > 2025 ? `${city.name} is projected to be ${r[0].toFixed(1)} °C warmer in ${y} than in 2025 on this path, with a range of ${r[1].toFixed(1)} to ${r[2].toFixed(1)} °C.` : "Move the year to see the climate change.") + (tweaked() ? " Your what-if dials and climate cycles are added on top, and are not part of any projection." : "") + " Wet bulb shows how well sweat can cool you. Lab tests put the limit for healthy young people near 31 °C, and harm starts well below that.";
 }
 function drawRecord() {
   const svg = $("record"), H = city.history, t = stats.then, hi = Math.max(...H.hi.map(h => h[0]), ...t.max), lo = Math.min(...H.lo.map(h => h[0]), ...t.min), f = frame(svg, 0, 12, Math.floor(lo - 2), Math.ceil(hi + 2)), w = (f.w - 44) / 12;
@@ -192,17 +200,76 @@ const nice = d => { const t = new Date(d + "T00:00Z"); return t.getUTCDate() + "
 function drawCity() {
   const H = city.history, w = city.warm;
   $("title").textContent = "Weather maker: " + city.name; $("rechead").textContent = "What " + city.name + "’s records say";
-  $("rectext").textContent = `The hottest day in this record is ${H.hiday[0].toFixed(1)} °C, on ${nice(H.hiday[1])}. The coldest night is ${H.loday[0].toFixed(1)} °C, on ${nice(H.loday[1])}. Station: ${H.station}, ${H.first} to ${H.last}${["sydney", "melbourne", "perth", "tokyo", "beijing", "newyork", "losangeles", "anchorage", "reykjavik", "paris", "moscow", "london"].includes(city.key) ? "" : ", with gaps and some doubtful readings removed"}.`;
+  $("rectext").textContent = `The hottest day in this record is ${H.hiday[0].toFixed(1)} °C, on ${nice(H.hiday[1])}. The coldest night is ${H.loday[0].toFixed(1)} °C, on ${nice(H.loday[1])}. ${H.station === "airport reports" ? `No long public record was found, so this uses the airport’s own reports, ${H.first} to ${H.last}` : `Station: ${H.station}, ${H.first} to ${H.last}`}${["sydney", "melbourne", "perth", "tokyo", "beijing", "newyork", "losangeles", "anchorage", "reykjavik", "paris", "moscow", "london"].includes(city.key) ? "" : ", with gaps and some doubtful readings removed"}.${city.cover < 0.75 ? ` The page’s own numbers for ${city.name} rest on patchy airport reports: only ${Math.round(city.cover * 100)}% of days from ${city.period[0]} to ${city.period[1]} are complete. Treat them as rougher than most.` : ""}`;
   $("cctext").textContent = `For each 1 °C the world warms, climate models have ${city.name} warming by about ${w.mean.toFixed(1)} °C (${w.lo.toFixed(1)} to ${w.hi.toFixed(1)} across models). ${w.mean > 1.15 ? "That is faster than the world average." : w.mean < 0.9 ? "That is slower than the world average." : "That is close to the world average."}`;
-  $("speed").innerHTML = D.cities.slice().sort((a, b) => b.warm.mean - a.warm.mean).map(c => `<button data-c="${c.key}" class="${c === city ? "sel" : ""}">${esc(c.name)}</button><div class="${c === city ? "on" : ""}" style="width:${c.warm.mean / 1.8 * 100}%"></div><span>${c.warm.mean.toFixed(1)} °C</span>`).join("");
-  $("good").innerHTML = D.cities.map(c => { const r = c.check.real, m = c.check.made; return `<tr class="${c === city ? "sel" : ""}"><td>${esc(c.name)}${c.unseen ? " *" : ""}</td><td>${Math.round(r[1])} / ${Math.round(m[1])}</td><td>${r[5].toFixed(1)} / ${m[5].toFixed(1)} °C</td><td>${r[6].toFixed(1)} / ${m[6].toFixed(1)} °C</td></tr>`; }).join("");
-  drawClimate(); drawWorld(); drawObs(); drawZonal(); drawNumbers();
+  const order = D.cities.slice().sort((a, b) => b.pace - a.pace), me = order.findIndex(c => c.key === city.key), shown = [...new Set([0, 1, 2, 3, 4, 5, me - 2, me - 1, me, me + 1, me + 2, ...[6, 5, 4, 3, 2, 1].map(i => order.length - i)])].filter(i => i >= 0 && i < order.length).sort((a, b) => a - b);
+  $("speed").innerHTML = shown.map((i, n) => { const c = order[i], on = i === me; return (n && shown[n - 1] !== i - 1 ? `<i>${i - shown[n - 1] - 1} more</i>` : "") + `<button data-c="${c.key}" class="${on ? "sel" : ""}">${esc(c.name)}</button><div class="${on ? "on" : ""}" style="width:${c.pace / 2 * 100}%"></div><span>${c.pace.toFixed(2)} °C</span>`; }).join("");
+  $("good").innerHTML = D.cities.slice().sort((a, b) => (b.key === city.key) - (a.key === city.key) || a.name.localeCompare(b.name)).map(c => { const q = c.check; return `<tr class="${c.key === city.key ? "sel" : ""}"><td>${esc(c.name)}${c.unseen ? " *" : ""}</td><td>${Math.round(q[0])} / ${Math.round(q[1])}</td><td>${q[2].toFixed(1)} / ${q[3].toFixed(1)} °C</td><td>${q[4].toFixed(1)} / ${q[5].toFixed(1)} °C</td></tr>`; }).join("");
+  drawPlace(); drawSeasons(); drawCycles(); drawWind(); drawClimate(); drawWorld(); drawObs(); drawZonal(); drawNumbers();
 }
+// ---- the map and the search box ----
+function drawMap() {
+  $("map").innerHTML = `<path d="${land}" fill="var(--land)"/><line x1="0" x2="360" y1="80" y2="80" stroke="var(--line)" stroke-width=".4"/>` + D.cities.map(c => `<circle cx="${c.lon + 180}" cy="${80 - c.lat}" r="1" fill="var(--soft)"/>`).join("") + '<g id="pin"></g>';
+  drawPlace();
+}
+function drawPlace() {
+  const pin = $("pin"); if (!pin || !city) return; const x = city.lon + 180, y = 80 - city.lat, east = x > 270, k = 360 / ($("map").clientWidth || 900);
+  pin.innerHTML = `<circle class="ping" cx="${x}" cy="${y}" r="${9 * k}" fill="none" stroke="#e0201b" stroke-width="${2 * k}"/><circle cx="${x}" cy="${y}" r="${6.5 * k}" fill="#e0201b" stroke="#fff" stroke-width="${2 * k}"/><text x="${x + (east ? -13 : 13) * k}" y="${y + 6 * k}" text-anchor="${east ? "end" : "start"}" style="font-size:${17 * k}px;stroke-width:${4 * k}px">${esc(city.name)}</text>`;
+}
+const plain = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function search() {
+  const q = plain($("find").value.trim()), hit = !q ? [] : D.cities.map(c => [plain(c.name), plain(c.country), c]).map(([n, k, c]) => [n.startsWith(q) ? 0 : n.split(/[ (]/).some(w => w.startsWith(q)) ? 1 : k.startsWith(q) ? 2 : n.includes(q) ? 3 : 9, c]).filter(h => h[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, 12).map(h => h[1]);
+  $("hits").innerHTML = hit.map(c => `<button data-c="${c.key}">${esc(c.name)}<small> ${esc(c.country)}</small></button>`).join("") || (q ? `<span class="note">“${esc($("find").value.trim())}” is not on the list yet. Tap the map to use the nearest city, or edit the numbers further down to build your own.</span>` : "");
+  return hit;
+}
+
+// ---- in plain words ----
+const heat = t => (t < -15 ? "bitterly cold" : t < -3 ? "freezing" : t < 6 ? "cold" : t < 13 ? "chilly" : t < 19 ? "cool" : t < 24 ? "mild" : t < 28 ? "warm" : t < 34 ? "hot" : t < 40 ? "very hot" : "scorching");
+function feel(m) {
+  const N = numbers, hi = N.max[m], lo = N.min[m], d = N.dew[m], w = N.wet[m], s = N.sun[m], wind = (N.windlow[m] + N.windhigh[m]) / 2 * kmh;
+  const air = hi < 18 ? "" : d >= 24 ? "The air is heavy and sweat hardly dries." : d >= 20 ? "The air is sticky." : d >= 16 ? "The air is a little humid." : d < 7 && hi >= 24 ? "The air is very dry." : "The air is comfortable.";
+  const rain = w < 1 ? "Rain is very rare." : w < 4 ? "Rain falls on only a few days." : w < 9 ? `Rain falls on about ${Math.round(w)} days.` : w < 16 ? `Rain falls about ${w > 13 ? "every second day" : "two or three days a week"}.` : "Rain falls on most days.", sky = s >= 70 ? "Skies are mostly sunny." : s >= 45 ? "Sun and cloud take turns." : s >= 25 ? "It is cloudy more often than not." : "It is grey most of the time.";
+  const night = lo >= 24 ? "Nights stay hot" : lo >= 19 ? "Nights stay warm" : lo >= 13 ? "Nights are mild" : lo >= 6 ? "Nights are cool" : lo >= 0 ? "Nights are cold" : "Nights freeze";
+  return [heat(Math.round(hi)), `${night}, near ${Math.round(lo)} °C. ${air} ${sky} ${w >= 4 && hi < -1 ? rain.replace("Rain", "Snow") : rain}${wind >= 21 ? " It is often windy." : ""}`];
+}
+function drawSeasons() {
+  $("lifehead").textContent = `What it feels like to live in ${city.name}`; $("life").textContent = city.climate.text;
+  $("seasons").innerHTML = [0, 3, 6, 9].map(m => { const [h, t] = feel(m); return `<div><h3>${["January", "", "", "April", "", "", "July", "", "", "October"][m]}</h3><b style="color:var(--hot)">${Math.round(numbers.max[m])} °C, ${h}</b><p>${t}</p></div>`; }).join("");
+}
+
+// ---- climate cycles ----
+function cycleText(k) {
+  const c = city.cycles[k], C = CYCLES[k], LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], parts = [], top = v => v.reduce((b, x, m) => (Math.abs(x) > Math.abs(v[b]) ? m : b), 0);
+  const hot = c.max.map((v, m) => (v + c.min[m]) / 2), m = top(hot), q = 2 * hot[m], n = top(c.rain), w = 2 * c.rain[n], which = Math.abs(2 * c.max[m]) < 0.15 ? "nights" : Math.abs(2 * c.min[m]) < 0.15 ? "days" : "days and nights", shift = which === "nights" ? 2 * c.min[m] : which === "days" ? 2 * c.max[m] : q;
+  if (Math.abs(shift) >= 0.3) parts.push(`${shift > 0 ? "warmer" : "cooler"} ${which}, by about ${Math.abs(shift).toFixed(1)} °C in ${LONG[m]}`);
+  if (Math.abs(w) >= 0.1) parts.push(`${w > 0 ? "more" : "less"} rain, by about ${Math.round(Math.abs(w) * 100)}% in ${LONG[n]}`);
+  if (!parts.length) return c.share ? `${city.name} hardly notices this one. The effect in the records is too small to feel.` : `${city.name}’s records show no clear response to this one, so the dial changes nothing here.`;
+  const strong = k === "nino" ? "A strong El Niño" : k === "iod" ? "A strong positive dipole" : "A spell of strong westerlies";
+  return `${strong} tends to bring ${parts.join(", and ")}. The opposite phase does the reverse. It explains only about ${Math.max(1, Math.round(c.share * 100))}% of the month-to-month ups and downs here, so many events will not follow the pattern.`;
+}
+function drawCycles() {
+  $("cychead").textContent = `Climate cycles and ${city.name}`;
+  $("cycles").innerHTML = Object.entries(CYCLES).map(([k, c]) => `<div><label><span>${c[2]}<output id="o-${k}"></output></span><input type="range" id="c-${k}" min="-2.5" max="2.5" step="0.5" value="${cycles[k] || 0}"><span class="ends"><span>${c[0]}</span><span>${c[1]}</span></span></label><p>${esc(cycleText(k))}</p><p class="note">${c[3]}</p></div>`).join(""); nameCycles();
+  const guess = ["max", "rain"].filter(q => city.cyclesource[q] === "reanalysis").map(q => (q === "max" ? "temperature" : "rain"));
+  $("cycnote").textContent = "Worked out from monthly records, 1959 to 2022, with long-term warming taken out and the three patterns separated from each other. A link is shown only if it beats what chance gives 19 times out of 20." + (guess.length ? ` ${city.name} has no long public ${guess.join(" or ")} record, so its ${guess.join(" and ")} link comes from a global weather reconstruction (ERA5) with coarse, 600 km cells.` : "");
+}
+function nameCycles() {
+  for (const k in CYCLES) { const v = cycles[k] || 0, a = Math.abs(v), C = CYCLES[k]; $("o-" + k).value = v ? `${a >= 1.5 ? "strong" : a >= 1 ? "moderate" : "weak"} ${v < 0 ? C[0] : C[1]}`.replace(/(strong|moderate|weak) (Weak|Strong) westerlies/, (_, x, y) => (x === "strong" ? "very " : x === "weak" ? "slightly " : "") + y.toLowerCase() + " westerlies").replace(/ (Negative|Positive)/, t => t.toLowerCase()) : "neutral"; }
+}
+
+// ---- wind ----
+function drawWind() {
+  const W = city.wind, n = W.real.length, edge = i => (i ? (2 * i - 0.5) * 0.5144 : 0), F = v => 1 - Math.exp(-((v / W.a) ** W.k)), curve = W.real.map((_, i) => F(edge(i + 1)) - F(edge(i))), svg = $("windbars"), f = frame(svg, 0, n, 0, Math.max(...W.real, ...W.made, ...curve) * 108, { left: 40 }), w = (f.w - 50) / n;
+  $("windhead").textContent = `Does ${city.name}’s wind follow a Weibull curve?`;
+  svg.innerHTML = f.s + W.real.map((v, i) => `<rect x="${f.X(i) + w * .12}" width="${w * .36}" y="${f.Y(v * 100)}" height="${f.Y(0) - f.Y(v * 100)}" fill="var(--cool)"/><rect x="${f.X(i) + w * .52}" width="${w * .36}" y="${f.Y(W.made[i] * 100)}" height="${f.Y(0) - f.Y(W.made[i] * 100)}" fill="var(--hot)"/>`).join("") + line(curve.map((v, i) => [f.X(i + .5), f.Y(v * 100)]), "var(--ink)", 2) + W.real.map((_, i) => (i % Math.ceil(n / 7) ? "" : `<text x="${f.X(i + .5)}" y="${f.base}" text-anchor="middle">${i ? Math.round((edge(i) + edge(i + 1)) / 2 * kmh) : "calm"}</text>`)).join("");
+  $("windnote").textContent = `Share of the time at each speed, %, by speed in km/h. Blue is the airport record, red is the simulation, and the line is the Weibull curve that best fits the record. Its shape number is ${W.k.toFixed(1)} for the record and ${W.kmade.toFixed(1)} for the simulation.`;
+}
+
 // ---- the city's climate ----
 const typeAt = (c, y) => { const g = growth(c, y); return Engine.climateType(numbers.max.map((v, m) => (v + numbers.min[m] + (c.warm.max[m] + c.warm.min[m]) * g) / 2), numbers.rain.map((v, m) => v * Math.exp(c.rain.month[m] * g)), numbers.lat); };
 function drawClimate() {
   const y = +$("year").value, a = typeAt(city, 2025), b = typeAt(city, y), [name, about] = typeName(a), cap = s => s[0].toUpperCase() + s.slice(1), R = city.rain;
-  $("climhead").textContent = city.name + "’s climate"; $("climtext").textContent = city.climate.text;
+  $("climhead").textContent = "The science of " + city.name + "’s climate";
   $("climtype").textContent = `${cap(name)} (${a})` + (about ? ":" + about : "");
   const pct = Math.round(100 * (Math.exp(R.year[0]) - 1)), sure = R.agree >= 0.8 ? `Climate models mostly agree it gets ${pct < 0 ? "drier" : "wetter"}: yearly rain ${pct < 0 ? "falls" : "rises"} about ${Math.abs(pct)}% for each 1 °C the world warms.` : "Climate models disagree on whether it gets wetter or drier.";
   $("climshift").textContent = (y > 2025 ? (a === b ? `In ${y} on this path it keeps the same type, only warmer. ` : `By ${y} on this path it crosses into a different type: ${typeName(b).join(":")} (${b}). `) : "") + sure;
@@ -210,7 +277,7 @@ function drawClimate() {
   $("lathead").textContent = A < 0.5 ? "Right on the equator" : `${A.toFixed(1)}° ${north ? "north" : "south"} of the equator`;
   $("lattext").textContent = `That is about ${km.toLocaleString("en-AU")} km from the equator, in the ${north ? "northern" : "southern"} hemisphere, at longitude ${Math.abs(city.lon).toFixed(1)}° ${city.lon < 0 ? "west" : "east"}. ` + (A < 23.4 ? `It is in the tropics, where the sun is high all year. Days last from ${hm(hrs(355))} to ${hm(hrs(172))}, so the seasons differ little in warmth.` : `Summer falls in ${north ? "June to August" : "December to February"}. The noon sun climbs to ${noon(23.4)}° above the horizon in midsummer but only ${noon(-23.4)}° in midwinter. The longest day has ${hm(hrs(172))} of daylight and the shortest ${hm(hrs(355))}. That gap is what makes the seasons.`);
   const Z = D.zonal, z = Z.lat.reduce((q, l, i) => (Math.abs(l - L) < Math.abs(Z.lat[q] - L) ? i : q), 0), ratio = Z.mean[z];
-  $("latwarm").textContent = `Averaged around the globe, places at this latitude warm by about ${ratio.toFixed(1)} °C for each 1 °C of world warming. ${city.name} itself is projected to warm by ${city.warm.mean.toFixed(1)} °C. ${city.climate.why}`;
+  $("latwarm").textContent = `Averaged around the globe, places at this latitude warm by about ${ratio.toFixed(1)} °C for each 1 °C of world warming. ${city.name} itself is projected to warm by ${city.warm.mean.toFixed(1)} °C. ${city.climate.why || ""}`;
   drawGlobe(); drawRainYear();
 }
 function drawGlobe() {
@@ -262,11 +329,17 @@ function editNumber(e) {
   const x = Math.max(+e.target.min, Math.min(+e.target.max, v)), next = JSON.parse(JSON.stringify(numbers));
   if (id.startsWith("y-")) next[id.slice(2)] = x; else next[$("measure").value][+id.slice(1)] = x;
   if (next.max.some((t, i) => t - next.min[i] < 0.5)) { e.target.value = id.startsWith("y-") ? numbers[id.slice(2)] : numbers[$("measure").value][+id.slice(1)]; $("msg").textContent = $("mtext").textContent = "The maximum must be at least half a degree above the minimum."; return; }
-  e.target.value = x; numbers = next; edited = true; drawClimate(); request(500);
+  e.target.value = x; numbers = next; edited = true; drawClimate(); drawSeasons(); request(500);
 }
-function setCity(key, keep) {
-  city = D.cities.find(c => c.key === key) || D.cities[0]; numbers = keep || JSON.parse(JSON.stringify(city.numbers)); edited = !!keep;
-  $("city").value = city.key; try { localStorage.setItem("city", city.key); } catch (e) {}
+const store = {};
+const fetchCity = key => (store[key] ||= fetch(`data/city/${key}.json?v=3`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).catch(e => { delete store[key]; throw e; }));
+async function setCity(key, keep) {
+  if (!D.cities.some(c => c.key === key)) { key = "singapore"; keep = null; }
+  wanted = key; $("city").value = key; let next;
+  try { next = await fetchCity(key); } catch (e) { $("msg").textContent = "That city could not be loaded. Check the connection and try again."; if (city) $("city").value = city.key; return; }
+  if (wanted !== key) return;                        // another city was picked while this one loaded
+  city = next; numbers = keep || JSON.parse(JSON.stringify(city.numbers)); edited = !!keep;
+  try { localStorage.setItem("city", city.key); } catch (e) {}
   drawCity(); request();
 }
 
@@ -285,16 +358,18 @@ async function save() {
 }
 
 async function start() {
-  [D, G] = await Promise.all(["data/cities.json", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
-  $("city").innerHTML = D.cities.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}</option>`).join("");
+  [D, G] = await Promise.all(["data/cities.json?v=3", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  const regions = [...new Set(D.cities.map(c => c.region))].sort();
+  $("city").innerHTML = regions.map(g => `<optgroup label="${esc(g)}">${D.cities.filter(c => c.region === g).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}, ${esc(c.country)}</option>`).join("")}</optgroup>`).join("").replaceAll(">Singapore, Singapore<", ">Singapore<").replaceAll(">Kuwait City, Kuwait<", ">Kuwait City<");
+  $("count").textContent = D.cities.length;
   $("measure").innerHTML = Object.entries(MEASURES).map(([k, m]) => `<option value="${k}">${m[0]}</option>`).join("");
   $("months").innerHTML = MON.map(m => `<span>${innerWidth < 480 ? m[0] : m}</span>`).join("");
-  const un = D.cities.filter(c => c.unseen), avg = (k, i) => (un.reduce((s, c) => s + c.check[k][i], 0) / un.length).toFixed(1);
+  const un = D.cities.filter(c => c.unseen), avg = (k, i) => (un.reduce((s, c) => s + c[k][i], 0) / un.length).toFixed(1);
   $("goodtext").textContent = `The fair test is four cities the library has never seen (marked *): Sydney, London, New York and Moscow. Their 100 temperature numbers came from odd years only. Simulated years were then compared with the even years. Monthly average maximums were off by ${avg("err", 0)} °C. The real odd and even years differ from each other by ${avg("yard", 0)} °C, so the simulation is nearly as close as real years are.`;
   $("borrow").textContent = Object.values(D.libraryNames).join(", ") + ".";
   let kept = "singapore"; try { kept = localStorage.getItem("city") || kept; } catch (e) {}
   const boot = s => {
-    if (s && s.city) { $("year").value = s.year; $("path").value = s.path; seed = s.seed; $("from").value = s.from; $("years").value = s.years || 1; dials = s.dials || {}; layer = LAYERS[s.layer] ? s.layer : "values"; }
+    if (s && s.city) { $("year").value = s.year; $("path").value = s.path; seed = s.seed; $("from").value = s.from; $("years").value = s.years || 1; dials = s.dials || {}; cycles = s.cycles || {}; layer = LAYERS[s.layer] ? s.layer : "values"; }
     drawLayers(); drawDials(); clock = (+$("from").value + 7) * 48 + 28;
     $("yearout").value = $("year").value; setCity(s && s.city || kept, s && s.numbers);
   };
@@ -303,6 +378,14 @@ async function start() {
   worker.postMessage({ type: "load", library: D.library });
 
   $("city").onchange = e => setCity(e.target.value);
+  const choose = key => { setCity(key); $("find").value = ""; search(); };
+  $("find").oninput = search; $("find").onkeydown = e => { if (e.key === "Enter") { const h = search(); if (h[0]) { choose(h[0].key); e.target.blur(); } } };
+  $("hits").onclick = e => { const b = e.target.closest("button"); if (b) choose(b.dataset.c); };
+  $("map").onclick = e => { const r = $("map").getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 360 - 180, y = 80 - (e.clientY - r.top) / r.height * 140, far = c => Math.hypot((c.lon - x) * Math.cos(c.lat * Math.PI / 180), c.lat - y); choose(D.cities.reduce((a, c) => (far(c) < far(a) ? c : a)).key); };
+  $("events").innerHTML = Object.keys(EVENTS).map(k => `<button data-p="${k}">${k}</button>`).join("");
+  $("events").onclick = e => { const b = e.target.closest("button"); if (b) { cycles = Object.assign({}, EVENTS[b.dataset.p]); for (const k in CYCLES) $("c-" + k).value = cycles[k] || 0; nameCycles(); request(); } };
+  $("cycles").oninput = e => { cycles[e.target.id.slice(2)] = +e.target.value; nameCycles(); request(250); };
+  fetch("data/land.json").then(r => r.json()).then(j => { land = j.path; drawMap(); }).catch(() => {});
   $("speed").onclick = e => { const b = e.target.closest("button"); if (b) { setCity(b.dataset.c); scrollTo({ top: 0 }); } };
   $("path").onchange = () => { drawWorld(); drawClimate(); request(); };
   $("year").oninput = () => { $("yearout").value = $("year").value; drawWorld(); drawClimate(); request(120); };
@@ -320,7 +403,7 @@ async function start() {
   strip.onpointermove = e => { if (!last) return; const [d, h, x, y, w] = at(e); const Q = LAYERS[layer]; tip.textContent = `${dateOf(d)}, ${hourOf(h)}  ${(part(layer)[d * 48 + h] * (Q.by || 1)).toFixed(Q.digits)} ${Q.unit}`; tip.style.left = Math.max(90, Math.min(w - 90, x)) + "px"; tip.style.top = Math.max(40, y) + "px"; tip.style.opacity = 1; };
   strip.onpointerleave = () => (tip.style.opacity = 0);
   strip.onclick = e => { if (!last) return; const [d, h] = at(e); play(false); clock = d * 48 + h; $("from").value = Math.max(0, d - 7); drawClose(); drawSky(); };
-  let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; drawWorld(); drawObs(); drawZonal(); drawClimate(); if (last) { drawClose(); drawSky(); } if (stats) drawRecord(); });
+  let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; if (!city) return; drawPlace(); drawWind(); drawWorld(); drawObs(); drawZonal(); drawClimate(); if (last) { drawClose(); drawSky(); } if (stats) drawRecord(); });
   if (window.claude && window.claude.use) { downloads = await window.claude.use("downloads"); $("save").hidden = !downloads; } else $("save").hidden = false;
 }
 start().catch(e => { $("msg").textContent = "The page’s data could not be loaded: " + e.message + ". If you opened this file directly, run it from a web server instead."; });

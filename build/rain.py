@@ -13,14 +13,19 @@ def norm(i):
     g=v.groupby([t.dt.year,t.dt.month]).agg(['sum','count']);g=g[g['count']>=25];n=g.groupby(level=1)['sum'].agg(['mean','count'])
     w=(v>=1).groupby([t.dt.year,t.dt.month]).sum()[g.index];n['wet']=w.groupby(level=1).mean();u=v[v>=1];n.attrs['cv']=float(u.std()/u.mean())
     return n
-for k in S.index:
+def pick(k):
     c=inv.assign(km=np.hypot((inv.lat-S.lat[k])*111,(inv.lon-S.lon[k])*111*np.cos(np.radians(S.lat[k]))));c=c[c.km<45].sort_values('km')
     ids=([G[k]] if k in G and G[k] in set(inv.id) else [])+list(c.id[:8]);best=None
     for i in dict.fromkeys(ids):
         try:n=norm(i)
         except Exception as e: continue
-        if len(n)==12 and (best is None or n['count'].min()>=1.6*best[1]['count'].min()): best=(i,n)
+        if len(n)==12 and n['count'].min()>=5 and (best is None or n['count'].min()>=1.6*best[1]['count'].min()): best=(i,n)
         if best and best[1]['count'].min()>=20: break
-    if best: out[k]=dict(id=best[0],mm=best[1]['mean'].round(1).tolist(),wet=best[1]['wet'].round(1).tolist(),cv=round(best[1].attrs['cv'],2));print(k,best[0],'min yrs',best[1]['count'].min(),'wet',round(best[1]['wet'].sum()),'cv',best[1].attrs['cv'],'total',round(best[1]['mean'].sum()),best[1]['mean'].round(0).astype(int).tolist())
-    else: print(k,'NONE',ids[:5])
-json.dump(out,open(R+'/build/rain.json','w'))
+    if not best: return k,None,ids[:5]
+    return k,dict(id=best[0],mm=best[1]['mean'].round(1).tolist(),wet=best[1]['wet'].round(1).tolist(),cv=round(best[1].attrs['cv'],2),years=int(best[1]['count'].min())),ids
+if __name__=='__main__':
+    with ProcessPoolExecutor(8) as p:
+        for k,r,ids in p.map(pick,S.index):
+            if r: out[k]=r;print(k,r['years'],round(sum(r['mm'])),round(sum(r['wet'])),end='; ')
+            else: print('\nNONE',k,ids)
+    json.dump(out,open(R+'/build/rain.json','w'))

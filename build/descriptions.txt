@@ -1,0 +1,170 @@
+brisbane|Warm most of the year, and sticky in summer, when afternoon storms roll in from the west with thunder, hail and a cool gust. Winter is the prize: dry, sunny days in the low 20s and crisp nights. A jumper is enough.
+adelaide|Hot, very dry summers with desert winds that can hold the city near 40 °C for days, then a cool change off the gulf. Winters are cool, green and drizzly. Spring and autumn are mild and settled.
+hobart|Cool and changeable, with four seasons that can turn up in one afternoon. Summers are mild with long evenings and the odd hot northerly. Winter mornings are frosty, and snow often sits on kunanyi/Mount Wellington above town.
+darwin|Hot every single day. From about November to April the air is heavy, storms build most afternoons and monsoon rain pours down. From May to September the humidity drops, the sky stays blue and evenings are lovely outdoors.
+canberra|Inland and high enough for real seasons. Summer days are hot and dry but nights cool off. Winter brings frost, fog that burns off by late morning, and bright, chilly afternoons with snow on the nearby ranges.
+chicago|Big swings. Winters are long, grey and biting, with wind off the lake that makes it feel far colder. Summers are hot and humid with loud thunderstorms. Spring arrives late, and one week can hold both shorts and coat weather.
+toronto|Cold, snowy winters and warm, humid summers with a few sticky heatwaves. The lake takes the edge off both. Autumn is crisp and colourful, while spring dithers for weeks before it warms up.
+madrid|High, dry and sunny. Summer afternoons are fierce but the air is dry, so shade and late evenings are pleasant. Winters are cold and bright, with frosty mornings. Locals call it nine months of winter and three of hell, which is only a little unfair.
+berlin|Grey, damp and cold in winter, more often just above freezing than deep in snow. Summers are pleasantly warm with long evenings, broken by showers and a few hot spells. The light changes hugely between seasons.
+istanbul|Warm, humid summers cooled by a steady northerly breeze off the Black Sea. Winters are chilly, wet and windy, with snow on a few days most years. Spring is short and lovely, and autumn stays mild for weeks.
+seoul|Summer is hot, sticky and very wet, with most of the year’s rain in July and August. Winter is dry, bright and bitterly cold when air pours down from Siberia. Spring blossom and clear autumn days are the best of it.
+buenosaires|Hot, humid summers that end in thunderstorms and a fresh southerly wind called the pampero. Winters are cool and damp, rarely freezing. Rain falls all year, and the humidity is what people complain about.
+lima|A desert that hardly ever sees rain or a storm. From about June to October a low grey cloud, the garúa, sits over the city, and the air feels damp and cool. Summer brings sun and gentle warmth.
+honolulu|Warm all year, with trade winds that keep it comfortable. Showers are short and often come with sunshine. Winter is slightly cooler and wetter. When the trades drop and the wind turns southerly, it feels muggy.
+bangkok|Hot and humid all year, day and night. March to May is the hardest, with heat that feels over 40 °C. From May to October, heavy downpours arrive late in the day and flood streets. November to January is a little drier and easier.
+denver|Sunny, dry and quick to change. Snow can fall one day and melt in warm sun the next. Summer days are hot with cool nights and brief afternoon thunderstorms off the mountains. The thin, high air burns skin fast.
+helsinki|Long, dark, cold winters with snow and a frozen sea in colder years. Summers are short, light and mild, with sunset near 11 pm in June. Spring feels like a switch being thrown.
+hongkong|Summers are hot, very humid and wet, with thunderstorms and typhoons that can shut the city. Autumn is the reward: warm, dry and clear. Winter is mild and sometimes grey, and early spring is so damp that walls sweat.
+mumbai|Warm and humid all year. The monsoon breaks in June and pours until September, with days when it barely stops. Winter is dry, pleasant and hazy. The weeks before the rains are the stickiest.
+lagos|Hot and humid every day, with warm nights. Rain peaks in June, eases in August, then returns in September. Around the new year the harmattan wind can bring dry, dusty haze from the Sahara.
+casablanca|The Atlantic keeps it mild all year. Summers are warm, dry and breezy, often with morning cloud, and winters are soft with spells of rain. When wind blows from the desert, the temperature can leap for a day or two.
+santiago|Dry, sunny summers with hot days and cool nights, thanks to air draining off the Andes. Winters are cool and sometimes wet, with fog, smog and snow on the peaks behind the city. Rain is rare from November to March.
+miami|Steamy from May to October, with hot days, warm nights and a thunderstorm most afternoons. That is also hurricane season. Winter is the good part: dry, sunny and warm, with only brief cool snaps.
+phoenix|Desert heat on a grand scale. Summer days pass 40 °C for weeks, nights stay hot, and July brings dust storms and thunder. Winters are sunny, dry and mild, like spring elsewhere.
+winnipeg|One of the coldest big cities on Earth in winter: months below freezing, dry snow and brilliant sunshine. Summers are short, warm and green with thunderstorms. The gap between the two is enormous.
+shanghai|Hot, humid summers that start with weeks of grey drizzle, the plum rains, and may bring a typhoon. Winters are raw and damp, and feel colder than the thermometer says. Spring and autumn are pleasant but short.
+auckland|Mild and moist, with no real extremes. Summers are warm and a bit humid, winters are cool and wet, and frost is rare. Showers blow through quickly, so it can rain and shine several times in a day.
+seattle|Grey, cool and drizzly from about October to April, though the rain is usually light. Then summer flips it: dry, sunny and warm without much humidity, with evening light that lasts past nine.
+rome|Hot, dry, bright summers with sultry nights and sometimes a dusty wind from the Sahara. Winters are mild with spells of heavy rain, mostly from October to December. Snow is a rare event.
+stockholm|Cold, dark winters with some snow, then very long, light summer days that are pleasantly warm. Autumn is crisp, then grey. Many people live for June, when it barely gets dark.
+novosibirsk|Deep Siberian winter for nearly half the year, with dry snow, bright sun and cold that stings. Summers are short and surprisingly warm. Spring and autumn rush past in a few weeks.
+amsterdam|Mild, breezy and often grey. Winters are damp and chilly rather than snowy, and summers are gentle with a few hot spells. Rain comes in showers all year, and the wind is always there on a bicycle.
+zurich|Warm summers with evening thunderstorms over the Alps, and cold, grey winters when fog can sit on the lake for days. Snow falls most winters. On clear days the warm, dry föhn wind makes the mountains look close.
+dublin|Cool, soft and changeable. It rarely gets hot and rarely freezes hard, but it drizzles often and cloud is common. A sunny summer day in the low 20s feels like a public holiday.
+brussels|Mild, grey and showery for much of the year. Summers are pleasant with a few hot days. Winters are damp and chilly with little snow. Carry an umbrella in any month.
+copenhagen|Windy, cool and maritime. Winters are dark, damp and just above freezing. Summers are mild and bright, with evenings that go on and on. Real heat is unusual.
+detroit|Cold, cloudy, snowy winters and warm, humid summers with thunderstorms. The Great Lakes keep winter grey and spring slow. Autumn is often the best season, dry and golden.
+boston|Four sharp seasons. Winters are cold with big snowstorms, called nor’easters, that blow in from the ocean. Summers are warm to hot and humid, softened near the harbour by a sea breeze. Autumn is crisp and famous for its colour.
+washington|Hot, sticky summers with late-day thunderstorms, and winters that swing between chilly rain and the odd heavy snowfall. Spring is mild and full of blossom, and autumn is long and comfortable.
+prague|Cold, grey winters with some snow and warm summers with thundery showers. Heatwaves come but rarely last. Spring and early autumn are mild and dry enough for long walks.
+minneapolis|Hard, snowy winters with stretches well below −15 °C, and warm, humid summers with strong storms. Few cities swing further between seasons. Winter days are often sunny, which helps.
+philadelphia|Hot, humid summers and cold, changeable winters with a few good snowfalls. Rain is spread through the year. Spring and autumn are comfortable, though spring can jump straight to summer.
+saltlakecity|Hot, very dry summers under big blue skies, and cold winters with snow made fluffier by the lake and mountains. In winter, still air can trap cold haze in the valley for days.
+dallas|Long, hot summers with many days over 35 °C, and mostly mild winters broken by sudden cold blasts and sometimes ice. Spring brings violent storms with hail. The wind rarely rests.
+atlanta|Warm to hot, humid summers with afternoon storms, and short, mild winters with an occasional icy day. Being higher than the coast takes the edge off the nights. Spring is beautiful and full of pollen.
+tromso|Far inside the Arctic, yet the sea keeps winter only moderately cold. The sun does not rise for weeks around December and does not set for weeks around June. Snow lies deep into spring, and summers are cool and light.
+warsaw|Cold winters, often grey, with snow that comes and goes. Summers are warm with sudden thunderstorms and some hot spells. Winds from the east bring the sharpest cold, and spring can warm very quickly.
+neworleans|Hot, heavy and humid for about half the year, with drenching thunderstorms most summer days and the threat of hurricanes. Winters are short and mild with quick cold snaps. Air conditioning is part of life.
+vienna|Warm summers with hot, dry spells and evening storms, and cold, grey winters with light snow. It is breezy all year. Spring and September are the most comfortable.
+houston|Long, sweltering, humid summers with nights that barely cool. Rain falls in tremendous bursts, and hurricanes can reach it. Winters are mild, with a few sharp cold fronts called northers.
+cairns|Tropical and lush. December to April is hot, humid and very wet, with a chance of cyclones. May to October is warm, drier and breezy with comfortable nights. It never gets cold.
+oslo|Cold, snowy winters with short days, and mild to warm summers with long light evenings. It sits at the head of a fjord, sheltered, so it is sunnier than Norway’s west coast.
+fairbanks|About as extreme as a city gets. Winter nights can sink below −40 °C, with ice fog and only a few hours of daylight. In June it hardly gets dark, and summer days can be properly warm.
+halifax|Cool, damp and maritime. Winters are snowy, icy and stormy but milder than inland Canada. Spring is slow and foggy, summers are pleasantly warm, and autumn can bring the tail of a hurricane.
+alicesprings|Desert in the middle of Australia. Summer days are scorching and dry. Winter days are perfect and sunny, but nights can drop below freezing. Rain is rare and tends to come in bursts.
+ankara|High on a dry plateau. Summers are hot by day and cool by night, with almost no rain. Winters are cold with snow and frost. Spring brings showers and thunder.
+sofia|Cold winters with snow and valley fog, and warm, sunny summers with cool evenings. Spring and early summer are the wettest, with thunderstorms off Vitosha mountain.
+sanjuan|Warm and humid all year, with a trade wind breeze that makes it pleasant. Showers are short and scattered. From August to November it is hotter, stickier and at risk of hurricanes.
+vancouver|Mild and very wet from October to March, with low grey skies and snow mostly up on the mountains. Summers are dry, sunny and warm without being hot. Few places flip so cleanly between two moods.
+barcelona|Mild, bright winters and hot, humid summers with warm nights beside the sea. Rain is modest and comes in bursts, most of all in autumn. Sea breezes take the edge off the afternoons.
+noumea|Warm and breezy all year. December to April is hot, humid and wetter, with a chance of cyclones. From June to September it is dry, sunny and fresh enough for a light jumper at night.
+sanfrancisco|Cool all year, and famous for summer fog that pours in from the ocean. July can feel like autumn. The warmest, clearest days often come in September. Winter is mild and wet, with almost no frost.
+sandiego|Close to perfect for people who dislike extremes: warm, dry and sunny, with cool nights. Late spring can be grey for weeks, called May grey and June gloom. Rain is scarce and falls in winter.
+montreal|Long, cold winters with deep snow, then warm, humid summers. The change between them is fast. Autumn is brilliant with colour, and freezing rain is winter’s worst trick.
+stpetersburg|Grey, cold winters with snow and slush, and cool to mild summers. Around June the famous white nights never get fully dark. Damp winds off the gulf make the cold bite.
+calgary|Cold, dry, sunny winters interrupted by chinooks, warm winds that can melt the snow within hours. Summers are short and warm, with cool nights and hailstorms. Snow is possible in most months.
+sapporo|Heavy, powdery snow piles up for months in winter, brought by winds off the Sea of Japan. Summers are pleasantly warm and less humid than the rest of Japan. Spring and autumn are cool and clear.
+lasvegas|Desert. Summer days pass 40 °C with bone-dry air, and nights stay hot in the city. Winters are sunny and cool, with chilly nights. Rain is so rare that a storm can flood the streets.
+bucharest|Hot summers with spells well above 35 °C, and cold winters when an icy north-east wind, the crivăț, can bring blizzards. Late spring is the rainiest time, with thunderstorms.
+antananarivo|Highland weather: warm, wet summers with an afternoon thunderstorm most days from November to March, and cool, dry winters. Winter nights are chilly enough for a coat. It is never very hot.
+jakarta|Hot and sticky all year, with warm nights. The wettest months are December to March, when downpours can flood the city. From June to September it is drier, but still humid.
+osaka|Hot, muggy summers that feel close even at night, after a rainy few weeks in June and July. Winters are chilly, dry and mostly bright, with little snow. Typhoons can pass in early autumn.
+tehran|Hot, dry summers under a clear sky, and cold winters with some snow, on the slopes of the Alborz mountains. Spring is brief and showery. In still winter weather, smog settles in.
+milan|Hot, humid summers that end in big thunderstorms, and damp, chilly winters when fog settles on the plain. There is little wind to stir the air. Spring and autumn are mild and wet.
+belgrade|Hot summers with heatwaves, cold winters with snow, and a gusty south-east wind, the košava, that can blow for days in autumn and winter. Spring is lively, with sun and storms trading places.
+guangzhou|Long, hot, humid summers with thunderstorms and typhoon rain. Winters are short, mild and mostly dry, with a few raw, damp days. Early spring is misty and so moist that floors get wet.
+tunis|Hot, dry, sunny summers, sometimes scorched by the sirocco from the Sahara. Winters are mild and wet, with bright days between fronts. Spring and autumn are warm and easy.
+tashkent|Long, hot, dry summers with fierce sun, and cool winters with some snow and frost. Most rain falls from late autumn to spring. Spring is green, warm and short.
+algiers|Hot, humid but nearly rainless summers beside the sea, and mild, wet winters. When wind blows off the Sahara, it can suddenly turn scorching. Autumn storms can be heavy.
+kualalumpur|Hot, humid and much the same every day of the year. Mornings are often bright, then clouds pile up and a thunderstorm drenches the afternoon. Nights are warm. There are wetter and drier months, but no real seasons.
+marrakesh|Blazing dry summers, with days over 40 °C and cooler nights, and mild, sunny winters with cold mornings. Rain is light and mostly from November to April. Snow gleams on the Atlas Mountains nearby.
+ulaanbaatar|The coldest national capital. Winters are long, dry, still and brutally cold, with bright sun and smoky air. Summers are short and warm, with most of the year’s rain. Spring is windy and dusty.
+kyiv|Cold, snowy winters and warm summers with thunderstorms. Spring comes quickly, with chestnut blossom in May. Recent summers have brought longer hot spells.
+ushuaia|Cool in every month, at the tip of South America. Wind, cloud and quick showers of rain or snow are normal even in summer. Winters are long and dark but not as cold as you might expect, thanks to the sea.
+telaviv|Hot, humid, rainless summers with warm nights and a sea breeze. Winters are mild, with bright days and bursts of heavy rain. In spring and autumn, hot desert wind can blow for a day or two.
+baku|Dry and very windy: its name is often linked to the wind. Summers are hot, winters are cool and grey with rare snow. The north wind, the khazri, can blow hard in any season.
+abidjan|Hot and humid all year. The main rains, from about May to July, are very heavy, with a smaller wet spell in October and November. December and January are drier, sometimes hazy with Sahara dust.
+taipei|Hot, steamy summers with afternoon thunderstorms and typhoons. Winters are cool, grey and drizzly, and feel colder than they are because of the damp. An umbrella is useful in every month.
+chennai|Hot and humid nearly all year, with May and June the hardest. Unlike most of India, its big rains come late, from October to December, sometimes with a cyclone. January is the most comfortable month.
+hanoi|Hot, humid, rainy summers and cool, grey winters with fine drizzle that hangs in the air. Without heating, winter feels colder than the numbers. Autumn is the favourite: dry, mild and clear.
+manchester|Cool, cloudy and often damp, though it is more drizzle than downpour. Winters are chilly with little snow. Summers are mild, with a few warm spells that everyone talks about.
+sanjosecr|Spring-like all year, thanks to its height. December to April is dry, sunny and breezy. From May to November mornings are bright and rain arrives most afternoons. Nights are fresh.
+munich|Cold winters with snow, and warm summers with frequent thunderstorms rolling off the Alps. The föhn, a warm, dry mountain wind, can bring a sudden spring-like day in winter.
+almaty|Cold, snowy winters and hot, dry summers, beneath high mountains that cool the evenings. Spring is the wettest season. Smog can hang over the city in still winter weather.
+edinburgh|Cool, breezy and changeable, with long light in summer and short days in winter. Hot days are rare. It is drier than western Scotland, though a chilly sea fog, the haar, can roll in on a fine day.
+montevideo|Warm summers with sea breezes, and cool, damp, windy winters without snow. Rain falls all year. The weather changes quickly as fronts sweep up from the south.
+ahmedabad|Very hot from March to June, often above 40 °C, then the monsoon brings rain, relief and mugginess until September. Winters are dry and sunny, with cool nights.
+wellington|Famous for wind, funnelled through Cook Strait. It is never very hot or very cold. A calm sunny day is glorious, and a southerly can drop the temperature sharply within minutes.
+budapest|Hot summers with thunderstorms and heatwaves, and cold, often grey winters with some snow. Spring warms fast. Autumn starts golden and ends foggy.
+christchurch|Cool and fairly dry. Hot, gusty north-westerlies off the mountains can bring a sudden 30 °C day, followed by a chilly southerly. Winters have frosty mornings and clear days, with snow now and then.
+bogota|Cool all year, close to the equator but very high up. Days feel like spring and nights are cold. Mornings are often sunny, with cloud and showers later. People carry a jacket and umbrella every day.
+kolkata|Hot, sticky and tiring from March, with violent evening storms called nor’westers that bring relief. The monsoon soaks the city from June to September. Winter is short, dry and pleasant, with hazy mornings.
+lapaz|Up here near 4,000 metres at the airport, the sun is strong but the air stays cold. Nights near freezing are common for much of the year. Summer afternoons bring showers, hail and even snow. Winter is dry and brilliantly clear.
+doha|Extremely hot from May to September, with very high humidity off the Gulf on many days and nights that stay above 30 °C. Winters are warm, sunny and delightful. Rain is rare and brief.
+durban|Warm all year beside a warm ocean. Summers are hot, humid and showery with thunder. Winters are dry, sunny and mild, among the best in South Africa.
+lisbon|Bright and mild. Summers are warm and dry, cooled by a strong afternoon breeze off the Atlantic, with a few very hot days when wind blows from inland. Winters are soft but rainy.
+hochiminh|Hot all year. From May to November a heavy downpour arrives most afternoons, then clears. December to April is dry, with March and April the hottest and most tiring.
+capetown|Dry, sunny summers with a powerful south-easterly wind, the Cape Doctor, that drapes cloud over Table Mountain. Winters are cool, wet and stormy, with fine days between fronts.
+kampala|Warm, never extreme, beside Lake Victoria. There are two rainy seasons, March to May and September to December, with thunderstorms that clear to sunshine. Nights are pleasantly cool.
+asuncion|Long, hot, humid summers with days near 40 °C and strong thunderstorms. Winters are mild and swing between warm northerly days and sudden cool, grey southerly ones.
+kuwait|Among the hottest cities on Earth. Summer days often pass 45 °C, with dust and a scorching north-west wind. Winters are short, cool and pleasant, with a little rain and chilly nights.
+chongqing|Known as one of China’s furnace cities: long, humid, stifling summers with little wind. Winters are mild but grey, damp and foggy, and the sun can hide for weeks. It rains a lot at night.
+manila|Hot and humid all year. June to November is wet, with typhoons and flooding rain. December to February is dry and a touch cooler, and April and May are the hottest.
+vladivostok|Cold, dry, sunny and windy winters, then a cool, foggy start to summer. August and September are the warmest, with heavy rain when typhoons drift up. Autumn is clear and beautiful.
+yangon|Drenched by the monsoon from June to September, when it rains most days. November to February is dry and pleasant. March to May is very hot, building until the rains break.
+kingston|Hot and sunny all year, with sea breezes by day and cooler air off the Blue Mountains at night. It is fairly dry for the Caribbean. May and October are the wettest, and hurricanes are a risk from June to November.
+dakar|Dry for most of the year, and cooled by ocean winds, so winter and spring are pleasant. From July to October it turns hot, humid and rainy. Dust from the Sahara often hazes the sky.
+havana|Warm and humid, with a hot, wet season from May to October that includes hurricane risk. Winter is dry, sunny and comfortable, with cool spells when a cold front slips down from the north.
+baghdad|Ferociously hot, dry summers, often above 45 °C with no cloud for months, plus dust storms. Winters are cool with chilly nights and a little rain. Spring and autumn are brief.
+suva|Warm, wet and lush. It rains in every month, often heavily, and cloud is common. November to April is hotter and stickier, with a chance of cyclones. The trade winds bring some relief mid-year.
+bengaluru|Mild for a big Indian city, because it sits high up. March and April are warm to hot. Rain falls from May to October, often as evening showers. Winter days are sunny and nights are cool.
+portoalegre|Hot, humid summers and cool, damp winters with occasional frost. Rain falls all year. Warm northerly winds and cold southerly fronts take turns, so winter weather can flip overnight.
+urumqi|Far from any ocean. Winters are long, snowy and very cold, often with smog. Summers are hot, dry and sunny with cool nights. Spring and autumn are quick.
+athens|Long, hot, dry summers with brilliant sun, helped in July and August by a strong northerly wind, the meltemi. Winters are mild with spells of rain, and snow dusts the hills now and then.
+phnompenh|Hot all year. May to October is humid, with rain most afternoons, heaviest in September and October. November to January is dry and nicer. April is the hardest month, hot and still.
+daressalaam|Hot and humid, with a sea breeze. The long rains fall from March to May and shorter ones around November and December. June to September is the best time: drier, sunnier and a little cooler.
+kathmandu|Mild and pleasant, ringed by hills. Monsoon rain falls from June to September, when the mountains hide. Autumn is clear and gorgeous. Winter days are sunny, but nights are cold and mornings foggy.
+monterrey|Hot, with long spells over 35 °C and dry mountain air. Late summer brings the main rains, sometimes as floods. Winters are mild, but cold fronts can drop the temperature 15 °C in a day.
+brasilia|Two seasons on a high plateau. October to April is warm with heavy afternoon storms. May to September has almost no rain, with blue skies, cool nights and air so dry that lips crack.
+muscat|Intensely hot from May to August, by day and by night, with humid air off the sea. Winters are warm, sunny and lovely. Rain is rare but can flood the dry riverbeds.
+kinshasa|Hot, humid and cloudy, with thunderstorms from October to May. June to September is dry, greyer and slightly cooler. Nights are warm all year.
+wuhan|One of China’s furnaces: summers are long, humid and airless, with hot nights. Winters are cold and damp with a little snow. The heaviest rain falls around June and July.
+guadalajara|Mild and sunny for most of the year. April and May are the hottest, then evening thunderstorms cool things from June to September. Winter days are warm and nights are chilly.
+hyderabad|Hot and dry from March to May, then cooled by monsoon rain from June to October. Winters are the pick: dry, sunny days and cool nights. Evenings are often breezy.
+guayaquil|Hot and humid. January to April is the wet season, with heavy rain and sticky nights. The rest of the year is almost rainless but often cloudy, and slightly cooler thanks to cold ocean water.
+riodejaneiro|Hot, humid summers with sudden, heavy evening storms. Winters are warm, dry and sunny, with the occasional cool, grey spell when a front comes through. The sea is always near enough to help.
+accra|Hot all year but drier than most of the West African coast. The main rains come from about April to June, with a smaller peak around October. August is the coolest. Dusty harmattan air arrives around January.
+yakutsk|The coldest city in the world. In January, −40 °C is an ordinary day and fog of ice crystals fills the streets. Then summer arrives, short and really warm, sometimes above 30 °C.
+riyadh|Desert, with extremely hot, bone-dry summers and strong sun. Winters are cool, with cold nights. Spring brings dust storms, a few thunderstorms and wide swings from day to day.
+beirut|Hot, humid, rainless summers softened by the sea, and mild, wet winters with thunderstorms. Snow whitens the mountains within sight of the beach. Spring is green and pleasant.
+bali|Warm and tropical all year. November to March is hot, humid and rainy, often with sunny mornings. April to October is drier and breezier, with slightly cooler nights.
+colombo|Warm and humid every day, with nights that hardly cool. It rains hardest in April to June and again in October and November. January to March is the driest and sunniest stretch.
+guatemalacity|Called the land of eternal spring, because its height keeps days warm and nights cool. May to October brings rain most afternoons. November to April is dry, sunny and breezy.
+recife|Warm all year with a steady ocean breeze. Heavy rain falls from about April to August. The rest of the year is sunny with passing showers. Nights are always warm.
+salvador|Warm, breezy and humid all year, with little change between seasons. April to July is the wettest, with rain that comes and goes. Summer is sunny and hot.
+portmoresby|Hot all year, and unusually dry for New Guinea. December to April is the wet season, hot and sticky. June to September is dry and windy, with brown hills.
+amman|Hot, dry, sunny summers with cool evenings, because the city is high up. Winters are chilly with rain, and snow falls on a day or two in some years. Spring is short and green.
+jeddah|Hot all year, with sticky Red Sea air that makes summer nights hard. Winters are warm and pleasant. Rain is rare, but the odd November or December storm floods the streets.
+dhaka|Hot, humid and very wet from May to September, with thunder and flooding. Before that, spring storms can be violent. Winter is dry, sunny and mild, with foggy, dusty mornings.
+karachi|Warm to hot all year beside the sea, with humid air and a strong breeze from May to September. The monsoon only brushes it: a few heavy storms in July and August. Winter is dry and mild.
+busan|Milder than Seoul thanks to the sea. Summers are humid and rainy, with typhoons possible in late summer. Winters are dry, windy and bright, with very little snow.
+khartoum|Hot nearly all year, and among the hottest capitals. From about May to September, walls of dust called haboobs can roll in, sometimes followed by rain. December to February is dry and pleasant.
+quito|Almost on the equator but high in the Andes, so it feels like spring every day and autumn every night. Mornings are often sunny, with rain in the afternoon. June to September is drier and windy.
+windhoek|High, dry and very sunny. Summer days are hot, with scattered thunderstorms from December to March. Winters have warm, bright days and cold nights that can reach frost.
+harare|Pleasant highland weather. November to March is warm with afternoon thunderstorms. May to August is dry and sunny, with chilly nights. October is the hot month before the rains.
+manaus|Hot, steamy rainforest weather. From December to May it rains hard on most days. June to October is a little drier but hotter. Nights are warm and the air is always heavy.
+kabul|High and dry, with cold, snowy winters and hot, sunny, rainless summers with cool nights. Rain and snow fall mostly from December to April. Late spring is the loveliest time.
+lahore|Scorching before the monsoon, with May and June days well over 40 °C. July and August are wet and very sticky. Winters are cool with thick fog and smog. February and March are the best months.
+panamacity|Hot and humid, with a dry, breezy, sunny season from late December to April. The rest of the year brings bright mornings and a heavy downpour most afternoons.
+chengdu|One of the cloudiest big cities anywhere. Winters are mild, grey and damp, with weeks of little sun. Summers are warm and humid, with heavy rain often falling at night.
+islamabad|Hot, dry early summers, then heavy monsoon storms in July and August. Winters are cool, with crisp nights, morning fog and some rain. Spring is green and full of flowers.
+xian|Hot summers and cold, dry winters with only a little snow. Rain peaks in July and again in September. Spring is mild but can be dusty, and winter air is often hazy.
+caracas|This is the coast at the airport, where it is hot, humid and fairly dry all year. The city itself sits about 900 metres higher and feels much fresher, more like constant spring.
+harbin|Known as the Ice City. Winters are long, dry and bitterly cold, cold enough for its giant ice sculptures to last for weeks. Summers are warm and green, with most of the year’s rain.
+addisababa|Cool and fresh, being one of the highest capitals. June to September is grey and rainy, with hail. The rest of the year is mostly sunny, with warm days and cold nights.
+luanda|Warm and surprisingly dry, thanks to a cold ocean current. Rain mostly falls in March and April. From June to September it is cooler, grey and misty, a season called cacimbo.
+lusaka|Three seasons. November to April is warm and wet, with thunderstorms. May to August is dry and cool, with chilly nights. September and October are hot and dusty.
+kano|Hot and dry most of the year, on the edge of the Sahel. March to May is fierce. Rain is packed into June to September. In winter the harmattan brings cool nights and thick dust.
+tripoli|Hot, dry, sunny summers, with sudden furnace-like heat when the ghibli blows from the Sahara. Winters are mild with a little rain. The sea keeps most summer days bearable.
+lhasa|High-altitude sun: bright, dry and thin-aired. Winter days are cold but sunny, and nights freeze. Summers are mild, with rain that often falls at night and clears by morning.

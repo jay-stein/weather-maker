@@ -1,52 +1,191 @@
-key,usaf,wban,tz,lat,lon,page,name,country
-sydney,947670,99999,10,-33.95,151.18,1,Sydney,Australia
-melbourne,948660,99999,10,-37.67,144.84,1,Melbourne,Australia
-perth,946100,99999,8,-31.94,115.97,1,Perth,Australia
-singapore,486980,99999,8,1.35,103.99,1,Singapore,Singapore
-tokyo,476710,99999,9,35.55,139.78,1,Tokyo,Japan
-beijing,545110,99999,8,40.08,116.58,1,Beijing,China
-delhi,421810,99999,5.5,28.57,77.10,1,Delhi,India
-dubai,411940,99999,4,25.25,55.36,1,Dubai,United Arab Emirates
-cairo,623660,99999,2,30.12,31.41,1,Cairo,Egypt
-nairobi,637400,99999,3,-1.32,36.93,1,Nairobi,Kenya
-johannesburg,683680,99999,2,-26.14,28.25,1,Johannesburg,South Africa
-london,037720,99999,0,51.48,-0.45,1,London,United Kingdom
-paris,071570,99999,1,49.01,2.55,1,Paris,France
-moscow,275155,99999,3,55.97,37.41,1,Moscow,Russia
-reykjavik,040300,99999,0,64.13,-21.94,1,Reykjavik,Iceland
-newyork,725030,14732,-5,40.78,-73.88,1,New York,United States
-losangeles,722950,23174,-8,33.94,-118.39,1,Los Angeles,United States
-mexicocity,766793,99999,-6,19.44,-99.07,1,Mexico City,Mexico
-saopaulo,837800,99999,-3,-23.63,-46.66,1,São Paulo,Brazil
-anchorage,702730,26451,-9,61.17,-150.03,1,Anchorage,United States
-brisbane,945780,99999,10,-27.38,153.12,0,Brisbane,Australia
-adelaide,946720,99999,9.5,-34.95,138.53,0,Adelaide,Australia
-hobart,949750,99999,10,-42.84,147.51,0,Hobart,Australia
-darwin,941200,99999,9.5,-12.42,130.88,0,Darwin,Australia
-canberra,949260,99999,10,-35.31,149.20,0,Canberra,Australia
-chicago,725300,94846,-6,41.96,-87.93,0,Chicago,United States
-toronto,716240,99999,-5,43.68,-79.63,0,Toronto,Canada
-madrid,082210,99999,1,40.47,-3.56,0,Madrid,Spain
-berlin,103850,99999,1,52.38,13.52,0,Berlin,Germany
-istanbul,170600,99999,2,40.98,28.82,0,Istanbul,Turkey
-seoul,471131,99999,9,37.46,126.44,0,Seoul,South Korea
-buenosaires,875760,99999,-3,-34.82,-58.54,0,Buenos Aires,Argentina
-lima,846280,99999,-5,-12.02,-77.11,0,Lima,Peru
-honolulu,911820,22521,-10,21.32,-157.93,0,Honolulu,United States
-bangkok,484560,99999,7,13.91,100.61,0,Bangkok,Thailand
-denver,725650,03017,-7,39.85,-104.66,0,Denver,United States
-helsinki,029740,99999,2,60.32,24.96,0,Helsinki,Finland
-hongkong,450070,99999,8,22.31,113.92,0,Hong Kong,China
-mumbai,430030,99999,5.5,19.09,72.87,0,Mumbai,India
-lagos,652010,99999,1,6.58,3.32,0,Lagos,Nigeria
-casablanca,601560,99999,1,33.37,-7.59,0,Casablanca,Morocco
-santiago,855740,99999,-4,-33.39,-70.79,0,Santiago,Chile
-miami,722020,12839,-5,25.79,-80.32,0,Miami,United States
-phoenix,722780,23183,-7,33.43,-112.00,0,Phoenix,United States
-winnipeg,718520,99999,-6,49.91,-97.24,0,Winnipeg,Canada
-shanghai,583670,99999,8,31.20,121.34,0,Shanghai,China
-auckland,931190,99999,12,-37.01,174.79,0,Auckland,New Zealand
-seattle,727930,24233,-8,47.44,-122.31,0,Seattle,United States
-rome,162420,99999,1,41.80,12.24,0,Rome,Italy
-stockholm,024600,99999,1,59.65,17.95,0,Stockholm,Sweden
-novosibirsk,296340,99999,7,55.01,82.65,0,Novosibirsk,Russia
+key,usaf,wban,tz,lat,lon,page,name,country,lib
+sydney,947670,99999,10.0,-33.95,151.18,1,Sydney,Australia,1
+melbourne,948660,99999,10.0,-37.67,144.84,1,Melbourne,Australia,1
+perth,946100,99999,8.0,-31.94,115.97,1,Perth,Australia,1
+singapore,486980,99999,8.0,1.35,103.99,1,Singapore,Singapore,1
+tokyo,476710,99999,9.0,35.55,139.78,1,Tokyo,Japan,1
+beijing,545110,99999,8.0,40.08,116.58,1,Beijing,China,1
+delhi,421810,99999,5.5,28.57,77.1,1,Delhi,India,1
+dubai,411940,99999,4.0,25.25,55.36,1,Dubai,United Arab Emirates,1
+cairo,623660,99999,2.0,30.12,31.41,1,Cairo,Egypt,1
+nairobi,637400,99999,3.0,-1.32,36.93,1,Nairobi,Kenya,1
+johannesburg,683680,99999,2.0,-26.14,28.25,1,Johannesburg,South Africa,1
+london,037720,99999,0.0,51.48,-0.45,1,London,United Kingdom,1
+paris,071570,99999,1.0,49.01,2.55,1,Paris,France,1
+moscow,275155,99999,3.0,55.97,37.41,1,Moscow,Russia,1
+reykjavik,040300,99999,0.0,64.13,-21.94,1,Reykjavik,Iceland,1
+newyork,725030,14732,-5.0,40.78,-73.88,1,New York,United States,1
+losangeles,722950,23174,-8.0,33.94,-118.39,1,Los Angeles,United States,1
+mexicocity,766793,99999,-6.0,19.44,-99.07,1,Mexico City,Mexico,1
+saopaulo,837800,99999,-3.0,-23.63,-46.66,1,São Paulo,Brazil,1
+anchorage,702730,26451,-9.0,61.17,-150.03,1,Anchorage,United States,1
+brisbane,945780,99999,10.0,-27.38,153.12,1,Brisbane,Australia,1
+adelaide,946720,99999,9.5,-34.95,138.53,1,Adelaide,Australia,1
+hobart,949750,99999,10.0,-42.84,147.51,1,Hobart,Australia,1
+darwin,941200,99999,9.5,-12.42,130.88,1,Darwin,Australia,1
+canberra,949260,99999,10.0,-35.31,149.2,1,Canberra,Australia,1
+chicago,725300,94846,-6.0,41.96,-87.93,1,Chicago,United States,1
+toronto,716240,99999,-5.0,43.68,-79.63,1,Toronto,Canada,1
+madrid,082210,99999,1.0,40.47,-3.56,1,Madrid,Spain,1
+berlin,103850,99999,1.0,52.38,13.52,1,Berlin,Germany,1
+istanbul,170600,99999,2.0,40.98,28.82,1,Istanbul,Türkiye,1
+seoul,471131,99999,9.0,37.46,126.44,1,Seoul,South Korea,1
+buenosaires,875760,99999,-3.0,-34.82,-58.54,1,Buenos Aires,Argentina,1
+lima,846280,99999,-5.0,-12.02,-77.11,1,Lima,Peru,1
+honolulu,911820,22521,-10.0,21.32,-157.93,1,Honolulu,United States,1
+bangkok,484560,99999,7.0,13.91,100.61,1,Bangkok,Thailand,1
+denver,725650,03017,-7.0,39.85,-104.66,1,Denver,United States,1
+helsinki,029740,99999,2.0,60.32,24.96,1,Helsinki,Finland,1
+hongkong,450070,99999,8.0,22.31,113.92,1,Hong Kong,China,1
+mumbai,430030,99999,5.5,19.09,72.87,1,Mumbai,India,1
+lagos,652010,99999,1.0,6.58,3.32,1,Lagos,Nigeria,1
+casablanca,601560,99999,1.0,33.37,-7.59,1,Casablanca,Morocco,1
+santiago,855740,99999,-4.0,-33.39,-70.79,1,Santiago,Chile,1
+miami,722020,12839,-5.0,25.79,-80.32,1,Miami,United States,1
+phoenix,722780,23183,-7.0,33.43,-112.0,1,Phoenix,United States,1
+winnipeg,718520,99999,-6.0,49.91,-97.24,1,Winnipeg,Canada,1
+shanghai,583670,99999,8.0,31.2,121.34,1,Shanghai,China,1
+auckland,931190,99999,12.0,-37.01,174.79,1,Auckland,New Zealand,1
+seattle,727930,24233,-8.0,47.44,-122.31,1,Seattle,United States,1
+rome,162420,99999,1.0,41.8,12.24,1,Rome,Italy,1
+stockholm,024600,99999,1.0,59.65,17.95,1,Stockholm,Sweden,1
+novosibirsk,296340,99999,7.0,55.01,82.65,1,Novosibirsk,Russia,1
+amsterdam,062400,99999,1.0,52.309,4.764,1,Amsterdam,Netherlands,0
+zurich,066700,99999,1.0,47.465,8.549,1,Zurich,Switzerland,0
+dublin,039690,99999,0.0,53.421,-6.27,1,Dublin,Ireland,0
+brussels,064510,99999,1.0,50.901,4.484,1,Brussels,Belgium,0
+copenhagen,061800,99999,1.0,55.618,12.656,1,Copenhagen,Denmark,0
+detroit,725370,94847,-5.0,42.231,-83.331,1,Detroit,United States,0
+boston,725090,14739,-5.0,42.361,-71.01,1,Boston,United States,0
+washington,724050,13743,-5.0,38.847,-77.035,1,Washington DC,United States,0
+prague,115180,99999,1.0,50.101,14.26,1,Prague,Czechia,0
+minneapolis,726580,14922,-6.0,44.885,-93.231,1,Minneapolis,United States,0
+philadelphia,724080,13739,-5.0,39.873,-75.227,1,Philadelphia,United States,0
+saltlakecity,725720,24127,-7.0,40.771,-111.965,1,Salt Lake City,United States,0
+dallas,722590,03927,-6.0,32.897,-97.022,1,Dallas,United States,0
+atlanta,722190,13874,-5.0,33.63,-84.442,1,Atlanta,United States,0
+tromso,010250,99999,1.0,69.683,18.919,1,Tromsø,Norway,0
+warsaw,123750,99999,1.0,52.166,20.967,1,Warsaw,Poland,0
+neworleans,722310,12916,-6.0,29.998,-90.278,1,New Orleans,United States,0
+vienna,110360,99999,1.0,48.11,16.57,1,Vienna,Austria,0
+houston,722430,12960,-6.0,29.984,-95.361,1,Houston,United States,0
+cairns,942870,99999,10.0,-16.886,145.755,1,Cairns,Australia,0
+oslo,013840,99999,1.0,60.194,11.1,1,Oslo,Norway,0
+fairbanks,702610,26411,-9.0,64.803,-147.876,1,Fairbanks,United States,0
+halifax,713950,99999,-4.0,44.881,-63.509,1,Halifax,Canada,0
+alicesprings,943260,99999,9.5,-23.807,133.902,1,Alice Springs,Australia,0
+ankara,171280,99999,3.0,40.128,32.995,1,Ankara,Türkiye,0
+sofia,156140,99999,2.0,42.695,23.406,1,Sofia,Bulgaria,0
+sanjuan,785260,11641,-4.0,18.433,-66.011,1,San Juan,Puerto Rico,0
+vancouver,718920,99999,-8.0,49.194,-123.184,1,Vancouver,Canada,0
+barcelona,081810,99999,1.0,41.297,2.078,1,Barcelona,Spain,0
+noumea,915900,99999,11.0,-22.015,166.213,1,Nouméa,New Caledonia,0
+sanfrancisco,724940,23234,-8.0,37.62,-122.366,1,San Francisco,United States,0
+sandiego,722900,23188,-8.0,32.734,-117.183,1,San Diego,United States,0
+montreal,716270,94792,-5.0,45.467,-73.733,1,Montreal,Canada,0
+stpetersburg,260630,99999,3.0,59.8,30.263,1,St Petersburg,Russia,0
+calgary,718770,99999,-7.0,51.114,-114.02,1,Calgary,Canada,0
+sapporo,474250,99999,9.0,42.775,141.692,1,Sapporo,Japan,0
+lasvegas,723860,23169,-8.0,36.072,-115.163,1,Las Vegas,United States,0
+bucharest,154210,99999,2.0,44.571,26.085,1,Bucharest,Romania,0
+antananarivo,670830,99999,3.0,-18.797,47.479,1,Antananarivo,Madagascar,0
+jakarta,967490,99999,7.0,-6.126,106.656,1,Jakarta,Indonesia,0
+osaka,477740,99999,9.0,34.433,135.233,1,Osaka,Japan,0
+tehran,407540,99999,3.5,35.689,51.313,1,Tehran,Iran,0
+milan,160800,99999,1.0,45.445,9.277,1,Milan,Italy,0
+belgrade,132720,99999,1.0,44.818,20.309,1,Belgrade,Serbia,0
+guangzhou,592870,99999,8.0,23.392,113.299,1,Guangzhou,China,0
+tunis,607150,99999,1.0,36.851,10.227,1,Tunis,Tunisia,0
+tashkent,384570,99999,5.0,41.258,69.281,1,Tashkent,Uzbekistan,0
+algiers,603900,99999,1.0,36.691,3.215,1,Algiers,Algeria,0
+kualalumpur,486500,99999,8.0,2.746,101.71,1,Kuala Lumpur,Malaysia,0
+marrakesh,602300,99999,0.0,31.607,-8.036,1,Marrakesh,Morocco,0
+ulaanbaatar,442920,99999,8.0,47.843,106.767,1,Ulaanbaatar,Mongolia,0
+kyiv,333450,99999,2.0,50.402,30.451,1,Kyiv,Ukraine,0
+ushuaia,879380,99999,-3.0,-54.843,-68.296,1,Ushuaia,Argentina,0
+telaviv,401800,99999,2.0,32.011,34.887,1,Tel Aviv,Israel,0
+baku,378640,99999,4.0,40.468,50.047,1,Baku,Azerbaijan,0
+abidjan,655780,99999,0.0,5.261,-3.926,1,Abidjan,Côte d’Ivoire,0
+taipei,466860,99999,8.0,25.078,121.233,1,Taipei,Taiwan,0
+chennai,432790,99999,5.5,12.994,80.181,1,Chennai,India,0
+hanoi,488200,99999,7.0,21.221,105.807,1,Hanoi,Vietnam,0
+manchester,033340,99999,0.0,53.354,-2.275,1,Manchester,United Kingdom,0
+sanjosecr,787620,99999,-6.0,9.994,-84.209,1,San José,Costa Rica,0
+munich,108660,99999,1.0,48.354,11.786,1,Munich,Germany,0
+almaty,368720,99999,5.0,43.352,77.041,1,Almaty,Kazakhstan,0
+edinburgh,031600,99999,0.0,55.95,-3.373,1,Edinburgh,United Kingdom,0
+montevideo,865800,99999,-3.0,-34.838,-56.031,1,Montevideo,Uruguay,0
+ahmedabad,426470,99999,5.5,23.077,72.635,1,Ahmedabad,India,0
+wellington,934360,00488,12.0,-41.3,174.8,1,Wellington,New Zealand,0
+budapest,128390,99999,1.0,47.437,19.256,1,Budapest,Hungary,0
+christchurch,937800,99999,12.0,-43.489,172.532,1,Christchurch,New Zealand,0
+bogota,802220,99999,-5.0,4.702,-74.147,1,Bogotá,Colombia,0
+kolkata,428090,99999,5.5,22.655,88.447,1,Kolkata,India,0
+lapaz,852010,99999,-4.0,-16.513,-68.192,1,La Paz,Bolivia,0
+doha,411700,99999,3.0,25.261,51.565,1,Doha,Qatar,0
+durban,685920,99999,2.0,-29.617,31.133,1,Durban,South Africa,0
+lisbon,085360,99999,0.0,38.781,-9.136,1,Lisbon,Portugal,0
+hochiminh,489000,99999,7.0,10.819,106.652,1,Ho Chi Minh City,Vietnam,0
+capetown,688160,99999,2.0,-33.965,18.602,1,Cape Town,South Africa,0
+kampala,637050,99999,3.0,0.042,32.444,1,Kampala,Uganda,0
+asuncion,862180,99999,-4.0,-25.24,-57.519,1,Asunción,Paraguay,0
+kuwait,405820,99999,3.0,29.227,47.969,1,Kuwait City,Kuwait,0
+chongqing,575160,99999,8.0,29.719,106.642,1,Chongqing,China,0
+manila,984290,99999,8.0,14.509,121.02,1,Manila,Philippines,0
+vladivostok,319741,99999,10.0,43.399,132.148,1,Vladivostok,Russia,0
+yangon,480970,99999,6.5,16.907,96.133,1,Yangon,Myanmar,0
+kingston,783970,99999,-5.0,17.936,-76.788,1,Kingston,Jamaica,0
+dakar,616410,99999,0.0,14.74,-17.49,1,Dakar,Senegal,0
+havana,782240,99999,-5.0,22.989,-82.409,1,Havana,Cuba,0
+baghdad,406500,99999,3.0,33.267,44.233,1,Baghdad,Iraq,0
+suva,916830,99999,12.0,-18.043,178.559,1,Suva,Fiji,0
+bengaluru,427056,99999,5.5,13.2,77.7,1,Bengaluru,India,0
+portoalegre,839710,99999,-3.0,-29.994,-51.171,1,Porto Alegre,Brazil,0
+urumqi,514635,99999,8.0,43.907,87.474,1,Urumqi,China,0
+athens,167161,99999,2.0,37.936,23.944,1,Athens,Greece,0
+phnompenh,489910,99999,7.0,11.547,104.844,1,Phnom Penh,Cambodia,0
+daressalaam,638940,99999,3.0,-6.878,39.203,1,Dar es Salaam,Tanzania,0
+kathmandu,444540,99999,5.75,27.697,85.359,1,Kathmandu,Nepal,0
+monterrey,763943,99999,-6.0,25.778,-100.107,1,Monterrey,Mexico,0
+brasilia,833780,99999,-3.0,-15.863,-47.913,1,Brasília,Brazil,0
+muscat,412560,99999,4.0,23.593,58.284,1,Muscat,Oman,0
+kinshasa,642100,99999,1.0,-4.386,15.445,1,Kinshasa,DR Congo,0
+wuhan,574940,99999,8.0,30.784,114.208,1,Wuhan,China,0
+guadalajara,766133,99999,-6.0,20.522,-103.311,1,Guadalajara,Mexico,0
+hyderabad,431280,99999,5.5,17.452,78.461,1,Hyderabad,India,0
+guayaquil,842030,99999,-5.0,-2.157,-79.884,1,Guayaquil,Ecuador,0
+riodejaneiro,837460,99999,-3.0,-22.809,-43.244,1,Rio de Janeiro,Brazil,0
+accra,654720,99999,0.0,5.605,-0.167,1,Accra,Ghana,0
+yakutsk,218230,99999,9.0,62.093,129.771,1,Yakutsk,Russia,0
+riyadh,404370,99999,3.0,24.958,46.699,1,Riyadh,Saudi Arabia,0
+beirut,401000,99999,2.0,33.821,35.488,1,Beirut,Lebanon,0
+bali,971925,99999,8.0,-8.748,115.167,1,Bali,Indonesia,0
+colombo,434500,99999,5.5,7.181,79.866,1,Colombo,Sri Lanka,0
+guatemalacity,786410,99999,-6.0,14.583,-90.527,1,Guatemala City,Guatemala,0
+recife,828990,99999,-3.0,-8.126,-34.924,1,Recife,Brazil,0
+salvador,832480,99999,-3.0,-12.911,-38.331,1,Salvador,Brazil,0
+portmoresby,920350,99999,10.0,-9.443,147.22,1,Port Moresby,Papua New Guinea,0
+amman,402720,99999,2.0,31.723,35.993,1,Amman,Jordan,0
+jeddah,410240,99999,3.0,21.68,39.157,1,Jeddah,Saudi Arabia,0
+dhaka,419220,99999,6.0,23.843,90.398,1,Dhaka,Bangladesh,0
+karachi,417800,99999,5.0,24.907,67.161,1,Karachi,Pakistan,0
+busan,471530,99999,9.0,35.18,128.938,1,Busan,South Korea,0
+khartoum,627210,99999,2.0,15.589,32.553,1,Khartoum,Sudan,0
+quito,840725,99999,-5.0,-0.117,-78.367,1,Quito,Ecuador,0
+windhoek,681120,99999,2.0,-22.48,17.471,1,Windhoek,Namibia,0
+harare,677750,99999,2.0,-17.93,31.094,1,Harare,Zimbabwe,0
+manaus,821110,99999,-4.0,-3.039,-60.05,1,Manaus,Brazil,0
+kabul,409480,99999,4.5,34.566,69.212,1,Kabul,Afghanistan,0
+lahore,416410,99999,5.0,31.522,74.404,1,Lahore,Pakistan,0
+panamacity,787920,99999,-5.0,9.071,-79.383,1,Panama City,Panama,0
+chengdu,562940,99999,8.0,30.579,103.947,1,Chengdu,China,0
+islamabad,415710,99999,5.0,33.617,73.099,1,Islamabad,Pakistan,0
+xian,570360,99999,8.0,34.447,108.752,1,Xi’an,China,0
+caracas,804150,99999,-4.0,10.603,-66.991,1,Caracas,Venezuela,0
+harbin,541611,99999,8.0,45.623,126.25,1,Harbin,China,0
+addisababa,634500,99999,3.0,8.978,38.799,1,Addis Ababa,Ethiopia,0
+luanda,661600,99999,1.0,-8.858,13.231,1,Luanda,Angola,0
+lusaka,676650,99999,2.0,-15.333,28.45,1,Lusaka,Zambia,0
+kano,650460,99999,1.0,12.048,8.525,1,Kano,Nigeria,0
+tripoli,620100,99999,2.0,32.664,13.159,1,Tripoli,Libya,0
+lhasa,555910,99999,8.0,29.298,90.912,1,Lhasa,China,0

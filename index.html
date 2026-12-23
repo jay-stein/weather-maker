@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Weather maker</title>
-<meta name="claude:search" content="Weather maker: an interactive simulator that makes one to five synthetic years of half-hourly temperature, humidity, rain, wind and sunshine for 20 world cities. Pick a city, a year up to 2150 and an emissions path, turn what-if dials, watch an animated sky, and download a CSV. Explains each city's climate, latitude, climate change, accuracy and limits. Also: weather generator, climate explorer.">
+<meta name="claude:search" content="Weather maker: an interactive simulator that makes one to five synthetic years of half-hourly temperature, humidity, rain, wind and sunshine for 190 world cities. Pick a city on a map, a year up to 2150 and an emissions path, turn what-if and El Niño dials, watch an animated sky, and download a CSV. Explains each city's climate, latitude, climate change, accuracy and limits. Also: weather generator, climate explorer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap">
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17161b);--ink:light-dark(#1c1a1f,#f2eff0);--soft:light-dark(#605b66,#aaa4b0);--line:light-dark(#dedae0,#3a3741);--band:light-dark(#fbeae3,#2a1d1d);--hot:light-dark(#c2331c,#ff8468);--cool:light-dark(#2d62b8,#83b0f2);--hotfill:light-dark(#c2331c22,#ff846833)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17161b);--ink:light-dark(#1c1a1f,#f2eff0);--soft:light-dark(#605b66,#aaa4b0);--line:light-dark(#dedae0,#3a3741);--band:light-dark(#fbeae3,#2a1d1d);--hot:light-dark(#c2331c,#ff8468);--cool:light-dark(#2d62b8,#83b0f2);--land:light-dark(#d9d4cc,#3b3843);--hotfill:light-dark(#c2331c22,#ff846833)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -44,15 +44,34 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font
 .play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:14px}
 .dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px 34px;margin:22px 0}.dials label span{display:flex;justify-content:space-between;gap:10px}.dials output{color:var(--hot);font-variant-numeric:tabular-nums}.dials small{font-weight:400;color:var(--soft);font-size:14px;line-height:1.35}
 .big{font-size:19px}.type{font:600 21px/1.3 Archivo,sans-serif;margin:14px 0 10px}
+#map{display:block;width:100%;height:auto;overflow:hidden;cursor:pointer;background:light-dark(#eef3f8,#1d2129);border-radius:8px}#map text{font-family:Archivo,sans-serif;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:light-dark(#eef3f8,#1d2129);stroke-linejoin:round}
+.ping{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}@keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(2.6);opacity:0}}@media(prefers-reduced-motion:reduce){.ping{animation:none}}
+input[type=search]{font:16px "Source Sans 3",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:0 12px;width:min(100%,260px)}#city{max-width:min(82vw,280px)}
+#hits{margin-top:10px}#hits small{font-weight:400;color:var(--soft)}
+.seasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px 34px;margin-top:22px}.seasons b{display:block;font:600 21px/1.3 Archivo,sans-serif;margin:4px 0}.seasons h3{color:var(--soft);font-size:16px}
+.cycles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 40px;margin:22px 0}.cycles label span{display:flex;justify-content:space-between;gap:10px}.cycles output{color:var(--hot)}.cycles .ends{font-weight:400;font-size:14px;color:var(--soft);margin-bottom:8px}
+.tall{max-height:460px;overflow:auto;border-bottom:1px solid var(--line)}.tall thead th{position:sticky;top:0;background:var(--bg)}
+.bars i{grid-column:1/-1;font-style:normal;color:var(--soft);font-size:14px}
 #msg{min-height:1.5em;color:var(--soft);font-size:15px}
 @media(max-width:600px){table{font-size:14px}th,td{padding:6px 5px}}
 </style></head><body>
 <main>
 <section class="in" style="padding-block:clamp(20px,3vw,36px)">
   <h1 id="title">Weather maker</h1>
-  <p style="margin-top:10px">Pick a city and a year. The page invents half-hourly weather that behaves like that city’s: temperature, humidity, rain, wind and sunshine. Every press of “New weather” gives another year that could have happened.</p>
+  <p style="margin-top:10px">Pick one of <span id="count">190</span> cities and a year. The page invents half-hourly weather that behaves like that city’s: temperature, humidity, rain, wind and sunshine. Every press of “New weather” gives another year that could have happened.</p>
+  <svg id="map" viewBox="0 0 360 140" role="img" aria-label="World map with a red dot on the chosen city. Tap to pick the nearest city." style="margin-top:18px"></svg>
+  <p class="note" style="margin:6px 0 0">Tap the map to jump to the nearest city.</p>
   <div class="controls">
-    <label>City<select id="city"></select></label>
+    <label>Find a city<input type="search" id="find" placeholder="Type a name, like Cairo" autocomplete="off" enterkeyhint="go"></label>
+    <label>Or choose from the list<select id="city"></select></label>
+  </div>
+  <div class="seg" id="hits"></div>
+  <h2 id="lifehead" style="margin-top:28px">What it feels like</h2>
+  <p class="big" id="life" style="margin-top:12px"></p>
+  <div class="seasons" id="seasons"></div>
+  <p class="note" style="margin-top:8px">Temperatures are the usual daytime high in today’s climate.</p>
+  <h2 style="margin-top:34px">Make some weather</h2>
+  <div class="controls">
     <label>Emissions<select id="path"><option value="ssp126">Strong cuts (SSP1-2.6)</option><option value="ssp245" selected>Middle path (SSP2-4.5)</option><option value="ssp370">High (SSP3-7.0)</option><option value="ssp585">Very high, now unlikely (SSP5-8.5)</option></select></label>
     <label class="year"><span>Year <output id="yearout">2025</output></span><input type="range" id="year" min="2025" max="2150" value="2100"></label>
     <label>Length<select id="years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label>
@@ -77,6 +96,11 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font
   <p style="margin-top:12px">Turn a dial and the weather on this page changes. These are imaginary tweaks, not projections. They are added on top of the year and emissions you picked.</p>
   <div class="seg" id="presets" role="group" aria-label="Ready-made what-ifs"></div>
   <div class="dials" id="dials"></div>
+  <h2 id="cychead" style="margin-top:44px">Climate cycles</h2>
+  <p style="margin-top:12px">Some years are pushed one way by slow swings in the ocean and air. These dials add the push that each city’s own records show. In neutral, you get ordinary year-to-year luck.</p>
+  <div class="seg" id="events" role="group" aria-label="Ready-made events"></div>
+  <div class="cycles" id="cycles"></div>
+  <p class="note" id="cycnote"></p>
 </div></section>
 <section class="in" style="padding-block:clamp(34px,5vw,64px)">
   <h2>The year in numbers</h2>
@@ -96,7 +120,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font
   <h2 id="climhead">The climate</h2>
   <p class="type" id="climtype"></p>
   <div class="two">
-    <div><p class="big" id="climtext"></p><p id="climshift"></p><p class="note">The type is worked out from this page’s own monthly temperatures and rain, using the Köppen–Geiger rules. The types have hard edges, so a city near a border can change type with a small shift.</p></div>
+    <div><p id="climshift"></p><p class="note">The type is worked out from this page’s own monthly temperatures and rain, using the Köppen–Geiger rules. The types have hard edges, so a city near a border can change type with a small shift.</p></div>
     <div><h3>Rain through the year</h3><p class="note" id="rainnote"></p><svg id="rainyear" height="230"></svg></div>
   </div>
   <div class="two" style="margin-top:34px">
@@ -126,7 +150,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font
 
 <section class="band tint"><div class="in">
   <h2>Change the numbers behind it</h2>
-  <p style="margin-top:12px">These are all the page knows about the city. Temperature takes 100 numbers: eight for each month and four for the year. Humidity, rain, wind and sunshine take seven more each month. Edit them to invent a place of your own.</p>
+  <p style="margin-top:12px">These are all the page knows about the city. Temperature takes 100 numbers: eight for each month and four for the year. Humidity, rain, wind and sunshine take eight more each month. Edit them to invent a place of your own.</p>
   <div class="controls"><label>Monthly number<select id="measure"></select></label><button id="reset">Put the city’s numbers back</button></div>
   <p id="mtext"></p><div class="cells" id="cells"></div><div class="four" id="four"></div>
 </div></section>
@@ -134,22 +158,23 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font
 <section class="band"><div class="in">
   <h2>How good is it?</h2>
   <p style="margin-top:12px" id="goodtext"></p>
-  <div class="scroll"><table><thead><tr><th>City</th><th>Days at 30 °C+<br>real / made</th><th>Hottest 1% of days<br>real / made</th><th>Coldest 1% of nights<br>real / made</th></tr></thead><tbody id="good"></tbody></table></div>
-  <p class="note" style="margin-top:10px">Days at 30 °C+ are per year. Real is the airport record, 2010–2024 (Johannesburg 2003–2012). Made is 60 simulated years in the same climate.</p>
+  <div class="scroll tall"><table><thead><tr><th>City</th><th>Days at 30 °C+<br>real / made</th><th>Hottest 1% of days<br>real / made</th><th>Coldest 1% of nights<br>real / made</th></tr></thead><tbody id="good"></tbody></table></div>
+  <p class="note" style="margin-top:10px">Days at 30 °C+ are per year. Real is the airport record, 2010–2024 for nearly every city. Your city comes first. Made is 60 simulated years in the same climate.</p>
   <div class="two" style="margin-top:34px">
-    <div><h3>Does the weather hang together?</h3><p style="margin-top:8px">Yes, mostly. Nothing here solves the physics of the air. Each simulated day takes its temperature, humidity, cloud, wind and rain pattern from the same real day somewhere similar, so nature has already done that work. Across the 20 cities, simulated rainy days are 1.2 °C cooler than usual at their warmest, against 1.3 °C in the records, and 12 points more humid than dry days, against 14.</p><p>Wet spells come out a little too short: rain today makes rain tomorrow 2.2 times as likely as usual, against 2.8 times in the records.</p>
+    <div><h3>Does the weather hang together?</h3><p style="margin-top:8px">Yes, mostly. Nothing here solves the physics of the air. Each simulated day takes its temperature, humidity, cloud, wind and rain pattern from the same real day somewhere similar, so nature has already done that work. Across the 190 cities, simulated rainy days are 1.2 °C cooler than usual at their warmest, against 1.5 °C in the records, and 12 points more humid than dry days, against 14.</p><p>Wet spells come out a little too short: rain today makes rain tomorrow 2.2 times as likely as usual, against 2.5 times in the records.</p>
+    <h3 style="margin-top:24px" id="windhead">Does the wind follow a Weibull curve?</h3><p style="margin-top:8px">The Weibull curve is the standard way to describe wind: many light breezes, few gales. Airport winds in all 190 cities sit close to one. The simulation is built to follow it too, with each city’s own shape for each month.</p><svg id="windbars" height="230"></svg><p class="note" id="windnote"></p>
     <h3 style="margin-top:24px">Use it for</h3><ul><li>Seeing what a typical, hot or cold year looks like in a city.</li><li>Testing models that need realistic half-hourly weather, such as energy use.</li><li>Comparing the same weather in different climates.</li></ul>
     <h3 style="margin-top:24px">Don’t use it for</h3><ul><li><b>Forecasts.</b> No simulated day is a prediction.</li><li><b>Safety limits.</b> Extremes rarer than about one year in 15 are guesses. So are the biggest downpours.</li><li><b>Several cities at once.</b> Each is simulated alone, so a heatwave does not travel.</li></ul></div>
     <div><h3>How the projections compare</h3><ul><li><b>Singapore, 2080–2099.</b> The national study (V3) has average temperatures of 28.5–29.5 °C with strong cuts and 30.7–32.9 °C on the very high path. This page gives 28.2–29.2 and 30.1–32.1.</li><li><b>Perth, around 2090, very high path.</b> CSIRO and the Bureau of Meteorology have up to 55 days a year above 35 °C. This page gives about 70, so treat its count of very hot days there as high.</li></ul>
-    <h3 style="margin-top:24px">What it leaves out</h3><ul><li>Future rain is far less certain than future temperature. The page uses the middle climate model, and models often disagree on wetter or drier.</li><li>Future wind and cloud are kept as they are today. Relative humidity is too, which is close to what climate models show.</li><li>El Niño and similar cycles are not modelled here. Years do vary, but not in a named way.</li><li>Climate models see areas 100 km or more wide, so coastal and mountain cities are approximate.</li><li>If you make several years, they all have the climate of the first.</li><li>Stations are at airports. City centres are often warmer at night. Cloud is judged differently from airport to airport, so sunshine is scaled to each city’s published yearly hours.</li></ul></div>
+    <h3 style="margin-top:24px">What it leaves out</h3><ul><li>Future rain is far less certain than future temperature. The page uses the middle climate model, and models often disagree on wetter or drier.</li><li>Future wind and cloud are kept as they are today. Relative humidity is too, which is close to what climate models show.</li><li>The climate cycle dials hold one phase for the whole run, at its usual strength for each season. Real events grow, peak and fade. They move temperature and rain only, not wind or cloud. With 190 cities and three cycles, a few of the weak links shown will be luck.</li><li>Climate models see areas 100 km or more wide, so coastal and mountain cities are approximate.</li><li>If you make several years, they all have the climate of the first.</li><li>Stations are at airports, sometimes far from town. Caracas is measured at the coast and La Paz at El Alto, 400 metres above the centre. City centres are often warmer at night. Cloud is judged differently from airport to airport, so sunshine is scaled to each city’s published yearly hours.</li></ul></div>
   </div>
 </div></section>
 
 <section class="band tint"><div class="in two">
   <div><h2>How it works</h2><p style="margin-top:12px">The 100 numbers say what a city is like: how warm, how changeable, how long spells last. They can’t describe a sea breeze or a cold front hour by hour.</p><p>That detail comes from a library shared by every city, with 47 places and about 85,000 real days. For each month the page finds the months elsewhere that look most alike. It borrows how their weather moves from one day to the next, then rescales it to fit. Humidity, cloud, wind and rain come along with each borrowed day.</p><p>Wet-bulb temperature is worked out from temperature and humidity. Sunlight comes from the height of the sun and the cloud.</p><p>A city never borrows from itself. Sydney, London, New York and Moscow were kept out of the library completely, as a test.</p></div>
-  <div><h3 id="borrowhead">Borrowed from</h3><p id="borrow"></p><h3 style="margin:22px 0 8px">Sources</h3><ul class="note"><li>Half-hourly temperature, humidity, wind, cloud and rain timing: <a href="https://registry.opendata.aws/noaa-isd/">NOAA Integrated Surface Database</a></li><li>Long daily records and monthly rain: <a href="https://registry.opendata.aws/noaa-ghcn/">NOAA GHCN-Daily</a>. Station moves and city growth affect them, and they are shown as measured.</li><li>Cairo’s rain: <a href="https://www.climatestotravel.com/climate/egypt/cairo">Climates to Travel</a>. Yearly sunshine hours: <a href="https://en.wikipedia.org/wiki/List_of_cities_by_sunshine_duration">national averages listed on Wikipedia</a></li><li>World warming to 2100: <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/">IPCC Sixth Assessment, Table SPM.1</a>. After 2100: a simple energy-balance model, bent to match the few <a href="https://pangeo-data.github.io/pangeo-cmip6-cloud/">CMIP6 climate models</a> that ran on to 2150</li><li>Local pace, rain change and day-to-day spread: 11 to 13 CMIP6 models, 2015–2099</li><li>Comparisons: <a href="https://www.nea.gov.sg/media/news/news/index/latest-climate-projections-for-singapore-show-intensifying-urban-heat-and-more-wet-dry-extremes">Singapore V3</a>, <a href="https://australiainstitute.org.au/post/perth-heatwatch-projects-55-days-over-35c-per-year-by-2090/">Perth HeatWatch</a></li><li>Newer scenarios: <a href="https://www.carbonbrief.org/explainer-the-cmip7-emissions-scenarios-and-how-they-explore-future-climate-change">CMIP7 explainer</a></li></ul></div>
+  <div><h3 id="borrowhead">Borrowed from</h3><p id="borrow"></p><h3 style="margin:22px 0 8px">Sources</h3><ul class="note"><li>Half-hourly temperature, humidity, wind, cloud and rain timing: <a href="https://registry.opendata.aws/noaa-isd/">NOAA Integrated Surface Database</a></li><li>Long daily records and monthly rain: <a href="https://registry.opendata.aws/noaa-ghcn/">NOAA GHCN-Daily</a>. Station moves and city growth affect them, and they are shown as measured.</li><li>Rain for about 50 cities without a good public gauge: national weather service averages, as listed on each city’s Wikipedia page. Cairo’s rain: <a href="https://www.climatestotravel.com/climate/egypt/cairo">Climates to Travel</a>. Yearly sunshine hours: <a href="https://en.wikipedia.org/wiki/List_of_cities_by_sunshine_duration">national averages listed on Wikipedia</a></li><li>Climate cycles: city records from GHCN-Daily, with sea temperature and pressure from <a href="https://weatherbench2.readthedocs.io/">ERA5 (WeatherBench 2)</a>, 1959–2022</li><li>Map outline: <a href="https://www.naturalearthdata.com/">Natural Earth</a></li><li>World warming to 2100: <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/">IPCC Sixth Assessment, Table SPM.1</a>. After 2100: a simple energy-balance model, bent to match the few <a href="https://pangeo-data.github.io/pangeo-cmip6-cloud/">CMIP6 climate models</a> that ran on to 2150</li><li>Local pace, rain change and day-to-day spread: 11 to 13 CMIP6 models, 2015–2099</li><li>Comparisons: <a href="https://www.nea.gov.sg/media/news/news/index/latest-climate-projections-for-singapore-show-intensifying-urban-heat-and-more-wet-dry-extremes">Singapore V3</a>, <a href="https://australiainstitute.org.au/post/perth-heatwatch-projects-55-days-over-35c-per-year-by-2090/">Perth HeatWatch</a></li><li>Newer scenarios: <a href="https://www.carbonbrief.org/explainer-the-cmip7-emissions-scenarios-and-how-they-explore-future-climate-change">CMIP7 explainer</a></li></ul></div>
 </div></section>
 </main>
-<script src="engine.js"></script>
-<script src="app.js"></script>
+<script src="engine.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body></html>
