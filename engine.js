@@ -20,8 +20,7 @@
   const NEIGHBOURS = 30;   // similar days to choose tomorrow from
   const COLS = 34;         // weather bytes per library day: 2 wetness ranks, then dew point, wind, cloud, rain (8 each)
   const RANK_WEIGHT = 4; // how much yesterday's wetness matters when choosing today
-  const HEAVY = 1.4;       // how far the wettest days reach beyond an ordinary wet day
-  const HEAVY_MEAN = 1.2422; // gamma(1 + HEAVY)
+  const HEAVY = 1.25;      // how far the wettest days reach beyond an ordinary wet day, for a place with no number of its own (city.heavy, from build/rainpool.py)
   const EASE = [0, .02, .05, .1, .15, .2, .25, .3, .35, .4, .45, .5, .55, .6, .65, .7, .75, .8, .85, .9, .94, .97, .985, .995, .999]; // where the borrowed wind is measured
   const HARD = EASE.map(q => -Math.log(1 - q));
   const PUFF = 0.12;       // half-hourly wobble added to borrowed 3-hour winds
@@ -218,6 +217,7 @@
    *   warmMax, warmMin      12 each, deg C added to days and nights
    *   spreadMax, spreadMin  12 each, multiply how far days and nights stray from usual
    *   rain, wetDays         12 each, multiply the rain total and the number of wet days
+   *   burst                 for each month, how to stretch big rain days against small ones (from changes())
    *   lean                  above 0, borrow more often from wet days; below 0, from dry ones
    *   sun, wind             multiply the clearness of the sky and the wind speed
    *   humid                 shift of relative humidity (about 25 points per 1 at middling humidity)}
@@ -311,7 +311,7 @@
     const { lib, city, wet } = ready, W = lib.w, total = rows.length, n = total * 48, u = random(o.seed * 104729 + 7), one = new Array(12).fill(1);
     const dewZ = new Float32Array(total * 8), air = windy(W, rows, o.seed * 15485863 + 11), cloudB = new Float32Array(total * 8);
     const humidity = new Float32Array(n), rain = new Float32Array(n), wind = new Float32Array(n), solar = new Float32Array(n), cloud = new Float32Array(n);
-    const dewMean = knots(city.dew), low = knots(city.windlow), high = knots(city.windhigh), rainBy = o.rain || one, wetBy = o.wetDays || one, bit = new Float64Array(48);
+    const dewMean = knots(city.dew), low = knots(city.windlow), high = knots(city.windhigh), rainBy = o.rain || one, wetBy = o.wetDays || one, heavy = city.heavy || HEAVY, bit = new Float64Array(48);
     for (let t = 0; t < total; t++) for (let b = 0; b < 8; b++) {
       const r = rows[t] * COLS + 2 + b; dewZ[t * 8 + b] = (W[r] << 24 >> 24) / 25; cloudB[t * 8 + b] = Math.min(1, W[r + 16] / 250);
     }
@@ -334,10 +334,10 @@
         solar[q] = z > 0.01 ? 1098 * z * Math.exp(-0.057 / z) * (0.33 + 0.67 * (1 - c)) : 0;
       }
       // rain falls when the borrowed day ranks among the city's wettest share of days
-      const days = city.wet[m] * wetBy[m], p = Math.min(0.97, days / LEN[m]), knot = wet.rank[m], r = Math.max(knot[0], Math.min(255, W[rows[t] * COLS] + u() - 0.5)); let a = 0; while (a < 39 && knot[a + 1] < r) a++;
-      const place = Math.min(0.9995, Math.max(0, (a + Math.min(1, (r - knot[a]) / Math.max(1, knot[a + 1] - knot[a]))) / 40));
+      const days = city.wet[m] * wetBy[m], p = Math.min(0.97, days / LEN[m]), knot = wet.rank[m], r = Math.max(knot[0], W[rows[t] * COLS] + u() - 0.5); let a = 0; while (a < 39 && knot[a + 1] < r) a++;
+const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Math.min(0.99999, Math.max(0, (a + Math.min(1, (r - knot[a]) / Math.max(1, knot[a + 1] + (a === 39 ? 0.5 : 0) - knot[a]))) / 40));
       if (p > 0 && place > 1 - p) {
-        const usual = city.rain[m] * rainBy[m] / (p * LEN[m]), least = Math.min(1, usual / 2), mm = least + (usual - least) * Math.pow(-Math.log(1 - Math.min(0.9997, (place - 1 + p) / p)), HEAVY) / HEAVY_MEAN;
+        const usual = city.rain[m] * rainBy[m] / (p * LEN[m]), least = Math.min(1, usual / 2), odd = -Math.log(1 - Math.min(0.99995, (place - 1 + p) / p)), B = o.burst && o.burst[m], mm = (least + (usual - least) * Math.pow(odd, heavy) / gamma(1 + heavy)) * (B ? B[0] + (B[1] - B[0]) * Math.min(1, odd / B[2]) : 1);
         let sum = 0, any = 0; for (let b = 0; b < 8; b++) any += W[rows[t] * COLS + 26 + b];
         for (let h = 0; h < 48; h++) { const b = h / 6 | 0, w = any ? (W[rows[t] * COLS + 26 + b] / 80) ** 2 : cloudB[t * 8 + b] ** 6; bit[h] = w * u() ** 5; sum += bit[h]; }
         for (let h = 0; h < 48; h++) rain[t * 48 + h] = sum ? mm * bit[h] / sum : mm / 48;
@@ -362,8 +362,12 @@
     const swell = v => v.map(x => Math.max(0.5, Math.min(1.6, Math.exp(x * g))) * d.swings), wetter = place.rain.month.map(x => Math.max(0.3, Math.min(2.5, Math.exp(x * g))));
     const cycle = (q, m) => Object.keys(cycles).reduce((s, k) => s + (place.cycles ? cycles[k] * place.cycles[k][q][m] : 0), 0);
     wetter.forEach((v, m) => (wetter[m] = v * Math.max(0.15, Math.min(3, 1 + cycle("rain", m)))));
+    // Extreme daily rain grows about 7% for each degree the world warms (IPCC AR6), whatever the yearly total does. So big rain days are scaled up and small ones down, keeping the month's total.
+    const rare = Math.log(Math.max(20, numbers.wet.reduce((a, b) => a + b, 0))), power = numbers.heavy || HEAVY; let part = 0, whole = 0;
+    for (let e = 0.05; e < 30; e += 0.1) { const v = Math.pow(e, power) * Math.exp(-e); whole += v; part += v * Math.min(1, e / rare); }
+    const share = part / whole, burst = wetter.map(w => { const big = Math.pow(1.07, g) / Math.sqrt(w); return g ? [Math.max(0.3, (1 - big * share) / (1 - share)), big, rare] : [1, 1, rare]; });   // factor for drizzle, factor for the wettest day of the year, and how rare that day is
     return {
-      warmMax: heat(place.warm.max, numbers.max).map((v, m) => v + cycle("max", m)), warmMin: heat(place.warm.min, numbers.min).map((v, m) => v + cycle("min", m)), spreadMax: swell(place.spread.max), spreadMin: swell(place.spread.min),
+      burst, warmMax: heat(place.warm.max, numbers.max).map((v, m) => v + cycle("max", m)), warmMin: heat(place.warm.min, numbers.min).map((v, m) => v + cycle("min", m)), spreadMax: swell(place.spread.max), spreadMin: swell(place.spread.min),
       rain: wetter.map(v => v * d.rain), wetDays: wetter.map(Math.sqrt), lean: 1.6 * Math.log(d.rain), sun: d.sun, wind: d.wind, humid: d.humid
     };
   }

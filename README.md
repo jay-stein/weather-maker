@@ -45,6 +45,8 @@ The Future tab's days, worst week and days above a temperature come from 30 simu
 
 **Rare extremes.** `build/longtails.py` reads long daily records near the airports, `build/tailpool.py` estimates once-in-20-years heat and cold for every place, and `build/tailfit.py` stores a small correction in each place's file (`tail`). `build/tailtest.py` learns from odd years and checks on even ones: the 1-in-20-year hot day misses by 0.65 °C (1.05 before) and the cold night by 1.0 °C (2.35 before). Real odd and even years differ by 0.66 and 1.07 °C.
 
+**Downpours.** `build/longrain.py` reads long rain gauges, and `build/rainpool.py` gives each place one number (`heavy`) for how far its wettest days reach beyond an ordinary wet day. On hidden years the usual yearly wettest day misses by 6% and the 1-in-20-year day by 10%, much like real odd against even years (6% and 12%). In 60-year runs at 160 places the yearly wettest day was 28% too big before and is 1% too big now (`build/rainrun.js`, `build/rainscore.py`). As the world warms, the wettest days grow by about 7% a degree, whatever the yearly total does.
+
 **Snow.** The engine splits rain and snow by wet-bulb temperature, then settles and melts the pack. `build/snow.py` and `build/snowcheck.js` compare days with 2.5 cm or more on the ground with station records: about 4 days a year too few on average, and 17 days out for a typical city (one city's record looks unreliable).
 
 **Weather twins.** `data/twins.json` holds 36 numbers for each place. The Place tab favours a twin that is far away or over the equator. The Future tab finds the nearest match to the projected climate.
