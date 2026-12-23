@@ -1,0 +1,4 @@
+// 60-year runs of the main cities from the finished site files, for weibull.py and rescore.py. usage: node cityruns.js ROOT SITE part parts
+const fs=require('fs'),path=require('path'),[,,ROOT,SITE,I,P]=process.argv,S=path.resolve(SITE)+'/data/',B=path.resolve(ROOT,'build/sim')+'/',E=require(path.resolve(SITE,'engine.js')),J=f=>JSON.parse(fs.readFileSync(f)),shape=J(S+'shape.json');
+fs.readdirSync(S+'city').filter((_,i)=>i%P==I).forEach(f=>{const c=J(S+'city/'+f),k=f.slice(0,-5),ids=[...new Set(c.numbers.near.flat().map(x=>x[0]))],lib=E.gather(Object.fromEntries(ids.map(i=>{const q=fs.readFileSync(S+'days/'+i+'.bin');return [i,q.buffer.slice(q.byteOffset,q.byteOffset+q.length)]})),shape);
+ const s=E.simulate(E.prepare(lib,c.numbers,null,c.trim),{year:2001,years:60,seed:1});fs.writeFileSync(B+k+'.f32',Buffer.from(s.values.buffer));fs.writeFileSync(B+k+'.wx',Buffer.concat(['humidity','rain','wind','solar','cloud'].map(q=>Buffer.from(s[q].buffer))))});

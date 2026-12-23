@@ -1,0 +1,5 @@
+// Half-hourly temperature from the site engine, for scoring sudden changes. usage: node jumprun.js SITE KEYS.json YEARS OUTDIR part parts [EXTRA.json]
+const fs=require('fs'),path=require('path'),[,,SITE,KF,Y,O,I,P,X]=process.argv,S=path.resolve(SITE)+'/data/',E=require(process.env.ENGINE||path.resolve(SITE,'engine.js')),J=f=>JSON.parse(fs.readFileSync(f)),shape=J(S+'shape.json'),T=X?J(X):{},cache=new Map();
+const day=i=>{if(!cache.has(i)){const q=fs.readFileSync(S+'days/'+i+'.bin');cache.set(i,q.buffer.slice(q.byteOffset,q.byteOffset+q.length))}return cache.get(i)};
+J(KF).filter((_,i)=>i%P==I).forEach(k=>{const c=J([S+'air/'+k+'.json',S+'city/'+k+'.json'].find(fs.existsSync)),n=Object.assign(c.numbers,T[k]&&T[k].numbers||T[k]||{}),ids=[...new Set(n.near.flat().map(x=>x[0]))];
+ const r=E.simulate(E.prepare(E.gather(Object.fromEntries(ids.map(i=>[i,day(i)])),shape),n,'x',T[k]&&T[k].trim?Object.assign({},c.trim,T[k].trim):c.trim),{year:2001,years:+Y,seed:17});fs.writeFileSync(O+'/'+k+'.t',Buffer.from(r.values.buffer,r.values.byteOffset,r.values.byteLength));if(r.wind)fs.writeFileSync(O+'/'+k+'.v',Buffer.from(r.wind.buffer,r.wind.byteOffset,r.wind.byteLength))});

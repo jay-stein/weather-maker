@@ -217,6 +217,13 @@
     }
   }
 
+  // How suddenly each library day cools at its sharpest, in 90 minutes, and how warm its afternoon is (both in units of "how unusual").
+  function sharpness(lib) {
+    const n = lib.z.length / 48, out = new Float32Array(n); lib.after = new Float32Array(n);
+    for (let r = 0; r < n; r++) { let top = 0, a = 0; for (let h = 12; h < 45; h++) { const d = lib.z[48 * r + h] - lib.z[48 * r + h + 3]; if (d > top) top = d; } for (let h = 24; h < 34; h++) a += lib.z[48 * r + h]; out[r] = Math.min(3, top / 20); lib.after[r] = a / 200; }
+    return out;
+  }
+
   /* Simulate whole calendar years from a prepared city.
    * options: {year, years, seed,
    *   warmMax, warmMin      12 each, deg C added to days and nights
@@ -255,9 +262,12 @@
       const [i, j, f] = blend(doy), p = plans[u() < f ? j : i];     // near a month's edge, draw from either month
       // nearest days
       let count = 0;
-      for (let q = 0; q < p.rows.length; q++) {
-        const r = 6 * p.rows[q]; let d = 0;
-        for (let k = 0; k < 6; k++) { const e = lib.state[r + k] / 20 - s[k]; d += e * e; }
+      if (!p.states) { p.states = new Float64Array(6 * p.rows.length); p.rows.forEach((r, q) => { for (let k = 0; k < 6; k++) p.states[6 * q + k] = lib.state[6 * r + k] / 20; }); }
+      const at = p.states, [s0, s1, s2, s3, s4, s5] = s;
+      for (let q = 0, r = 0; q < p.rows.length; q++, r += 6) {
+        const e0 = at[r] - s0, e1 = at[r + 1] - s1, e2 = at[r + 2] - s2; let d = e0 * e0 + e1 * e1 + e2 * e2;
+        if (count === NEIGHBOURS && d >= best[count - 1]) continue;      // already too far
+        const e3 = at[r + 3] - s3, e4 = at[r + 4] - s4, e5 = at[r + 5] - s5; d = d + e3 * e3 + e4 * e4 + e5 * e5;
         if (lib.w) { const e = lib.w[p.rows[q] * COLS + 1] / 255 - wetness; d += RANK_WEIGHT * e * e; }
         if (count === NEIGHBOURS && d >= best[count - 1]) continue;
         let k = count < NEIGHBOURS ? count++ : count - 1;
@@ -265,8 +275,12 @@
         best[k] = d; who[k] = p.rows[q]; slot[k] = q;
       }
       for (let h = 0; h < 48; h++) { let a = p.B[0][h]; for (let k = 0; k < 6; k++) a += p.B[k + 1][h] * s[k]; pred[h] = a; }
-      let share = 0;
-      for (let q = 0; q < count; q++) { odds[q] = p.rw[slot[q]] / (q + 3) * (o.lean ? Math.exp(o.lean * (lib.w[who[q] * COLS] / 255 - 0.5)) : 1); share += odds[q]; }
+      let share = 0; const sud = city.sudden && [0, 1].map(q => city.sudden[q][i] * (1 - f) + city.sudden[q][j] * f);
+      if (sud) { if (!lib.sharp) lib.sharp = sharpness(lib); if (!p.noon) p.noon = p.B.map(b => { let a = 0; for (let h = 24; h < 34; h++) a += b[h] / 10; return a; }); }
+      const noon = v => p.noon.reduce((a, b, k) => a + (k ? b * v(k - 1) : b), 0), ahead = sud ? noon(k => s[k]) - s[2] : 0;
+      for (let q = 0; q < count; q++) { odds[q] = p.rw[slot[q]] / (q + 3) * (o.lean ? Math.exp(o.lean * (lib.w[who[q] * COLS] / 255 - 0.5)) : 1);
+        if (sud) { const r = who[q], plunge = -(ahead + lib.after[r] - noon(k => lib.state[6 * r + k] / 20)); odds[q] *= Math.exp(sud[0] * lib.sharp[r] + sud[1] * Math.min(3, Math.max(0, plunge - 0.8))); }
+        share += odds[q]; }
       let least = Infinity, chosen = null;
       for (let tries = 0; tries < 12 && least > 0; tries++) {
         // nearer days are likelier, and so are days from the closer-matching months
