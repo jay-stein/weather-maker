@@ -63,6 +63,11 @@ input[type=search]{font:16px "Source Sans 3",system-ui,sans-serif;color:var(--in
 .letters{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}.letters li{display:grid;grid-template-columns:30px 1fr;margin:0}.letters b{font:600 20px/1.2 Archivo,sans-serif;color:var(--hot)}
 details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;font:600 18px/1.3 Archivo,sans-serif;padding:14px 0}details>div{padding-bottom:18px}
 @media(max-width:480px){.tabs>div{gap:0;justify-content:space-between}.tabs button{font-size:15px;padding:0 5px}}
+.mix{background:var(--band);border-radius:12px;padding:clamp(14px,2.5vw,26px);margin:18px 0 0}.mix h3{font-size:clamp(25px,4.4vw,40px)}.mix>p{margin:8px 0 14px;font-size:18px;min-height:5.9em}@media(min-width:800px){.mix>p{min-height:3em}}
+.pair{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:center;font-size:14px;color:var(--soft)}.pair canvas{display:block;width:100%;height:clamp(44px,8vh,72px);border-radius:3px;image-rendering:pixelated}.pair .months{margin:0!important;padding:0}
+#mixtext{transition:opacity .15s}#mixtext.stir{opacity:.35}
+.set{margin:22px 0 10px}.seg button b{font-weight:600;color:var(--hot);margin-left:5px;font-variant-numeric:tabular-nums}.seg button[aria-pressed=true] b{color:inherit;opacity:.85}
+.stage h2{margin-top:20px;font-size:21px}
 </style></head><body>
 <header class="in top">
   <div class="brand"><b>Weather maker</b><div class="finder"><input type="search" id="find" placeholder="City, airport or code, like Broome" aria-label="Find a place" autocomplete="off" enterkeyhint="go"><div class="seg" id="hits"></div></div></div>
@@ -95,12 +100,12 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   <div class="key"><span id="k0"></span><i id="ramp"></i><span id="k1"></span><span>Each column is a day, midnight at the top. Red bars above mark heatwaves and blue bars below mark cold waves. Tap a day to see it below.</span></div>
   <div class="figs" id="figs"></div>
   <p class="note" id="figsnote"></p>
-  <h2 class="gap" id="skyhead">Watch the weather</h2>
-  <div class="play"><button id="play">Play</button><input type="range" id="clock" min="0" max="17519" value="9000" aria-label="Time of year shown in the sky"></div>
+  <div id="wxtop"><div id="skytop"><h2 class="gap" id="skyhead">Watch the weather</h2>
+  <div class="play"><button id="play">Play</button><input type="range" id="clock" min="0" max="17519" value="9000" aria-label="Time of year shown in the sky"></div></div></div>
 </div>
-<canvas id="sky" role="img" aria-label="A drawn sky showing sun, cloud, rain or snow, and wind at the chosen time"></canvas>
+<div id="wxsky"><canvas id="sky" role="img" aria-label="A drawn sky showing sun, cloud, rain or snow, and wind at the chosen time"></canvas></div>
 <div class="in">
-  <div class="now" id="now" aria-live="off"></div>
+  <div id="wxnow"><div class="now" id="now" aria-live="off"></div></div>
   <h2 id="closerhead" style="margin:clamp(32px,4vw,52px) 0 6px">Two weeks up close</h2>
   <p class="note" id="closenote">Red is the chosen year. Blue is the same weather in today’s climate.</p>
   <h3 class="note">Temperature, °C</h3><svg id="close" height="240"></svg>
@@ -178,15 +183,32 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   </div>
 </div></section>
 <section class="pane" id="p-whatif" role="tabpanel" hidden><div class="in">
-  <h2>What if?</h2>
-  <p style="margin-top:12px">Turn a dial and the weather changes on every tab. These are imaginary tweaks, not projections. They are added on top of the year you picked.</p>
-  <div class="seg" id="presets" role="group" aria-label="Ready-made what-ifs"></div>
-  <div class="figs" id="whatfigs"></div><div class="dials" id="dials"></div>
-  <h2 id="cychead" style="margin-top:44px">Climate cycles</h2>
-  <p style="margin-top:12px">Some years are pushed one way by slow swings in the ocean and air. These dials add the push that each city’s own records show. In neutral, you get ordinary year-to-year luck.</p>
-  <div class="seg" id="events" role="group" aria-label="Ready-made events"></div>
-  <div class="cycles" id="cycles"></div>
-  <p class="note" id="cycnote"></p>
+  <h2>Mix your own weather</h2>
+  <p style="margin-top:10px">Tap anything below, as often as you like, and stack them up. This is for fun: the mixes are imaginary, not projections.</p>
+  <div class="mix">
+    <h3 id="mixname" aria-live="polite"></h3>
+    <p id="mixtext"></p>
+    <div class="pair"><span>Usual</span><canvas id="s-now" width="365" height="48" role="img" aria-label="Temperature for every half hour of the usual year"></canvas><span>Mix</span><canvas id="s-mix" width="365" height="48" role="img" aria-label="Temperature for every half hour of your mix"></canvas><i></i><div class="months" id="mixmonths"></div></div>
+    <div class="controls" style="margin:14px 0 0"><button class="main" id="surprise">🎲 Surprise me</button><button id="unmix">Start again</button></div>
+  </div>
+  <h3 class="set">Nudge it</h3><div class="seg" id="nudges" role="group" aria-label="Nudges"></div>
+  <h3 class="set">Set a scene</h3><div class="seg" id="presets" role="group" aria-label="Scenes"></div>
+  <h3 class="set">Stir the oceans</h3><div class="seg" id="events" role="group" aria-label="Climate cycles"></div>
+  <p class="note" id="ocean" style="margin-top:10px"></p>
+  <h2 class="gap">What your mix does</h2>
+  <div class="figs" id="whatfigs"></div>
+  <h3 class="note" style="margin-top:20px">Rain each month, mm. Grey is usual, blue is your mix.</h3><svg id="mixrain" height="190"></svg>
+  <h2 class="gap">Step outside</h2>
+  <p style="margin-top:10px">Jump to the big moments of your mixed year.</p>
+  <div class="seg" id="jumps" role="group" aria-label="Big moments"></div>
+  <div id="mixtop" class="stage"></div>
+</div>
+<div id="mixsky"></div>
+<div class="in"><div id="mixnow"></div>
+  <details class="gap"><summary>Fine-tune every dial</summary><div><div class="dials" id="dials"></div></div></details>
+  <details><summary id="cychead">Fine-tune the climate cycles</summary><div>
+    <p>Some years are pushed one way by slow swings in the ocean and air. These dials add the push that each city’s own records show. In neutral, you get ordinary year-to-year luck.</p>
+    <div class="cycles" id="cycles"></div><p class="note" id="cycnote"></p></div></details>
 </div></section>
 <section class="pane" id="p-about" role="tabpanel" hidden><div class="in">
   <h2>How it works</h2>
@@ -231,6 +253,6 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </main>
 <footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, not a forecast. Credits are in the About tab.</footer>
 <div class="in"><div id="msg" role="status">Loading…</div></div>
-<script src="engine.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="engine.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body></html>

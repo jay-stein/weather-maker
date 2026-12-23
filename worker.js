@@ -1,5 +1,5 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js?v=8");
+importScripts("engine.js?v=9");
 let shape = null, ready = null, readyFor = "";
 
 /* Each place borrows from about 96 real months elsewhere. Fetch only those, and keep them for the next place that needs them. */
@@ -33,13 +33,18 @@ function yearStats(r, years) {
     const date = new Date(Date.UTC(2025, 0, 1) + d * 864e5), y = date.getUTCFullYear() - 2025, m = date.getUTCMonth();
     tops[y] = Math.max(tops[y], hi); soak[y] = Math.max(soak[y], mm); lows[y] = Math.min(lows[y], lo); max[m] += hi; min[m] += lo; highs.push(hi); nights.push(lo); n[m]++; rain[m] += mm;
   }
-  const edge = (a, q) => { a.sort((x, y) => x - y); return a[Math.floor(q * (a.length - 1))]; };   // the hottest 5% of days and the coldest 5% of nights in the year
+  const daily = Float32Array.from(highs), edge = (a, q) => { a.sort((x, y) => x - y); return a[Math.floor(q * (a.length - 1))]; };   // the hottest 5% of days and the coldest 5% of nights in the year
   const avg = a => a.reduce((s, x) => s + x, 0) / a.length, all = days * 48;
-  return { hotEdge: edge(highs, 0.95), coldEdge: edge(nights, 0.05), mean: sum / all, hot30: hot30 / years, hot35: hot35 / years, warmNight: warmNight / years, frost: frost / years, top: avg(tops), low: avg(lows), max: Array.from(max, (x, m) => x / n[m]), min: Array.from(min, (x, m) => x / n[m]),
+  return { daily, hotEdge: edge(highs, 0.95), coldEdge: edge(nights, 0.05), mean: sum / all, hot30: hot30 / years, hot35: hot35 / years, warmNight: warmNight / years, frost: frost / years, top: avg(tops), low: avg(lows), max: Array.from(max, (x, m) => x / n[m]), min: Array.from(min, (x, m) => x / n[m]),
     rain: rainAll / years, rainDays: rainDays / years, sun: sun / years, humidity: humid / all, wind: wind / all, muggy: muggy / years, white: white / years, wettest, soak: avg(soak), rainMonth: Array.from(rain, x => x / years) };
 }
 
 const N = 20;
+/* Days a year inside a heatwave: three or more days in a row above a mark. */
+function heatDays(highs, mark) {
+  let run = 0, all = 0; for (let d = 0; d <= highs.length; d++) if (highs[d] > mark) run++; else { if (run >= 3) all += run; run = 0; }
+  return all / N;
+}
 /* Leaning towards wet or dry days changes the rain by an amount that is only known afterwards, so measure it and scale. */
 function longRun(change) {
   const r = Engine.simulate(ready, Object.assign({ year: 2025, years: N, seed: 5 }, change)), stats = yearStats(r, N);
@@ -85,7 +90,7 @@ let queue = Promise.resolve();
 onmessage = e => { queue = queue.then(() => answer(e.data)); };   // one job at a time
 async function answer(q) {
   try {
-    if (q.type === "load") { shape = await fetch("data/shape.json?v=8").then(r => r.json()); postMessage({ type: "loaded" }); return; }
+    if (q.type === "load") { shape = await fetch("data/shape.json?v=9").then(r => r.json()); postMessage({ type: "loaded" }); return; }
     const id = JSON.stringify([q.key, q.numbers]);
     if (id !== readyFor) { ready = Engine.prepare(await borrow(q.numbers, q.key), q.numbers, q.key, q.trim); readyFor = id; }
     if (q.type === "rank") {
@@ -98,6 +103,7 @@ async function answer(q) {
     if (early) { for (let i = 0; i < year.rain.length; i++) year.rain[i] *= early.scale; if (year.snow) year.snow = Engine.snowpack(year); }
     postMessage({ type: "year", id: q.id, key: q.key, year: q.year, years: q.years, now: now.values, nowRain: now.rain, days: year.days, values: year.values, humidity: year.humidity, rain: year.rain, wind: year.wind, solar: year.solar, cloud: year.cloud, snow: year.snow || new Float32Array(year.values.length) });
     const bid = id + JSON.stringify(q.today); if (bid !== baseFor) { base = longRun(q.today).stats; baseFor = bid; }
-    postMessage({ type: "stats", id: q.id, key: q.key, then: (early || longRun(q.change)).stats, now: base });
+    const then = (early || longRun(q.change)).stats; then.heat = heatDays(then.daily, base.hotEdge); base.heat = heatDays(base.daily, base.hotEdge);
+    postMessage({ type: "stats", id: q.id, key: q.key, then, now: base });
   } catch (err) { postMessage({ type: "error", id: q.id, message: String(err.message || err) }); }
 }

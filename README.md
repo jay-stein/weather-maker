@@ -79,3 +79,5 @@ Wind speeds follow a Weibull curve with each city's own shape for each month. Th
 ## Sources
 
 NOAA Integrated Surface Database, NOAA GHCN-Daily, CMIP6, RCMIP forcing, IPCC AR6. ERA5 through WeatherBench 2. Rain for about 50 cities comes from national weather service averages listed on Wikipedia, and Cairo's from climatestotravel.com (`build/normals.py`). Yearly sunshine hours are national averages listed on Wikipedia.
+
+**Weather mixer.** The What if tab stacks nudges, scenes and climate cycles onto the chosen year, using the same dials as the sliders under it. Scenes such as Heatwave year also pick the most extreme of 40 possible years. The place a mix “feels like” is the closest match on 12 months of highs, lows and rain. Mixes are imaginary and are not projections.
