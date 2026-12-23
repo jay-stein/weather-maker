@@ -81,7 +81,7 @@ Location plays no part, except through day length. A Perth January borrows from 
 
 Inside those 8 months, a weighted linear regression predicts each half hour from the state of the days before:
 
-$$\hat z_h(s) = b_{0h} + \sum_{k=1}^{6} b_{kh}\, s_k$$
+$$\hat z_h(s) = b_{0h} + \sum_{k=1}^{6} b_{kh}\  s_k$$
 
 This is the *autoregressive* part, in the family of the classic "today is a bit like yesterday" model.
 
@@ -89,7 +89,7 @@ This is the *autoregressive* part, in the family of the classic "today is a bit 
 
 The 30 library days whose state is closest to the simulated one are found (squared distance, plus 4 times the squared difference in yesterday's wetness). One is drawn with odds
 
-$$P(q) \propto \frac{w_{\text{month}(q)}}{\text{rank}_q + 2}\ \exp\!\big(\beta_1\,\text{fall}_q + \beta_2\,\text{drop}_q + \beta_3\,\text{rise}_q\big)$$
+$$P(q) \propto \frac{w_{\text{month}(q)}}{\text{rank}_q + 2}\ \exp(\beta_1\ \text{fall}_q + \beta_2\ \text{drop}_q + \beta_3\ \text{rise}_q)$$
 
 - The first part favours closer days and better-matching months.
 - The exponential part is the place's **leaning**. *Fall* and *rise* are the day's sharpest 90-minute changes. *Drop* is how much cooler its afternoon would be than expected. The $\beta$ values change by month. They were found by simulating, comparing with the records, nudging and repeating (`build/suddenfit.js`).
@@ -98,13 +98,13 @@ $$P(q) \propto \frac{w_{\text{month}(q)}}{\text{rank}_q + 2}\ \exp\!\big(\beta_1
 
 The model does not paste the real day in. It takes the real day's **surprise**, meaning what the regression failed to predict, and adds that to the prediction for the simulated weather:
 
-$$z_h = \hat z_h(s_{\text{sim}}) + \big(z^{\text{real}}_h - \hat z_h(s_{\text{real}})\big)$$
+$$z_h = \hat z_h(s_{\text{sim}}) + (z^{\text{real}}_h - \hat z_h(s_{\text{real}}))$$
 
 So weather joins up from day to day, and new sequences appear that never happened anywhere. This is why no bell curve is needed for daily temperature: the "noise" is a real day's own surprise, with its true lopsidedness and its true path through the day.
 
 ### 5. Back to degrees
 
-$$T_h = \mu_h + \sigma_h\, z_h + D_t$$
+$$T_h = \mu_h + \sigma_h\  z_h + D_t$$
 
 $\mu$ and $\sigma$ are the place's own, sliding smoothly between months in a way that keeps each monthly average exact. $D_t$ is a slow drift that makes whole seasons and years warm or cool. It follows
 
@@ -124,10 +124,10 @@ All of it comes from the *same borrowed day* as the temperature. That is what ma
 
 - **Humidity.** The borrowed dew point, in units of "how unusual", is rescaled to the place's own dew point and spread. It can't go above the air temperature.
 - **Rain: does it fall?** Borrowed days are ranked by wetness. If a place has 6 wet days in a month, rain falls on the borrowed days in the wettest 6/30.
-- **Rain: how much?** The more extreme the rank, the more rain. With $E$ the rank turned into an exponential variable, $R = r_0 + c\,E^{\,h}$, where $h$ is `heavy`, about 1.24 for a typical place. This is a Weibull curve with shape $1/h \approx 0.8$, moved up by the smallest wet-day amount $r_0$.
+- **Rain: how much?** The more extreme the rank, the more rain. With $E$ the rank turned into an exponential variable, $R = r_0 + c\ E^{\ h}$, where $h$ is `heavy`, about 1.24 for a typical place. This is a Weibull curve with shape $1/h \approx 0.8$, moved up by the smallest wet-day amount $r_0$.
 - **Rain: when?** In the borrowed day's wettest 3-hour blocks, broken into uneven bursts.
 - **Wind.** The borrowed day only says how unusual the wind is. That position is then read off the place's own Weibull curve. Each place's windiest days get a further stretch, so that yearly peaks match its records.
-- **Gusts.** $G = V + 0.415\,g\,V\,e^{0.33\,\eta}$, with $g$ the place's own number and $\eta$ a normal variable that lingers from one half hour to the next. Thunder makes gusts stronger.
+- **Gusts.** $G = V + 0.415\ g\ V\ e^{0.33\ \eta}$, with $g$ the place's own number and $\eta$ a normal variable that lingers from one half hour to the next. Thunder makes gusts stronger.
 - **Wind direction.** A sea breeze can't be borrowed from another coast. So each place remembers 48 of its own real days a month, and takes directions from one that was about as warm, windy and wet.
 - **Thunder.** A logistic regression gives each day a chance of thunder, from its wetness, dew point, warmth, evening change and wind. One rule is shared by the world, with a starting level for each place and month.
 - **Cloud and sun.** Borrowed cloud is bent to match the place's sunshine. Clear-sky sunlight follows Haurwitz (1945).
