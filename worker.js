@@ -1,11 +1,11 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js?v=11");
+importScripts("engine.js?v=12");
 let shape = null, ready = null, readyFor = "";
 
 /* Each place borrows from about 96 real months elsewhere. Fetch only those, and keep them for the next place that needs them. */
 const months = new Map();
 /* The place's own remembered wind days, for directions. A place without any still runs, with no direction shown. */
-async function turns(key) { try { const r = await fetch("data/wind/" + key + ".bin?v=11"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
+async function turns(key) { try { const r = await fetch("data/wind/" + key + ".bin?v=12"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
 async function borrow(numbers, key) {
   const ids = [...new Set(numbers.near.flat().map(x => x[0]))], missing = ids.filter(id => !months.has(id)); let done = 0;
   await Promise.all(missing.map(async id => {
@@ -96,7 +96,7 @@ let queue = Promise.resolve();
 onmessage = e => { queue = queue.then(() => answer(e.data)); };   // one job at a time
 async function answer(q) {
   try {
-    if (q.type === "load") { shape = await fetch("data/shape.json?v=11").then(r => r.json()); postMessage({ type: "loaded" }); return; }
+    if (q.type === "load") { shape = await fetch("data/shape.json?v=12").then(r => r.json()); postMessage({ type: "loaded" }); return; }
     const id = JSON.stringify([q.key, q.numbers]);
     if (id !== readyFor) { const [lib, bank] = await Promise.all([borrow(q.numbers, q.key), turns(q.key)]); ready = Engine.prepare(lib, q.numbers, q.key, q.trim); ready.turns = bank; readyFor = id; }
     if (q.type === "rank") {

@@ -355,6 +355,10 @@ const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Ma
     const out = { humidity, rain, wind, solar, cloud };
     if (city.storm) out.thunder = thunder;
     if (city.gust) out.gust = gusts(wind, thunder, city.gust, random(o.seed * 49979687 + 5));
+    if (city.peaks) {
+      stretch(wind, city.peaks.wind, o.wind, true);
+      if (out.gust) { stretch(out.gust, city.peaks.gust, o.wind, false); for (let q = 0; q < n; q++) out.gust[q] = Math.max(out.gust[q], wind[q] * 1.05); }
+    }
     if (ready.turns) out.direction = directions(ready.turns, city, rows, W, wind, mood, start, random(o.seed * 67867967 + 9));
     return out;
 
@@ -366,6 +370,19 @@ const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Ma
       const long = STORM_LENGTH[Math.floor(b * 10)], from = Math.max(0, Math.min(47, Math.round(k * 6 + 6 * at / share[k] - long / 2))), on = new Uint8Array(48);
       for (let h = from; h < Math.min(48, from + long); h++) { on[h] = 1; const q = t * 48 + h; thunder[q] = 1; if (cloud[q] < 0.8) { solar[q] *= (0.33 + 0.67 * 0.2) / (0.33 + 0.67 * (1 - cloud[q])); cloud[q] = 0.8; } }
       return on;
+    }
+  }
+
+  /* Each place's own strong days (build/peaks.py). levels are the day's strongest wind (or gust) that half, 9 in 10, 98% and all but one day a year
+   * stay under in this model; factors say how much stronger or weaker the records are at each. The day's peak moves by the factor and lighter hours
+   * less. With even, they move the other way a little, so the day's average wind stays the same. */
+  function stretch(v, [levels, factors], scale, even) {
+    for (let t = 0; t < v.length; t += 48) {
+      let top = 0, sum = 0, cube = 0; for (let h = t; h < t + 48; h++) { if (v[h] > top) top = v[h]; }
+      if (top < 0.1) continue; for (let h = t; h < t + 48; h++) { const x = v[h] / top; sum += x; cube += x * x * x; }
+      const p = top / Math.max(0.05, scale); let k = 0; while (k < levels.length - 2 && p > levels[k + 1]) k++;
+      const e = Math.max(0, Math.min(1, (p - levels[k]) / Math.max(0.1, levels[k + 1] - levels[k]))), f = factors[k] * (1 - e) + factors[k + 1] * e, c = even ? cube / sum : 0, a = Math.max(-0.7, Math.min(c > 0.05 ? 0.7 / c : 9, (f - 1) / Math.max(0.1, 1 - c)));
+      for (let h = t; h < t + 48; h++) { const x = v[h] / top; v[h] *= 1 + a * (even ? x * x - c : x); }
     }
   }
 
