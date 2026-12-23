@@ -25,6 +25,11 @@
   const HARD = EASE.map(q => -Math.log(1 - q));
   const PUFF = 0.12;       // half-hourly wobble added to borrowed 3-hour winds
   const BUMP = Array.from({ length: 48 }, (_, h) => Math.max(0, Math.cos((h / 2 + 0.25 - 14.5) / 24 * 2 * Math.PI)));
+  // Which days bring thunder: one shared rule (build/thunderfit.py) on top of each place's own 12 starting levels (city.storm).
+  const STORM = [2.8237, 2.9776, 0.1136, 0.445, -0.1356, -0.5053, 0.0794], STORM_LENGTH = [1, 1, 1, 2, 2, 3, 4, 5, 6, 10];
+  const STORM_RAIN = 6, STORM_GUST = 1.7, GUST = [0.415, 0.33];   // thunder's hold on the day's rain, and on gusts; a usual gust is 41.5% above the average wind, and its scatter
+  const LIKE = [1.5, 0.7, 1, 0.7, 1], FLOW = 1.2, LOOSE = 0.35, MEAN_BUMP = BUMP.reduce((a, b) => a + b, 0) / 48;   // how much each clue, and following on from last night, count for wind direction
+  const TURNS = 13;        // bytes in each remembered wind day: 8 directions, then how warm, change from yesterday, change to evening, wind, wetness
   const MONTHLY = ["max", "min", "sdmax", "sdmin", "skmax", "skmin", "lag", "drop"];
 
   // ---- random numbers with a seed ----
@@ -220,9 +225,10 @@
    *   burst                 for each month, how to stretch big rain days against small ones (from changes())
    *   lean                  above 0, borrow more often from wet days; below 0, from dry ones
    *   sun, wind             multiply the clearness of the sky and the wind speed
+   *   storm                 above 0, more thunder; below 0, less (each 1 is roughly twice as many storm days)
    *   humid                 shift of relative humidity (about 25 points per 1 at middling humidity)}
    * Returns {days, rows, values (deg C), and if the library has weather: humidity (%), rain (mm in the
-   * half hour), wind (m/s), solar (W/m2), cloud (0 to 1)}: Float32Arrays of 48 per day.
+   * half hour), wind (m/s), gust (m/s), direction (degrees the wind comes from), thunder (0 or 1), solar (W/m2), cloud (0 to 1)}: Float32Arrays of 48 per day.
    * Local standard time, no daylight saving. The same seed gives the same weather whatever the
    * warming, so years can be compared.
    */
@@ -241,6 +247,7 @@
     const rho = Math.exp(-1 / 180), lagAvg = city.lag.reduce((a, b) => a + b, 0) / 12;
     const v = city.sdmax.reduce((s, x, m) => s + ((x + city.sdmin[m]) / 2.4) ** 2, 0) / 12 * (1 + lagAvg) / (1 - lagAvg) / 365;
     const slowSd = Math.sqrt(Math.max(0, city.yearsd ** 2 - v) / 0.564); let slow = slowSd * u.normal();
+    const mood = [new Float32Array(total), new Float32Array(total)];   // each day's average and its change from night to evening, in units of "how unusual"
     let s = new Float64Array(6), hist = [0, 0, 0, 0, 0, 0, 0];
     const best = new Float64Array(NEIGHBOURS), who = new Int32Array(NEIGHBOURS), slot = new Int32Array(NEIGHBOURS), odds = new Float64Array(NEIGHBOURS), pred = new Float64Array(48), day = new Float64Array(48);
     for (let t = 0; t < total; t++) {
@@ -281,14 +288,14 @@
         base[t * 48 + h] = mean0[h][i] * (1 - f) + mean0[h][j] * f + (spread0[h][i] * (1 - f) + spread0[h][j] * f) * x + slow;
       }
       if (lib.w) wetness = lib.w[chosenRow[t] * COLS] / 255;
-      hist.push(all / 48); hist.shift();
+      hist.push(all / 48); hist.shift(); mood[0][t] = all / 48; mood[1][t] = e / 12 - n / 12;
       s = Float64Array.of(chosen[47], e / 12, a / 10, n / 12, hist[5], hist.reduce((x, y) => x + y, 0) / 7);
     }
     if (city.tail) bend(out, base, city.tail);
     if (Math.abs(ready.late) > 0.2) { move(out, ready.late); move(base, ready.late); }
     const shift = Math.round((city.noon - 12) * 2), from = (warm + 1) * 48 - shift;    // sun time to clock time
     const cut = v => v.slice(from, from + days * 48), result = { values: cut(out), days, rows: chosenRow.slice(warm + 1, warm + 1 + days) };
-    if (ready.wet) { const w = weather(ready, o, start - (warm + 1) * 864e5, chosenRow, out, base); for (const k in w) result[k] = cut(w[k]); if (city.min.some(v => v < 6)) result.snow = snowpack(result); }
+    if (ready.wet) { const w = weather(ready, o, start - (warm + 1) * 864e5, chosenRow, out, base, mood); for (const k in w) result[k] = cut(w[k]); if (city.min.some(v => v < 6)) result.snow = snowpack(result); }
     return result;
   }
 
@@ -307,9 +314,10 @@
   }
 
   // Humidity, rain, wind and sun from the days that were chosen for their temperature.
-  function weather(ready, o, start, rows, temp, base) {
+  function weather(ready, o, start, rows, temp, base, mood) {
     const { lib, city, wet } = ready, W = lib.w, total = rows.length, n = total * 48, u = random(o.seed * 104729 + 7), one = new Array(12).fill(1);
     const dewZ = new Float32Array(total * 8), air = windy(W, rows, o.seed * 15485863 + 11), cloudB = new Float32Array(total * 8);
+    const thunder = new Float32Array(n), dice = random(o.seed * 32452843 + 3);
     const humidity = new Float32Array(n), rain = new Float32Array(n), wind = new Float32Array(n), solar = new Float32Array(n), cloud = new Float32Array(n);
     const dewMean = knots(city.dew), low = knots(city.windlow), high = knots(city.windhigh), rainBy = o.rain || one, wetBy = o.wetDays || one, heavy = city.heavy || HEAVY, bit = new Float64Array(48);
     for (let t = 0; t < total; t++) for (let b = 0; b < 8; b++) {
@@ -333,23 +341,71 @@
         const z = A + B * Math.cos((h + 0.5 - 24) / 24 * Math.PI);
         solar[q] = z > 0.01 ? 1098 * z * Math.exp(-0.057 / z) * (0.33 + 0.67 * (1 - c)) : 0;
       }
+      const storm = city.storm ? stormy(t, m, doy) : null;
       // rain falls when the borrowed day ranks among the city's wettest share of days
       const days = city.wet[m] * wetBy[m], p = Math.min(0.97, days / LEN[m]), knot = wet.rank[m], r = Math.max(knot[0], W[rows[t] * COLS] + u() - 0.5); let a = 0; while (a < 39 && knot[a + 1] < r) a++;
 const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Math.min(0.99999, Math.max(0, (a + Math.min(1, (r - knot[a]) / Math.max(1, knot[a + 1] + (a === 39 ? 0.5 : 0) - knot[a]))) / 40));
       if (p > 0 && place > 1 - p) {
         const usual = city.rain[m] * rainBy[m] / (p * LEN[m]), least = Math.min(1, usual / 2), odd = -Math.log(1 - Math.min(0.99995, (place - 1 + p) / p)), B = o.burst && o.burst[m], mm = (least + (usual - least) * Math.pow(odd, heavy) / gamma(1 + heavy)) * (B ? B[0] + (B[1] - B[0]) * Math.min(1, odd / B[2]) : 1);
         let sum = 0, any = 0; for (let b = 0; b < 8; b++) any += W[rows[t] * COLS + 26 + b];
-        for (let h = 0; h < 48; h++) { const b = h / 6 | 0, w = any ? (W[rows[t] * COLS + 26 + b] / 80) ** 2 : cloudB[t * 8 + b] ** 6; bit[h] = w * u() ** 5; sum += bit[h]; }
+        for (let h = 0; h < 48; h++) { const b = h / 6 | 0, w = any ? (W[rows[t] * COLS + 26 + b] / 80) ** 2 : cloudB[t * 8 + b] ** 6; bit[h] = w * u() ** 5 * (storm && storm[h] ? STORM_RAIN : 1); sum += bit[h]; }
         for (let h = 0; h < 48; h++) rain[t * 48 + h] = sum ? mm * bit[h] / sum : mm / 48;
       }
     }
-    return { humidity, rain, wind, solar, cloud };
+    const out = { humidity, rain, wind, solar, cloud };
+    if (city.storm) out.thunder = thunder;
+    if (city.gust) out.gust = gusts(wind, thunder, city.gust, random(o.seed * 49979687 + 5));
+    if (ready.turns) out.direction = directions(ready.turns, city, rows, W, wind, mood, start, random(o.seed * 67867967 + 9));
+    return out;
+
+    // Does this day thunder, and in which half hours? Mostly when the rain falls, and at the place's usual time of day.
+    function stormy(t, m, doy) {
+      const rank = W[rows[t] * COLS] / 255; let dew = 0, blow = 0; for (let b = 0; b < 8; b++) { dew += dewZ[t * 8 + b] / 8; blow += W[rows[t] * COLS + 10 + b] / 400; }
+      const clue = [rank, rank ** 4, dew, mood[0][t], mood[1][t], Math.log(Math.max(0.1, blow)), dew * rank], [i, j, f] = blend(doy), like = clue.reduce((a, c, k) => a + c * STORM[k], 0), level = city.storm[i] * (1 - f) + city.storm[j] * f + (o.storm || 0) + like, hit = dice() < 1 / (1 + Math.exp(-level)), a = dice(), b = dice(); if (o.tally) o.tally[m].push(like); if (!hit) return null;
+      const share = Array.from({ length: 8 }, (_, k) => (city.stormhour ? city.stormhour[k] : 0.125) * (0.02 + (W[rows[t] * COLS + 26 + k] / 80) ** 2)); let at = a * share.reduce((x, y) => x + y, 0), k = 0; while (k < 7 && at > share[k]) at -= share[k++];
+      const long = STORM_LENGTH[Math.floor(b * 10)], from = Math.max(0, Math.min(47, Math.round(k * 6 + 6 * at / share[k] - long / 2))), on = new Uint8Array(48);
+      for (let h = from; h < Math.min(48, from + long); h++) { on[h] = 1; const q = t * 48 + h; thunder[q] = 1; if (cloud[q] < 0.8) { solar[q] *= (0.33 + 0.67 * 0.2) / (0.33 + 0.67 * (1 - cloud[q])); cloud[q] = 0.8; } }
+      return on;
+    }
+  }
+
+  /* The strongest gust in each half hour, m/s. The step from average wind to gust grows with the wind; g is the place's own factor (build/gustfit.py). */
+  function gusts(wind, thunder, g, u) {
+    const out = new Float32Array(wind.length); let puff = 0;
+    for (let i = 0; i < out.length; i++) { puff = 0.6 * puff + 0.8 * u.normal(); const v = wind[i], burst = thunder[i] ? STORM_GUST * Math.exp(0.35 * u.normal()) : 1; out[i] = v + g * GUST[0] * Math.max(v, thunder[i] ? 3 : 0) * Math.exp(GUST[1] * puff) * burst; }
+    return out;
+  }
+
+  /* Where the wind blows from, in degrees. Directions cannot be borrowed from another coast, so each place remembers some of its own real days
+   * (build/windbank.py). Each simulated day takes the directions of a remembered day of that month that was alike: as warm, as windy, as wet, with the same change from yesterday. */
+  function directions(bank, city, rows, W, wind, mood, start, u) {
+    const total = rows.length, K = bank.length / 12 / TURNS, at = new Float32Array(total * 8), out = new Float32Array(total * 48), low = city.windlow, high = city.windhigh, TAU = 2 * Math.PI; let before = null, sway = 0;
+    const d = new Float64Array(K);
+    for (let t = 0; t < total; t++) {
+      const date = new Date(start + t * 864e5), doy = Math.round((date - Date.UTC(date.getUTCFullYear(), 0, 1)) / 864e5) + 1, [i, j, f] = blend(doy), m = u() < f ? j : i;
+      let blow = 0; for (let h = 0; h < 48; h++) blow += wind[t * 48 + h] / 48;
+      const usual = Math.max(0.3, low[m] + (high[m] - low[m]) * MEAN_BUMP), clue = [mood[0][t], mood[0][t] - (t ? mood[0][t - 1] : 0), mood[1][t], Math.log(Math.max(0.2, blow) / usual), W[rows[t] * COLS] / 255]; let all = 0;
+      for (let k = 0; k < K; k++) {
+        const r = (m * K + k) * TURNS; let e = 0; for (let c = 0; c < 5; c++) e += LIKE[c] * (((bank[r + 8 + c] << 24 >> 24) / 32 - clue[c]) ** 2);
+        if (before !== null) e += FLOW * (1 - Math.cos(bank[r] / 256 * TAU - before)); all += d[k] = Math.exp(-e / LOOSE);
+      }
+      let pick = u() * all, k = 0; while (k < K - 1 && pick > d[k]) pick -= d[k++];
+      const r = (m * K + k) * TURNS; for (let b = 0; b < 8; b++) at[t * 8 + b] = bank[r + b] / 256 * TAU; before = at[t * 8 + 7];
+    }
+    for (let q = 0; q < out.length; q++) {
+      const x = Math.max(0, Math.min(total * 8 - 1.001, (q - 2.5) / 6)), k = Math.floor(x), e = x - k; let turn = at[k + 1] - at[k]; turn -= TAU * Math.round(turn / TAU);
+      sway = 0.75 * sway + 0.3 * u.normal(); const v = (at[k] + turn * e) * 360 / TAU + sway * Math.max(7, 28 - 5 * wind[q]); out[q] = ((v % 360) + 360) % 360;
+    }
+    return out;
   }
 
   // Wet-bulb temperature (deg C) from temperature and relative humidity: Stull, 2011.
   function wetBulb(t, rh) {
     return t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh) - Math.atan(rh - 1.676331) + 0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) - 4.686035;
   }
+
+  // What the air feels like in the shade (deg C) from temperature, humidity (%) and wind (m/s): Steadman's apparent temperature, as the Bureau of Meteorology uses it.
+  function feels(t, rh, wind) { return t + 0.33 * rh / 100 * 6.105 * Math.exp(17.27 * t / (237.7 + t)) - 0.7 * wind - 4; }
 
   /* Turn a projection and the what-if dials into options for simulate().
    * place: a city's entry in cities.json. g: world warming since the city's records, deg C.
@@ -368,7 +424,7 @@ const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Ma
     const share = part / whole, burst = wetter.map(w => { const big = Math.pow(1.07, g) / Math.sqrt(w); return g ? [Math.max(0.3, (1 - big * share) / (1 - share)), big, rare] : [1, 1, rare]; });   // factor for drizzle, factor for the wettest day of the year, and how rare that day is
     return {
       burst, warmMax: heat(place.warm.max, numbers.max).map((v, m) => v + cycle("max", m)), warmMin: heat(place.warm.min, numbers.min).map((v, m) => v + cycle("min", m)), spreadMax: swell(place.spread.max), spreadMin: swell(place.spread.min),
-      rain: wetter.map(v => v * d.rain), wetDays: wetter.map(Math.sqrt), lean: 1.6 * Math.log(d.rain), sun: d.sun, wind: d.wind, humid: d.humid
+      rain: wetter.map(v => v * d.rain), wetDays: wetter.map(Math.sqrt), lean: 1.6 * Math.log(d.rain), sun: d.sun, wind: d.wind, humid: d.humid, storm: d.storm || 0
     };
   }
 
@@ -383,6 +439,6 @@ const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Ma
     return (cold > 0 ? "C" : "D") + rains + (hot >= 22 ? "a" : t.filter(v => v >= 10).length >= 4 ? "b" : cold < -38 ? "d" : "c");
   }
 
-  const api = { MONTHLY, NEAR, openLibrary, gather, search, snowpack, prepare, simulate, random, daylight, wetBulb, changes, climateType };
+  const api = { MONTHLY, NEAR, openLibrary, gather, search, snowpack, prepare, simulate, random, daylight, wetBulb, feels, changes, climateType };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== "undefined" ? self : this);

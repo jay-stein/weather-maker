@@ -1,0 +1,6 @@
+// Turn thunder days into the 12 starting levels the engine uses. usage: node stormlevel.js SITE NUMBERS.json BANKLESS_OUT part parts
+const fs=require('fs'),path=require('path'),[,,SITE,NF,O,I,P,KF]=process.argv,S=path.resolve(SITE)+'/data/',E=require(path.resolve(SITE,'engine.js')),J=f=>JSON.parse(fs.readFileSync(f)),shape=J(S+'shape.json'),N=J(NF),W={},cache=new Map();
+const day=i=>{if(!cache.has(i)){const q=fs.readFileSync(S+'days/'+i+'.bin');cache.set(i,q.buffer.slice(q.byteOffset,q.byteOffset+q.length))}return cache.get(i)};
+(KF?J(KF):Object.keys(N)).filter((_,i)=>i%P==I).forEach(k=>{const f=[S+'air/'+k+'.json',S+'city/'+k+'.json'].find(fs.existsSync),c=J(f),n=c.numbers,ids=[...new Set(n.near.flat().map(x=>x[0]))],lib=E.gather(Object.fromEntries(ids.map(i=>[i,day(i)])),shape);
+ n.storm=new Array(12).fill(0);n.stormhour=null;n.gust=0;const tally=Array.from({length:12},()=>[]);E.simulate(E.prepare(lib,n,'x',c.trim),{year:2001,years:15,seed:21,tally});
+ W[k]=tally.map((t,m)=>{const want=Math.max(0.0008,Math.min(0.97,N[k].stormdays[m]));let lo=-16,hi=10;for(let q=0;q<30;q++){const a=(lo+hi)/2;let p=0;for(const s of t)p+=1/(1+Math.exp(-a-s));if(p/t.length<want)lo=a;else hi=a}return +((lo+hi)/2).toFixed(2)})});fs.writeFileSync(O+'.'+I,JSON.stringify(W));
