@@ -1,0 +1,4 @@
+// What an uploaded station needs to find its lenders: ten features for every library month on the site, and their spread. usage: node libfeatures.js ROOT SITE
+const fs=require('fs'),path=require('path'),[,,ROOT,SITE]=process.argv,L=path.resolve(ROOT,'build/lib300')+'/',S=path.resolve(SITE)+'/data/',E=require(path.resolve(SITE,'engine.js')),J=f=>JSON.parse(fs.readFileSync(f)),raw=f=>{const b=fs.readFileSync(f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};
+const lib=E.openLibrary(J(L+'library.json'),raw(L+'library.bin'),J(L+'sources.json'),raw(L+'weather.bin')),have=new Set(fs.readdirSync(S+'days').map(f=>f.slice(0,-4))),m=lib.months.filter(s=>have.has(s.key+'-'+(s.m+1)));
+fs.writeFileSync(S+'lenders.json',JSON.stringify({sd:lib.sd.map(v=>+v.toFixed(4)),months:m.map(s=>[s.key+'-'+(s.m+1),...s.f.map(v=>+v.toFixed(3))])}));console.log(m.length,'of',lib.months.length,fs.statSync(S+'lenders.json').size);

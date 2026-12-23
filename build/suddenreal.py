@@ -1,4 +1,4 @@
-"""How suddenly recorded weather cools, month by month: levels that the sharpest 90-minute fall of a day, and the drop in the maximum since yesterday, pass on a few days in a hundred.
+"""How suddenly recorded weather cools, month by month: levels that the sharpest 90-minute fall of a day, the drop in the maximum since yesterday, and the sharpest 90-minute rise, pass on a few days in a hundred.
 Each month is read with its neighbours. usage: suddenreal.py ROOT OUT.json"""
 import sys,os,json,numpy as np,pandas as pd
 from concurrent.futures import ProcessPoolExecutor
@@ -9,7 +9,7 @@ def grid(k):
     x=z['x'].astype(float);t=pd.Timestamp(s)+pd.to_timedelta(np.arange(len(x)),'D');return x,t.year.to_numpy(),t.month.to_numpy()-1
 def falls(x):
     y=x.ravel();d=np.full(len(y),np.nan);d[3:]=y[:-3]-y[3:];d=d.reshape(-1,48);d[:,:15]=np.nan;ok=np.isfinite(x).mean(1)>.9;f=np.where(ok,np.nanmax(np.where(np.isfinite(d),d,-9),1),np.nan)   # falls that start after 6 am
-    h=np.where(ok,np.nanmax(np.where(np.isfinite(x),x,-99),1),np.nan);g=np.r_[np.nan,h[:-1]-h[1:]];return f,g
+    h=np.where(ok,np.nanmax(np.where(np.isfinite(x),x,-99),1),np.nan);g=np.r_[np.nan,h[:-1]-h[1:]];u=np.full(len(y),np.nan);u[3:]=y[3:]-y[:-3];u=u.reshape(-1,48);w=np.where(ok,np.nanmax(np.where(np.isfinite(u),u,-9),1),np.nan);return f,g,w
 def levels(v,m,q):
     out=[]
     for i in range(12):
@@ -19,8 +19,8 @@ def levels(v,m,q):
     return out
 def one(k):
     try:
-        x,y,m=grid(k);f,g=falls(x);o={}
-        for n,s in(('all',slice(None)),('odd',y%2==1),('even',y%2==0)): o[n]=[levels(f[s],m[s],Q),levels(g[s],m[s],D)]
+        x,y,m=grid(k);f,g,w=falls(x);o={}
+        for n,s in(('all',slice(None)),('odd',y%2==1),('even',y%2==0)): o[n]=[levels(f[s],m[s],Q),levels(g[s],m[s],D),levels(w[s],m[s],Q)]
         return k,o
     except Exception as e: return k,repr(e)
 if __name__=='__main__':

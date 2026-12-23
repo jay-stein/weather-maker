@@ -108,7 +108,7 @@
     const { near, w, total } = c.near ? given(lib, c.near[m]) : search(lib, c, m, exclude);
     const profile = new Float64Array(48), scale = new Float64Array(48);
     near.forEach((x, i) => { for (let h = 0; h < 48; h++) { profile[h] += w[i] / total * x.s.profile[h]; scale[h] += w[i] / total * x.s.scale[h]; } });
-    if (lib.shape && c.shape) for (let h = 0; h < 48; h++) profile[h] = lib.shape.mean[h] + lib.shape.basis.reduce((t, b, k) => t + c.shape[m][k] * b[h], 0);   // the place's own usual day
+    if (lib.shape && c.shape) for (let h = 0; h < 48; h++) profile[h] = lib.shape.mean[h] + lib.shape.basis.reduce((t, b, k) => t + (c.shape[m][k] || 0) * b[h], 0);   // the place's own usual day
     const mean = profile.map(p => c.min[m] + p * (c.max[m] - c.min[m]));
     const spread = profile.map((p, h) => { const t = Math.max(0, Math.min(1, p)); return (t * c.sdmax[m] + (1 - t) * c.sdmin[m]) * scale[h]; });
     const rows = [], rw = []; near.forEach((x, i) => x.s.rows.forEach(r => { rows.push(r); rw.push(w[i] / total); }));
@@ -217,10 +217,10 @@
     }
   }
 
-  // How suddenly each library day cools at its sharpest, in 90 minutes, and how warm its afternoon is (both in units of "how unusual").
+  // How suddenly each library day cools and warms at its sharpest, in 90 minutes, and how warm its afternoon is (both in units of "how unusual").
   function sharpness(lib) {
-    const n = lib.z.length / 48, out = new Float32Array(n); lib.after = new Float32Array(n);
-    for (let r = 0; r < n; r++) { let top = 0, a = 0; for (let h = 12; h < 45; h++) { const d = lib.z[48 * r + h] - lib.z[48 * r + h + 3]; if (d > top) top = d; } for (let h = 24; h < 34; h++) a += lib.z[48 * r + h]; out[r] = Math.min(3, top / 20); lib.after[r] = a / 200; }
+    const n = lib.z.length / 48, out = new Float32Array(n); lib.after = new Float32Array(n); lib.leap = new Float32Array(n);
+    for (let r = 0; r < n; r++) { let top = 0, a = 0, up = 0; for (let h = 12; h < 45; h++) { const d = lib.z[48 * r + h] - lib.z[48 * r + h + 3]; if (d > top) top = d; } for (let h = 3; h < 45; h++) up = Math.max(up, lib.z[48 * r + h] - lib.z[48 * r + h - 3]); lib.leap[r] = Math.min(3, up / 20); for (let h = 24; h < 34; h++) a += lib.z[48 * r + h]; out[r] = Math.min(3, top / 20); lib.after[r] = a / 200; }
     return out;
   }
 
@@ -275,11 +275,11 @@
         best[k] = d; who[k] = p.rows[q]; slot[k] = q;
       }
       for (let h = 0; h < 48; h++) { let a = p.B[0][h]; for (let k = 0; k < 6; k++) a += p.B[k + 1][h] * s[k]; pred[h] = a; }
-      let share = 0; const sud = city.sudden && [0, 1].map(q => city.sudden[q][i] * (1 - f) + city.sudden[q][j] * f);
+      let share = 0; const sud = city.sudden && city.sudden.map((_, q) => city.sudden[q][i] * (1 - f) + city.sudden[q][j] * f);
       if (sud) { if (!lib.sharp) lib.sharp = sharpness(lib); if (!p.noon) p.noon = p.B.map(b => { let a = 0; for (let h = 24; h < 34; h++) a += b[h] / 10; return a; }); }
       const noon = v => p.noon.reduce((a, b, k) => a + (k ? b * v(k - 1) : b), 0), ahead = sud ? noon(k => s[k]) - s[2] : 0;
       for (let q = 0; q < count; q++) { odds[q] = p.rw[slot[q]] / (q + 3) * (o.lean ? Math.exp(o.lean * (lib.w[who[q] * COLS] / 255 - 0.5)) : 1);
-        if (sud) { const r = who[q], plunge = -(ahead + lib.after[r] - noon(k => lib.state[6 * r + k] / 20)); odds[q] *= Math.exp(sud[0] * lib.sharp[r] + sud[1] * Math.min(3, Math.max(0, plunge - 0.8))); }
+        if (sud) { const r = who[q], plunge = -(ahead + lib.after[r] - noon(k => lib.state[6 * r + k] / 20)); odds[q] *= Math.exp(sud[0] * lib.sharp[r] + sud[1] * Math.min(3, Math.max(0, plunge - 0.8)) + (sud[2] || 0) * lib.leap[r]); }
         share += odds[q]; }
       let least = Infinity, chosen = null;
       for (let tries = 0; tries < 12 && least > 0; tries++) {
@@ -470,6 +470,6 @@ const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Ma
     return (cold > 0 ? "C" : "D") + rains + (hot >= 22 ? "a" : t.filter(v => v >= 10).length >= 4 ? "b" : cold < -38 ? "d" : "c");
   }
 
-  const api = { MONTHLY, NEAR, openLibrary, gather, search, snowpack, prepare, simulate, random, daylight, wetBulb, feels, changes, climateType };
+  const api = { MONTHLY, NEAR, openLibrary, gather, search, snowpack, prepare, simulate, random, daylight, blend, knots, BUMP, wetBulb, feels, changes, climateType };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== "undefined" ? self : this);
