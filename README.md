@@ -1,8 +1,10 @@
 # Weather maker
 
-A web page that makes one to five synthetic years of half-hourly weather for 190 world cities: temperature, humidity, rain, wind and sunshine, in any year from 2025 to 2150. It has a world map, what-if dials, climate cycle dials (El Niño, Indian Ocean dipole, North Atlantic Oscillation), an animated sky, climate descriptions, warming projections and a CSV download.
+A web page that makes one to five synthetic years of half-hourly weather for thousands of places: 190 main cities and some 3,500 airports: temperature, humidity, rain, wind and sunshine, in any year from 2025 to 2150. It has a world map, what-if dials, climate cycle dials (El Niño, Indian Ocean dipole, North Atlantic Oscillation), an animated sky, climate descriptions, warming projections and a CSV download.
 
 Live at https://jay-stein.github.io/weather-maker/
+
+Created by Jay Stein, built with Claude (Anthropic). Full credits for data, research and ideas are in the About tab.
 
 There is no build step or server. To try it on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000. Opening `index.html` directly does not work, because browsers block the data files.
 
@@ -15,6 +17,8 @@ There is no build step or server. To try it on your own computer, run `python3 -
 | `worker.js` | Runs the model in the background |
 | `data/cities.json` | The list of cities, and the numbers of the 47 library places |
 | `data/city/*.json` | One file per city: its numbers, description, local warming, climate cycle links, long records and test results |
+| `data/airports.json`, `data/air/*.json` | The list of airports, and one file each |
+| `data/twins.json` | Today’s monthly highs, lows and rain for every place, used to find climate twins |
 | `data/land.json` | Outline for the map (Natural Earth) |
 | `data/patterns.json`, `data/weather.json`, `data/library.json` | The shared real days from 47 cities: temperature, then humidity, wind, cloud and rain |
 | `data/gmst.json` | World warming by year for four emissions paths |
@@ -25,6 +29,20 @@ There is no build step or server. To try it on your own computer, run `python3 -
 **Temperature, 100 numbers.** Eight for each month: average maximum and minimum, the spread of each, the lean of each, persistence, and the lean of day-to-day changes. Four for the year: latitude, warmest hour, year-to-year spread, and clock time of solar noon.
 
 **Other weather, eight for each month.** Average dew point and its spread, rain total, days with rain, wind overnight and in the afternoon, the Weibull shape of the wind, and share of possible sunshine.
+
+**In 20 numbers.** The profile repeats itself a lot. `build/named20.py` shows that 20 numbers a person can explain, with the latitude, do nearly as well as the full profile. `build/geography.py` shows that latitude, altitude and distance to the sea alone miss monthly highs and lows by about 2.5 °C.
+
+## Airports
+
+`build/airports.py` measures each airport from NOAA reports, 2010 to 2024. Rain comes from the best NOAA gauge within 40 km (`build/air_rain.py`), or from ERA5 where there is none. Sunshine is estimated from ERA5 cloud, corrected towards the published hours of nearby cities. `build/air_build.py` and `build/air_pack.js` make the page's files.
+
+## Heatwaves and cold waves
+
+`build/waves.py` compares waves and extremes in the records and in the simulation. The page counts three or more days in a row past the limit that 1 day in 20 passes in this year's climate.
+
+## Climate twins
+
+The idea comes from the climate analogues tool of CSIRO and the Bureau of Meteorology. The page compares 12 months of highs, lows and rain, counted from midwinter, across all places.
 
 ## How the weather hangs together
 
