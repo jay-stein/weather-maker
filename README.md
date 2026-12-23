@@ -6,7 +6,9 @@ Live at https://jay-stein.github.io/weather-maker/
 
 **[How the weather is made](MODEL.md)** is the full description of the model: every step, the formulas and distributions, the tests, what is new and what is not, and the limits. **[Add your own station](https://jay-stein.github.io/weather-maker/guide.html)** is a guide for people with their own readings.
 
-Created by Jay Stein, built with Claude (Anthropic). Full credits for data, research and ideas are in the About tab.
+Created by Jay Stein, built with Claude (Anthropic). Full credits for data, research and ideas are on the Credits page of the About tab.
+
+Each of the six tabs is split into short pages. Addresses look like `#perth/climate.since`, and the first page of a tab needs no page name.
 
 There is no build step or server. To try it on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000. Opening `index.html` directly does not work, because browsers block the data files.
 
@@ -96,4 +98,4 @@ NOAA Integrated Surface Database, NOAA GHCN-Daily, CMIP6, RCMIP forcing, IPCC AR
 
 **Windiest days.** Borrowed days made each place's strongest winds too tame. `build/gustreal.py` finds the levels that recorded daily peaks stay under on 50, 90, 98 and 99.7% of days, `build/gustrun.js` finds the same for the model, and `build/peaks.py` stores the ratios (`numbers.peaks`, for wind and gusts) that `stretch()` in engine.js applies. Airports that rarely report gusts, or file them in the wrong unit, use their own wind record and their neighbours. Fitted on odd years and tested on even years at 235 airports, the yearly peak gust misses by 5% (11% before; 5% between real odd and even years).
 
-**Weather mixer.** The What if tab stacks nudges, scenes and climate cycles onto the chosen year, using the same dials as the sliders under it. Scenes such as Heatwave year also pick the most extreme of 40 possible years. The place a mix “feels like” is the closest match on 12 months of highs, lows and rain. Mixes are imaginary and are not projections.
+**Weather mixer.** The What if tab stacks nudges, scenes and climate cycles onto the chosen year, using the same dials as its Every dial page. Scenes such as Heatwave year also pick the most extreme of 40 possible years. The place a mix “feels like” is the closest match on 12 months of highs, lows and rain. Mixes are imaginary and are not projections.

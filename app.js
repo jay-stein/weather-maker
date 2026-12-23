@@ -92,7 +92,7 @@ function colour(t) {
 }
 let kind = "", tab = "place", layer = "values", view = 0, clock = 9000, playing = 0, dials = {}, cycles = {}, land = "", wanted = "";
 let D, G, city, numbers, edited = false, seed = 1, last = null, stats = null, ask = 0, busy = false, timer = 0, downloads = null, libraryReady = false;
-const worker = new Worker("worker.js?v=16");
+const worker = new Worker("worker.js?v=17");
 const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, cycles, layer, numbers: edited ? numbers : null });
 
 // ---- climate ----
@@ -333,7 +333,7 @@ function search(from = "find", to = "hits") {
 const BANDS = [["Freezing", 0, [58, 60, 140]], ["Very cold", 7, [66, 112, 190]], ["Cold", 13, [104, 165, 214]], ["Cool", 18, [160, 211, 205]], ["Comfortable", 24, [122, 186, 98]], ["Warm", 29, [247, 208, 84]], ["Hot", 35, [238, 128, 50]], ["Sweltering", 99, [172, 30, 46]]];   // each up to this many degrees
 const bandOf = t => BANDS.findIndex(b => t < b[1]);
 let PRINTS = null, SHAPE = null, rivals = null, rivalsFor = "", wall = "like";
-const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=16").then(r => r.json()), SHAPE || fetch("data/shape.json?v=16").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
+const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=17").then(r => r.json()), SHAPE || fetch("data/shape.json?v=17").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
 /* The usual temperature at each half hour, by the clock, for the middle of each month in year y. */
 function usual(c, y) {
   const n = c.numbers, g = growth(c, y), late = Math.round((n.noon - 12) * 2);
@@ -453,7 +453,7 @@ function roseOf(S, months, [, a, b]) { const out = new Array(16).fill(0); let sp
 /* The main direction of a rose, if it has one: the eighth of the compass with the most wind, and how much. */
 function mainly(R) { const e = POINTS.map((_, i) => R.share[i * 2] + (R.share[(i * 2 + 1) % 16] + R.share[(i * 2 + 15) % 16]) / 2), i = e.indexOf(Math.max(...e)); return [POINTS[i], e[i]]; }
 function drawRose() {
-  const ok = stats && stats.then.rose && city && stats.key === city.key; $("rosebox").hidden = !ok; if (!ok || tab !== "climate") return;
+  const ok = stats && stats.then.rose && city && stats.key === city.key; $("rosebox").hidden = !ok; $("norose").hidden = ok || !stats || !city || stats.key !== city.key; if (!ok || tab !== "climate") return;
   const all = [...Array(12).keys()], R = roseOf(stats.then, roseMonth < 0 ? all : [roseMonth], TIMES[when]), top = Math.max(0.12, ...R.share), svg = $("rose"), C = 150, big = 112, step = top > 0.4 ? 0.2 : top > 0.2 ? 0.1 : 0.05; let s = "";
   for (let v = step; v <= top + 1e-9; v += step) s += `<circle cx="${C}" cy="${C}" r="${big * Math.sqrt(v / top)}" fill="none" stroke="var(--line)"/><text x="${C + 4}" y="${C - big * Math.sqrt(v / top) - 3}" style="font-size:11px">${Math.round(v * 100)}%</text>`;
   R.share.forEach((v, i) => { const q = big * Math.sqrt(v / top), a = (i * 22.5 - 90 - 9) * Math.PI / 180, b = (i * 22.5 - 90 + 9) * Math.PI / 180; s += `<path d="M${C} ${C}L${C + q * Math.cos(a)} ${C + q * Math.sin(a)}A${q} ${q} 0 0 1 ${C + q * Math.cos(b)} ${C + q * Math.sin(b)}Z" fill="var(--cool)"/>`; });
@@ -575,7 +575,7 @@ function warmedTo(c, y, path) {   // the smoothed level in any year: a straight 
   let n = 0, a = 0, b = 0, d = 0, e = 0; S.forEach((v, i) => { const x = i + 1950 - y; if (Math.abs(x) <= 15) { const w = 1 - (Math.abs(x) / 16) ** 2; n += w; a += w * x; b += w * v / 100; d += w * x * x; e += w * x * v / 100; } }); return (b * d - a * e) / (n * d - a * a);
 }
 function drawSince() {
-  const S = city.since, box = $("since"); box.hidden = !S || S.length < 60; if (box.hidden) return;
+  const S = city.since, box = $("since"); const none = !S || S.length < 60; $("nosince").hidden = !none; box.hidden = none; if (none) return;
   const svg = $("sincechart"), last = 1949 + S.length, V = S.map(v => v / 100), paths = [["ssp370", "High emissions"], ["ssp126", "Strong cuts"]], tops = paths.map(([p]) => warmedTo(city, 2100, p)), lo = Math.floor(Math.min(...V, 0) * 2 - 0.2) / 2, hi = Math.ceil(Math.max(...V, ...tops) * 2 + 0.2) / 2;
   const f = frame(svg, 1949, 2101, lo, hi, { left: 40, right: 12, step: hi - lo > 7 ? 2 : 1 }), w = (f.X(2) - f.X(1)), most = Math.max(...V.map(Math.abs));
   const bars = V.map((v, i) => `<rect x="${(f.X(1950 + i) - w * 0.42).toFixed(1)}" width="${(w * 0.84).toFixed(1)}" y="${f.Y(Math.max(v, 0)).toFixed(1)}" height="${Math.max(0.6, Math.abs(f.Y(v) - f.Y(0))).toFixed(1)}" fill="${v < 0 ? "var(--cool)" : "var(--hot)"}" opacity="${(0.35 + 0.65 * Math.abs(v) / most).toFixed(2)}"/>`).join("");
@@ -618,9 +618,19 @@ function drawDay() {
 }
 
 // ---- tabs, the year and the address bar ----
+/* Each tab is split into pages, so no screen holds too much. The first is the one that opens. */
+const PAGES = {
+  place: { map: "Meet the place", twin: "Weather twin", station: "Your own station" },
+  weather: { year: "The year", watch: "Watch it", numbers: "In numbers", download: "Download" },
+  climate: { colours: "In colour", since: "Since 1950", type: "Climate type", rain: "Rain and the day", wind: "Wind", records: "Records" },
+  future: { day: "Meet a day", ahead: "Years ahead", twins: "Climate twins", world: "The world", where: "Who warms fastest" },
+  whatif: { mix: "Mix it", does: "What changed", outside: "Step outside", dials: "Every dial" },
+  about: { how: "How it works", trust: "How far to trust it", questions: "Questions", credits: "Credits" }
+};
+let page = "map"; const lastPage = {};
 const TABS = { place: "Place", weather: "Weather", climate: "Climate", future: "Future", whatif: "What if", about: "About" };
 let TW = null;
-const loadTwins = () => (TW ||= fetch("data/twins.json?v=16").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v }; }).catch(() => (TW = null)));
+const loadTwins = () => (TW ||= fetch("data/twins.json?v=17").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v }; }).catch(() => (TW = null)));
 /* Climate twins: the places whose months of highs, lows and rain today are closest to what is projected here. Months are counted from midwinter, so hemispheres can match. */
 const kmBetween = (a, b) => { const q = Math.PI / 180, c = Math.sin(a.lat * q) * Math.sin(b.lat * q) + Math.cos(a.lat * q) * Math.cos(b.lat * q) * Math.cos((a.lon - b.lon) * q); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); };
 const fullName = c => [c.name.replace(/ \(.*/, ""), c.state, c.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
@@ -752,22 +762,25 @@ function drawOver() {
   drawSoak(); const gap = avg(t) - avg(c); $("daywarn").textContent = FD.path === "ssp126" ? "This is the path with strong cuts. Try high emissions to see what they avoid." : gap >= 2 ? `None of this is settled. With strong cuts to emissions, ${city.name} would have about ${Math.round(gap)} fewer days above ${x} °C each year than on this path.` : "None of this is settled. How hot it gets depends on what the world emits from here.";
 }
 function redraw() {   // hidden charts have no width, so they are drawn when their tab opens
-  if (!city) return; if (tab === "place") drawPlace(); if (tab === "climate") { drawClimate(); drawRose(); drawDay(); if (stats) drawRecord(); }
-  if (tab === "future") { if (FD) { drawFutureDay(); drawWeek(); } drawTwins(); drawWorld(); drawObs(); drawZonal(); } if (tab === "about") drawWind(); if (tab === "weather" && last) { drawClose(); drawSky(); }
+  if (!city) return; if (tab === "place") drawPlace(); if (tab === "climate") { drawClimate(); drawRose(); drawDay(); drawObs(); if (stats) drawRecord(); }
+  if (tab === "future") { if (FD) { drawFutureDay(); drawWeek(); } drawTwins(); drawWorld(); drawZonal(); } if (tab === "about") drawWind(); if (tab === "weather" && last) { drawClose(); drawSky(); }
 }
-function show(t, push = true) {
-  if (!TABS[t]) t = "place"; tab = t; play(false);
+function show(t, push = true, p = "") {
+  if (!TABS[t]) t = "place"; const P = PAGES[t]; page = P[p] ? p : P[lastPage[t]] && push ? lastPage[t] : Object.keys(P)[0]; tab = t; lastPage[t] = page; play(false);
   $("tabs").innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join("");
   const on = $("tabs").querySelector("[aria-selected=true]"); if (on && on.offsetLeft + on.offsetWidth > $("tabs").clientWidth) $("tabs").scrollLeft = on.offsetLeft - 60;
   for (const k in TABS) $("p-" + k).hidden = k !== tab;
+  document.querySelectorAll("#p-" + tab + " [data-pg]").forEach(e => e.classList.toggle("off", !e.dataset.pg.split(" ").includes(page)));
+  $("pages").innerHTML = Object.entries(PAGES[tab]).map(([k, n]) => `<button data-p="${k}" aria-pressed="${k === page}">${n}</button>`).join(""); const here = $("pages").querySelector("[aria-pressed=true]"); $("pages").scrollLeft = Math.max(0, here.offsetLeft - $("pages").offsetLeft - 50);
+  const flat = Object.keys(PAGES).flatMap(a => Object.keys(PAGES[a]).map(b => [a, b])), after = flat[flat.findIndex(x => x[0] === tab && x[1] === page) + 1]; $("onward").hidden = !after; if (after) { $("next").dataset.t = after[0]; $("next").dataset.p = after[1]; $("next").innerHTML = `<span>Next: ${after[0] === tab ? "" : TABS[after[0]] + ", "}${after[0] === tab ? PAGES[after[0]][after[1]] : PAGES[after[0]][after[1]].toLowerCase()}</span><span aria-hidden="true">→</span>`; }
   const at = tab === "whatif" ? "mix" : "wx"; if ($("sky").parentNode !== $(at + "sky")) { $(at + "top").append($("skytop")); $(at + "sky").append($("sky")); $(at + "now").append($("now")); }   // both tabs share one sky
   redraw(); drawPair(); if (stats) drawMix(); if (push) address(true);
 }
 function address(push) {   // the address holds the place, tab and year, so a link or the back button returns to them
-  if (!city) return; const h = "#" + [wanted || city.key, tab, ...(+$("year").value > NOW ? [$("year").value, $("path").value] : []), ...(seed > 1 ? ["w" + seed] : [])].join("/");
+  if (!city) return; const h = "#" + [wanted || city.key, page === Object.keys(PAGES[tab])[0] ? tab : tab + "." + page, ...(+$("year").value > NOW ? [$("year").value, $("path").value] : []), ...(seed > 1 ? ["w" + seed] : [])].join("/");
   if (h !== location.hash) try { history[push ? "pushState" : "replaceState"](null, "", h); } catch (e) {}
 }
-function readAddress() { const [c, t, ...q] = location.hash.slice(1).split("/"), w = q.find(x => /^w\d{1,6}$/.test(x)), [y, p] = q.filter(x => x !== w); return { c, t, w: w ? Math.max(1, +w.slice(1)) : 1, y: +y >= NOW && +y <= 2150 ? +y : NOW, p: PATHS[p] ? p : "ssp245" }; }
+function readAddress() { const [c, tp = "", ...q] = location.hash.slice(1).split("/"), [t, pg] = tp.split("."), w = q.find(x => /^w\d{1,6}$/.test(x)), [y, p] = q.filter(x => x !== w); return { c, t, g: PAGES[t] && PAGES[t][pg] ? pg : "", w: w ? Math.max(1, +w.slice(1)) : 1, y: +y >= NOW && +y <= 2150 ? +y : NOW, p: PATHS[p] ? p : "ssp245" }; }
 function named() {   // keeps the year box, the slider and the reminder bar in step
   const y = +$("year").value, S = [NOW, ...[2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100, 2125, 2150].filter(v => v > NOW)]; if (!S.includes(y)) S.push(y); S.sort((a, b) => a - b);
   $("when").innerHTML = S.map(v => `<option value="${v}"${v === y ? " selected" : ""}>${v === NOW ? `This year (${v})` : v}</option>`).join(""); $("yearout").value = y === NOW ? "This year" : y;
@@ -776,7 +789,7 @@ function named() {   // keeps the year box, the slider and the reminder bar in s
 }
 function setYear(y, wait = 0) { kind = ""; $("year").value = y; named(); address(); drawWorld(); drawClimate(); drawTwins(); request(wait); }
 let AIR = [], PLACES = {}, ALL = [];                             // airports, and every place on the page
-const airReady = fetch("data/airports.json?v=16").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
+const airReady = fetch("data/airports.json?v=17").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
 /* Which places lend this one their days, most used first. */
 async function drawBorrow() {
   await airReady; const c = city, sum = {}; numbers.near.flat().forEach(([id, w]) => { const k = id.split("-")[0]; sum[k] = (sum[k] || 0) + w; });
@@ -808,7 +821,7 @@ function drawReport() { const m = city && MINE.find(x => x.row.key === city.key)
 const opened = f => (/\.gz$/i.test(f.name) ? new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text() : f.text());
 /* A real file to try: five years of hourly readings from Geraldton Airport. */
 async function trySample() {
-  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=16"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
+  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=17"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
   $("stname").value = "Geraldton sample"; $("stlat").value = "-28.80"; $("stlon").value = "114.70"; for (const k of ["stclock", "stunit", "stwind"]) $(k).value = ""; makeStation(text);
 }
 async function makeStation(sample) {
@@ -839,7 +852,7 @@ async function hand(name, text, type) {
     else { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   } catch (e) { $("msg").textContent = "The file was not saved."; }
 }
-const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=16` : `data/city/${key}.json?v=16`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
+const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=17` : `data/city/${key}.json?v=17`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
 async function setCity(key, keep) {
   if (!rowOf(key)) await airReady; if (!rowOf(key)) { key = "singapore"; keep = null; }
   wanted = key; $("city").value = rowOf(key).air ? "" : key; let next;
@@ -862,7 +875,7 @@ async function save() {
 }
 
 async function start() {
-  [D, G] = await Promise.all(["data/cities.json?v=16", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  [D, G] = await Promise.all(["data/cities.json?v=17", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
   const regions = [...new Set(D.cities.map(c => c.region))].sort();
   $("city").innerHTML = regions.map(g => `<optgroup label="${esc(g)}">${D.cities.filter(c => c.region === g).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}, ${esc(c.country)}</option>`).join("")}</optgroup>`).join("").replaceAll(">Singapore, Singapore<", ">Singapore<").replaceAll(">Kuwait City, Kuwait<", ">Kuwait City<");
   ALL = D.cities.slice(); try { for (const s of JSON.parse(localStorage.getItem("stations") || "[]")) try { addMine(checked(s)); } catch (e) {} } catch (e) {} $("stgo").onclick = () => makeStation(); $("sttry").onclick = trySample; $("minesave").onclick = saveMine; $("minedrop").onclick = dropMine; $("mine").onclick = e => { const b = e.target.closest("button"); if (b) setCity(b.dataset.c); };
@@ -874,7 +887,7 @@ async function start() {
   const boot = s => {
     if (s && s.city) { $("year").value = s.year; $("path").value = s.path; seed = s.seed; $("from").value = s.from; $("years").value = s.years || 1; dials = s.dials || {}; cycles = s.cycles || {}; layer = LAYERS[s.layer] ? s.layer : "values"; }
     drawLayers(); drawDials(); drawMixer(); clock = (+$("from").value + 7) * 48 + 28;
-    named(); show(A.t || "place", false); setCity(s && s.city || kept, s && s.numbers);
+    named(); show(A.t || "place", false, A.g); setCity(s && s.city || kept, s && s.numbers);
   };
   const hot = window.claude && window.claude.hot;
   if (hot) { hot.snapshot(state); hot.ready ? hot.ready(boot) : boot(hot.data); } else boot();
@@ -902,13 +915,17 @@ async function start() {
   fetch("data/land.json").then(r => r.json()).then(j => { land = j.path; drawMap(); }).catch(() => {});
   $("chat").onclick = $("more").onclick = () => { line2++; chat(); }; $("farnext").onclick = () => meetTwin((farAt + 1) % far.length);
   $("fargo").onclick = () => { if (twin) { setCity(twin.key); scrollTo({ top: 0, behavior: "smooth" }); } };
-  $("twins").onclick = e => { const b = e.target.closest("button"); if (b) { setYear(NOW); setCity(b.dataset.c); show("place"); scrollTo({ top: 0 }); } };
-  $("speed").onclick = e => { const b = e.target.closest("button"); if (b) { setCity(b.dataset.c); show("place"); scrollTo({ top: 0 }); } };
+  $("twins").onclick = e => { const b = e.target.closest("button"); if (b) { setYear(NOW); setCity(b.dataset.c); show("place", true, "map"); scrollTo({ top: 0 }); } };
+  $("speed").onclick = e => { const b = e.target.closest("button"); if (b) { setCity(b.dataset.c); show("place", true, "map"); scrollTo({ top: 0 }); } };
   $("path").onchange = () => setYear($("year").value); $("year").oninput = () => setYear($("year").value, 120); $("when").onchange = e => setYear(e.target.value);
   $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { const y = document.querySelector(".tabs").offsetTop; show(b.dataset.t); if (scrollY > y) scrollTo({ top: y }); } };
+  const turn = (t, p) => { const y = document.querySelector(".tabs").offsetTop; show(t, true, p); if (scrollY > y) scrollTo({ top: y }); };
+  $("pages").onclick = e => { const b = e.target.closest("button"); if (b) turn(tab, b.dataset.p); };
+  $("next").onclick = () => turn($("next").dataset.t, $("next").dataset.p); $("tocredits").onclick = e => { e.preventDefault(); turn("about", "credits"); };
+  $("morebox").ontoggle = () => last && drawClose();
   $("tabs").onkeydown = e => { const K = Object.keys(TABS), i = K.indexOf(tab) + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0); if (i !== K.indexOf(tab) && K[i]) { show(K[i]); $("tabs").querySelector("[aria-selected=true]").focus(); } };
   $("normal").onclick = () => { dials = {}; cycles = {}; mixed(); setYear(NOW); };
-  addEventListener("popstate", () => { const a = readAddress(); if (a.w !== seed) { seed = a.w; kind = ""; request(); } if (a.t !== tab) show(a.t, false); if (+$("year").value !== a.y || $("path").value !== a.p) { $("path").value = a.p; $("year").value = a.y; named(); drawWorld(); drawClimate(); request(); } if (a.c && a.c !== city.key) setCity(a.c); });
+  addEventListener("popstate", () => { const a = readAddress(); if (a.w !== seed) { seed = a.w; kind = ""; request(); } if (a.t !== tab || (a.g || Object.keys(PAGES[tab])[0]) !== page) show(a.t, false, a.g); if (+$("year").value !== a.y || $("path").value !== a.p) { $("path").value = a.p; $("year").value = a.y; named(); drawWorld(); drawClimate(); request(); } if (a.c && a.c !== city.key) setCity(a.c); });
   $("years").onchange = () => { view = 0; request(); };
   $("layers").onclick = e => { const b = e.target.closest("button"); if (b) { layer = b.dataset.k; drawLayers(); if (last) drawStrip(); } };
   $("which").onclick = e => { const b = e.target.closest("button"); if (b) { view = +b.dataset.v; drawWhich(); drawSpells(); clock = Math.min(clock, daysIn(view) * 48 - 1); $("clock").max = daysIn(view) * 48 - 1; drawStrip(); drawClose(); drawSky(); drawJumps(); } };

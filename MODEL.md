@@ -244,4 +244,4 @@ A fair summary is a new arrangement of well-known parts, tested with some care, 
 
 To run it in Node: `const E = require("./engine.js")`, then see `build/jumprun.js` for a short working example.
 
-Full credits for data and research are in the [About tab](https://jay-stein.github.io/weather-maker/#perth/about). Created by Jay Stein, built with Claude (Anthropic).
+Full credits for data and research are in the [credits page](https://jay-stein.github.io/weather-maker/#perth/about.credits). Created by Jay Stein, built with Claude (Anthropic).

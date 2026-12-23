@@ -85,58 +85,73 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 .critter{width:clamp(120px,34vw,170px);height:auto;overflow:visible}.critter .bob{animation:bob 2.6s ease-in-out infinite}.critter .wave{animation:wave 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:0 100%}.critter .blink{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}#face1 .bob{animation-delay:-1.3s}#face1 .blink{animation-delay:-2s}
 @keyframes bob{50%{transform:translateY(-5px)}}@keyframes wave{50%{transform:rotate(-24deg)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.85)}}@media(prefers-reduced-motion:reduce){.critter *,.pop{animation:none!important}}
+.off{display:none!important}.pages{padding-top:14px}.pages .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*max(4vw,16px));padding-right:16px}.pages button{flex:none;min-height:40px;border-radius:20px;border-color:var(--line);font-size:15px}.pane{padding-top:clamp(18px,2vw,28px)}#onward{padding-bottom:36px}#onward button{width:100%;max-width:420px;min-height:52px;text-align:left;display:flex;justify-content:space-between;align-items:center}#seedbox summary{font:600 15px "Source Sans 3",sans-serif;color:var(--hot);padding:4px 0}#seedbit{margin-top:14px}#seedsay{margin:4px 0 0}#seedbox{margin:2px 0 6px}#seednote:empty{display:none}#morebox{margin-top:16px}
 </style></head><body>
 <header class="in top">
   <div class="brand"><b>Weather maker</b><div class="finder"><input type="search" id="find" placeholder="City, airport or code, like Broome" aria-label="Find a place" autocomplete="off" enterkeyhint="go"><div class="seg" id="hits"></div></div></div>
   <div class="who"><div><h1 id="title">Loading…</h1><p class="big" id="kind"></p><p class="note" id="where" hidden style="margin-top:2px"></p></div><label>Year<select id="when"></select></label></div>
 </header>
 <nav class="tabs" aria-label="Sections"><div class="in" role="tablist" id="tabs"></div></nav>
+<nav class="pages in" aria-label="Pages in this section"><div class="seg" id="pages"></div></nav>
 <div class="state" id="state" hidden><div class="in"><span id="statetext"></span><button id="normal">Back to normal</button></div></div>
 <main>
 <section class="pane" id="p-place" role="tabpanel"><div class="in">
-  <svg id="map" viewBox="0 0 360 140" role="img" aria-label="World map with a red dot on the chosen city. Tap to pick the nearest city." style=""></svg>
+<div data-pg="map">
+<svg id="map" viewBox="0 0 360 140" role="img" aria-label="World map with a red dot on the chosen city. Tap to pick the nearest city." style=""></svg>
   <p class="note" style="margin:6px 0 0">Tap the map to jump to the nearest of <span id="count">3,900</span> places, or <label style="display:inline;font-weight:400">pick a main city: <select id="city" style="min-height:36px"></select></label></p>
   <div id="minehead" hidden><p class="note" style="margin:14px 0 6px">Your stations</p><div class="seg" id="mine"></div></div>
-  <div id="minebox" hidden><h3 id="minetitle"></h3><ul id="minelist"></ul><div class="controls"><button id="minesave">Save as a file to reopen or share</button><button id="minedrop">Remove from this browser</button></div></div>
-  <details id="ownbox" style="margin-top:16px"><summary>Add your own station</summary><div>
+  <div class="gap"><h2 id="lifehead"></h2><p class="big" id="life" style="margin-top:12px"></p><p class="note" id="lifenote"></p></div>
+  <div class="seasons" id="seasons" style="margin-top:26px"></div>
+  <p class="note" style="margin-top:8px">Temperatures are the usual daytime high in today’s climate.</p>
+</div>
+<div data-pg="twin">
+<div id="far" style="margin-top:0"><h2 id="farhead"></h2>
+    <button id="chat" aria-label="Hear what the twins say next"><span class="who2"><span class="say" id="say0"></span><span id="face0"></span><b id="name0"></b></span><span class="who2"><span class="say" id="say1"></span><span id="face1"></span><b id="name1"></b></span></button>
+    <div class="controls" id="farbuttons"><button class="main" id="fargo"></button><button id="more">Keep chatting</button><button id="farnext">Meet another twin</button></div>
+    <p class="note" id="fartext"></p></div>
+</div>
+<div data-pg="station">
+<div id="ownbox"><h2 style="margin-bottom:12px">Add your own station</h2>
     <p>Have readings from your school, farm or backyard? Turn them into a place on this page. The file stays on your device and is never sent anywhere. <a href="guide.html">Read the step-by-step guide</a>.</p>
     <div class="four ownform"><label>File, or several (CSV or text)<input type="file" id="stfile" multiple accept=".csv,.txt,.tsv,.gz,.json,text/csv,text/plain,application/json"></label><label>Name<input id="stname" maxlength="40" placeholder="Our farm" autocomplete="off"></label><label>Latitude<input id="stlat" inputmode="text" placeholder="-31.95" autocomplete="off"></label><label>Longitude<input id="stlon" inputmode="text" placeholder="115.86" autocomplete="off"></label></div>
     <details class="fine"><summary>If the page reads it wrongly</summary><div class="four ownform"><label>Times are in<select id="stclock"><option value="">Work it out</option><option value="local">Local standard time</option><option value="utc">UTC</option></select></label><label>Temperature is in<select id="stunit"><option value="">Work it out</option><option value="C">°C</option><option value="F">°F</option><option value="K">Kelvin</option></select></label><label>Wind is in<select id="stwind"><option value="">Work it out</option><option value="ms">m/s</option><option value="kmh">km/h</option><option value="kt">Knots</option><option value="mph">mph</option></select></label></div></details>
     <div class="controls"><button class="main" id="stgo">Make this station</button><button id="sttry">Try it with a sample</button></div><progress id="stbar" max="1" value="0" hidden></progress><p id="stnote" aria-live="polite"></p>
     <h3>What the file needs, in short</h3><ul><li>One row for each reading, with a heading row, a date and time, and a temperature.</li><li>A reading at least every 3 hours, though hourly or better works best. At least one full year is needed, and five or more is better.</li><li>Columns for humidity or dew point, wind speed and rain are used if they are there. Put the unit in the heading, such as wind_kmh.</li><li>Times in standard time, without summer clock changes.</li></ul>
-    <p class="note">Anything the file doesn’t have comes from the nearest of the places here. Excel files need saving as CSV first. A station you saved from this page can be opened here too.</p></div></details>
-  <div id="far"><h2 id="farhead"></h2>
-    <button id="chat" aria-label="Hear what the twins say next"><span class="who2"><span class="say" id="say0"></span><span id="face0"></span><b id="name0"></b></span><span class="who2"><span class="say" id="say1"></span><span id="face1"></span><b id="name1"></b></span></button>
-    <div class="controls" id="farbuttons"><button class="main" id="fargo"></button><button id="more">Keep chatting</button><button id="farnext">Meet another twin</button></div>
-    <p class="note" id="fartext"></p></div>
-  <div class="two gap">
-    <div><h2 id="lifehead"></h2><p class="big" id="life" style="margin-top:12px"></p><p class="note" id="lifenote"></p></div>
-    <div><h2 id="kophead"></h2><p class="big" id="koptext" style="margin-top:12px"></p><ul class="letters" id="letters"></ul></div>
-  </div>
-  <div class="seasons" id="seasons" style="margin-top:34px"></div>
-  <p class="note" style="margin-top:8px">Temperatures are the usual daytime high in today’s climate.</p>
+    <p class="note">Anything the file doesn’t have comes from the nearest of the places here. Excel files need saving as CSV first. A station you saved from this page can be opened here too.</p></div>
+  <div id="minebox" hidden><h3 id="minetitle"></h3><ul id="minelist"></ul><div class="controls"><button id="minesave">Save as a file to reopen or share</button><button id="minedrop">Remove from this browser</button></div></div>
+</div>
 </div></section>
 <section class="pane" id="p-weather" role="tabpanel" hidden><div class="in">
   <h2 id="wxhead"></h2>
   <div class="controls first"><button class="main" id="again">New weather</button><div class="seg" id="kinds" role="group" aria-label="Unusual years"></div></div>
-  <div class="controls seedrow"><label for="seed">Weather number</label><input id="seed" type="number" min="1" max="999999" inputmode="numeric" value="1"><button id="link">Copy link</button></div>
-  <p class="note" id="seednote" aria-live="polite"></p>
-  <div class="controls" style="margin-top:14px"><div class="seg" id="layers" role="group" aria-label="What to show"></div><div class="seg" id="which" role="group" aria-label="Which year to show"></div></div>
+<div data-pg="year">
+  <div class="controls" style="margin-top:0"><div class="seg" id="layers" role="group" aria-label="What to show"></div><div class="seg" id="which" role="group" aria-label="Which year to show"></div></div>
 </div>
+</div>
+<div data-pg="year">
 <div class="wrap"><canvas id="strip" width="365" height="48" role="img" aria-label="The chosen weather for every half hour of the year. Days run left to right, midnight at the top to midnight at the bottom."></canvas><div id="waves"></div><div id="win"></div><div class="mark" id="mark"></div><div class="tip" id="tip"></div></div>
 <div class="months" id="months"></div>
-<div class="in">
-  <p class="note" style="margin:6px 0 0">Chance shapes each year. The same weather number brings back the same weather, so you can share it.</p>
 </div>
-<div class="in">
-  <div class="period"><div class="ph"><h3 id="closerhead"></h3><div class="key"><span id="k0"></span><i id="ramp"></i><span id="k1"></span><span class="hint">Tap or drag on the year, or use the slider.</span></div></div><div class="seg" id="spots" role="group" aria-label="Jump to a big moment"></div><input type="range" id="from" min="0" max="351" value="190" aria-label="Which two weeks to look at"></div>
+<div class="in"><div class="seg" id="spots" data-pg="year watch" role="group" aria-label="Jump to a big moment"></div>
+<div data-pg="year">
+<div class="period"><div class="ph"><h3 id="closerhead"></h3><div class="key"><span id="k0"></span><i id="ramp"></i><span id="k1"></span><span class="hint">Tap or drag on the year, or use the slider.</span></div></div><input type="range" id="from" min="0" max="351" value="190" aria-label="Which two weeks to look at"></div>
   <p class="note" id="closenote">Red is the chosen year. Blue is the same weather in today’s climate.</p>
   <div id="lead"><div class="chart" data-k="values"><h3 class="note">Temperature, °C. Dashes show what it feels like.</h3><svg id="close" height="240"></svg></div></div>
+  <div id="seedbit">
+  <div class="controls seedrow"><label for="seed">Weather number</label><input id="seed" type="number" min="1" max="999999" inputmode="numeric" value="1"><button id="link">Copy link</button></div>
+  <p class="note" id="seedsay">This year grew from one random number. The same number always brings back the same weather.</p>
+  <details class="fine" id="seedbox"><summary>What is a weather number?</summary><div><p>Programmers call it a <b>random seed</b>, the number that sets off the computer’s dice. Think of a pack of cards where every shuffle is numbered. The same number always gives the same shuffle, so it brings back exactly the same year.</p><ul><li><b>New weather</b> picks a number for you. You can also type any number you like.</li><li>A bigger number isn’t hotter or wetter. It is only a label.</li><li>To show someone this exact year, press <b>Copy link</b>, or tell them the place, the year and the number.</li></ul><p class="note">Change the place, the year or your weather mix, and the same number gives different weather. An update to the model can change it too.</p></div></details>
+  <p class="note" id="seednote" aria-live="polite"></p>
+  </div>
+  <details id="morebox"><summary>Show the other four charts too</summary><div>
   <div class="two" id="rest" style="gap:20px clamp(28px,5vw,64px);margin-top:18px">
     <div class="chart" data-k="rain"><h3 class="note">Rain, mm in each 3 hours, and thunder</h3><svg id="c-rain" height="130"></svg></div><div class="chart" data-k="humidity"><h3 class="note">Humidity, %</h3><svg id="c-humidity" height="130"></svg></div>
     <div class="chart" data-k="solar"><h3 class="note">Sunshine, W/m² on flat ground</h3><svg id="c-solar" height="130"></svg></div><div class="chart" data-k="wind"><h3 class="note">Wind, km/h. Red is gusts. Arrows point where it blows to.</h3><svg id="c-wind" height="130"></svg></div>
   </div>
+  </div></details>
 </div>
+</div>
+<div data-pg="watch">
 <div class="in">
   <div id="wxtop"><div id="skytop"><h2 class="gap" id="skyhead">Watch the weather</h2>
   <div class="play"><button id="play">Play</button><input type="range" id="clock" min="0" max="17519" value="9000" aria-label="Time of year shown in the sky"></div></div></div>
@@ -144,18 +159,25 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <div id="wxsky"><canvas id="sky" role="img" aria-label="A drawn sky showing sun, cloud, rain or snow, and wind at the chosen time"></canvas></div>
 <div class="in">
   <div id="wxnow"><div class="now" id="now" aria-live="off"></div></div>
-  <h2 class="gap">The whole year</h2>
+</div></div>
+<div class="in">
+<div data-pg="numbers">
+<h2 >The whole year</h2>
   <p style="margin-top:12px">This is made-up weather that behaves like the real place. It is not a forecast.</p>
   <p style="margin:12px 0 4px" id="spells"></p><p class="note" id="spellnote"></p>
   <div class="figs" id="figs"></div>
   <p class="note" id="figsnote"></p>
-  <p class="note"><span>In the strip at the top of this tab, each column is a day, with midnight at the top. Red bars above it mark heatwaves and blue bars below mark cold waves.</span></p>
-  <h2 class="gap">Take it with you</h2>
+  <p class="note"><span>On “The year” page, each column is a day, with midnight at the top. Red bars above the picture mark heatwaves and blue bars below mark cold waves.</span></p>
+</div>
+<div data-pg="download">
+<h2 >Take it with you</h2>
   <div class="controls"><label>Length<select id="years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label><button id="save" hidden>Download CSV</button></div>
   <p class="note">Half-hourly temperature, feels like, humidity, wet bulb, rain, thunder, wind, gusts, wind direction, sunlight, cloud and snow.</p>
+</div>
 </div></section>
 <section class="pane" id="p-climate" role="tabpanel" hidden><div class="in">
-  <div id="prints"><h2 id="printhead"></h2>
+<div data-pg="colours">
+<div id="prints"><h2 id="printhead"></h2>
     <p style="margin-top:10px">Every hour of a usual year. Read across for the months, and up for the time of day.</p>
     <div class="seg" id="printyear" role="group" aria-label="Which year" style="margin:12px 0"></div>
     <div id="printcards"></div>
@@ -164,37 +186,52 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
     <div class="finder" id="addrival"><input type="search" id="versus" placeholder="Add a city to compare" aria-label="Add a city to compare" autocomplete="off" enterkeyhint="go"><div class="seg" id="vhits"></div></div>
     <details id="wallbox"><summary>See all 190 main cities</summary><div><div class="seg" id="wallsort" role="group" aria-label="Sort"></div><p class="note" style="margin-top:10px">Tap one to compare it with yours.</p><div id="wall"></div></div></details>
     <p class="note" style="margin-top:12px">Inspired by the temperature fingerprints of <a href="https://weatherspark.com/compare">WeatherSpark</a>. The colours, bands and numbers here are this page’s own.</p></div>
-  <div id="since" class="gap"><h2 id="sincehead"></h2>
+</div>
+<div data-pg="since">
+<p id="nosince" hidden>There is no reliable yearly record since 1950 for this remote place. Try a nearby city.</p>
+<div id="since"><h2 id="sincehead"></h2>
     <div class="controls" style="margin:12px 0"><label>The year you were born<select id="born"></select></label></div>
     <p class="big" id="sincetext" aria-live="polite"></p>
     <svg id="sincechart" height="290" role="img" aria-label="Yearly temperature since 1950 against the average of 1951 to 1980, then two paths to 2100" style="touch-action:pan-y;margin-top:10px"></svg>
     <p id="sincesay" aria-live="off" style="margin:4px 0 6px;font-weight:600;min-height:1.5em">Tap or drag on the chart to read a year.</p>
     <p class="note" id="sincekey"></p>
     <p class="note">Measured years come from <a href="https://berkeleyearth.org/data/">Berkeley Earth</a>, which joins many stations and corrects for station moves, for an area about 100 km wide. A city’s own station can show more, because cities trap heat. The idea of exploring one city from 1950 on comes from <a href="https://www.climatevisualizer.org/">Climate Visualizer</a> by Lutz von der Burchard, and blue-to-red bars from Ed Hawkins’ warming stripes. The chart is this page’s own.</p></div>
-  <h2 id="climhead" class="gap"></h2>
+</div>
+<div data-pg="type">
+<h2 id="climhead"></h2>
   <p class="type" id="climtype"></p>
   <p id="climshift"></p>
-  <div class="two gap">
+<h2 id="kophead" hidden></h2><p class="big" id="koptext" style="margin-top:12px"></p><ul class="letters" id="letters"></ul>  <div class="two gap">
+    <svg id="globe" height="300" role="img" aria-label="The city’s distance from the equator on a globe"></svg>
+    <div><h3 id="lathead"></h3><p style="margin-top:10px" id="lattext"></p><p id="latwarm"></p></div>
+  </div>
+  <p class="note gap">The type is worked out from this page’s own monthly temperatures and rain, using the Köppen–Geiger rules. The types have hard edges, so a city near a border can change type with a small shift.</p>
+</div>
+<div data-pg="rain">
+<div class="two">
     <div><h3>Rain through the year</h3><p class="note" id="rainnote"></p><svg id="rainyear" height="230"></svg></div>
     <div><h3>The day, from cool to warm</h3><p class="note" id="daynote"></p><svg id="dayline" height="230"></svg></div>
   </div>
-  <div class="two gap" id="rosebox">
+</div>
+<div data-pg="wind">
+<div class="two" id="rosebox">
     <div><h2>Where the wind comes from</h2><p id="rosetext" style="margin-top:12px"></p><p id="roseturn"></p>
       <div class="seg" id="rosetimes" role="group" aria-label="Time of day" style="margin-top:14px"></div><label style="margin-top:12px;max-width:200px">Month<select id="rosemonth"></select></label></div>
     <div><svg id="rose" viewBox="0 0 300 300" style="max-width:360px;margin:auto" role="img" aria-label="Wind rose: longer petals mean the wind comes from that direction more often"></svg><p class="note" style="text-align:center;margin:6px auto 0">Each petal points to where the wind comes from. A bigger petal means more often.</p></div>
   </div>
-  <div class="two gap">
-    <svg id="globe" height="300" role="img" aria-label="The city’s distance from the equator on a globe"></svg>
-    <div><h3 id="lathead"></h3><p style="margin-top:10px" id="lattext"></p><p id="latwarm"></p></div>
-  </div>
-  <div class="two gap">
+<p class="note" id="norose" hidden>This place has too few wind direction reports to draw.</p>
+</div>
+<div data-pg="records">
+<div class="two">
   <div><h2 id="rechead">What the records say</h2><p id="rectext" style="margin-top:12px"></p><p class="note">Bars run from the average night to the average day in the simulation. Dots are the hottest and coldest days ever measured in that month at the station.</p></div>
   <svg id="record" height="330"></svg>
   </div>
-  <p class="note gap">The type is worked out from this page’s own monthly temperatures and rain, using the Köppen–Geiger rules. The types have hard edges, so a city near a border can change type with a small shift.</p>
+  <div class="gap"><h3 id="obshead">Measured so far</h3><p class="note" id="obsnote"></p><svg id="obs" height="300"></svg></div>
+</div>
 </div></section>
 <section class="pane" id="p-future" role="tabpanel" hidden><div class="in">
-  <h2>Meet a day in the future</h2>
+<div data-pg="day">
+<h2>Meet a day in the future</h2>
   <p style="margin-top:10px" id="dayintro"></p>
   <div class="controls">
     <label>Month<select id="dmonth"></select></label>
@@ -215,7 +252,9 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
     <p class="big gap" id="daywarn"></p>
     <p class="note">None of these days is a forecast. Each is one possible day, made from 30 simulated years in the climate projected for that path. Local warming could be higher or lower than the middle estimate used here, and the rarest heat is the least certain part. In real heat, drink water, find somewhere cool, and check on older neighbours.</p>
   </div>
-  <h2 class="gap" id="futhead"></h2>
+</div>
+<div data-pg="ahead">
+<h2 id="futhead"></h2>
   <p style="margin-top:10px">Pick a year and an emissions path. Every tab then shows that climate.</p>
   <div class="controls">
     <label class="year"><span>Year <output id="yearout"></output></span><input type="range" id="year" min="2025" max="2150" value="2025"></label>
@@ -223,71 +262,93 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   </div>
   <p class="big" id="futtext"></p>
   <div class="figs" id="futfigs"></div>
-  <h2 class="gap" id="twinhead"></h2>
+</div>
+<div data-pg="twins">
+<h2 id="twinhead"></h2>
   <p class="big" id="twintext" style="margin-top:12px"></p>
   <div class="seg" id="twins"></div>
   <p class="note" style="margin-top:10px">Matched on the usual highs, lows and rain of all 12 months. Sunshine, wind, soil and rare extremes are not matched, so use it as a picture, not a plan. The idea comes from the <a href="https://www.climatechangeinaustralia.gov.au/en/projections-tools/climate-analogues/">climate analogues tool</a> of CSIRO and the Bureau of Meteorology.</p>
-  <h2 class="gap">How fast is it warming?</h2>
+</div>
+<div data-pg="world">
+<h2>How fast is it warming?</h2>
   <p style="margin-top:12px" id="cctext"></p>
-  <div class="two" style="margin-top:26px">
-    <div><h3>The world, by emissions path</h3><p class="note">Average warming since 1850–1900, °C. Shading is the range (5–95%) for your chosen path.</p><svg id="paths" height="300"></svg><p class="note" style="margin-top:10px">The newest scenarios, made for the next round of models, put 2100 at 1.6 to 3.3 °C from the strongest cuts to high emissions. The very high path (SSP5-8.5) is no longer among them. It stays here as a test of extremes.</p></div>
-    <div><h3 id="obshead">Measured so far</h3><p class="note" id="obsnote"></p><svg id="obs" height="300"></svg></div>
-    <div><h3>The poles warm fastest</h3><p class="note">Local warming for each 1 °C of world warming, by latitude. The dashed line is the world average. The Arctic warms about three times as fast.</p><svg id="zonal" height="340"></svg><div style="margin-top:28px"><h3>Why isn’t it even?</h3><ul><li><b>Ice and snow.</b> When they melt, darker land and sea soak up more sun. The Arctic has warmed about four times as fast as the world since 1979.</li><li><b>Land heats faster than sea.</b> Oceans store heat deep down and cool by evaporation. Inland cities warm more than coastal ones.</li><li><b>Cold nights and winters move most.</b> Moscow’s winter nights warm much faster than its summer days.</li></ul></div></div>
-    <div><h3>So cities warm at different speeds</h3><p class="note">Local warming for each 1 °C of world warming. Tap a city to load it.</p><div class="bars" id="speed"></div></div>
-  </div>
-  <div style="margin-top:34px">
-    <div><h3>Why isn’t it a straight line?</h3><ul><li><b>It follows emissions.</b> With strong cuts, warming levels off after about 2050. On the high paths it keeps climbing past 2100.</li><li><b>Oceans lag.</b> They take centuries to catch up. When emissions stop, temperature levels off instead of quickly falling back.</li><li><b>Small shifts, big extremes.</b> A few degrees on the average can turn a rare hot day into a common one. Watch the 35 °C count as you move the year.</li><li><b>Swings change too.</b> In snowy places, winters lose their deepest cold and vary less. In much of the rest of the world, hot spells reach a little further above usual.</li></ul></div>
-  </div>
+  <div class="two" style="margin-top:22px"><div><h3>The world, by emissions path</h3><p class="note">Average warming since 1850–1900, °C. Shading is the range (5–95%) for your chosen path.</p><svg id="paths" height="300"></svg><p class="note" style="margin-top:10px">The newest scenarios, made for the next round of models, put 2100 at 1.6 to 3.3 °C from the strongest cuts to high emissions. The very high path (SSP5-8.5) is no longer among them. It stays here as a test of extremes.</p></div><div><h3>Why isn’t it a straight line?</h3><ul><li><b>It follows emissions.</b> With strong cuts, warming levels off after about 2050. On the high paths it keeps climbing past 2100.</li><li><b>Oceans lag.</b> They take centuries to catch up. When emissions stop, temperature levels off instead of quickly falling back.</li><li><b>Small shifts, big extremes.</b> A few degrees on the average can turn a rare hot day into a common one. Watch the 35 °C count as you move the year.</li><li><b>Swings change too.</b> In snowy places, winters lose their deepest cold and vary less. In much of the rest of the world, hot spells reach a little further above usual.</li></ul></div></div>
+</div>
+<div data-pg="where">
+<h2>Who warms fastest?</h2>
+  <div class="two" style="margin-top:22px"><div><h3>City by city</h3><p class="note">Local warming for each 1 °C of world warming. Tap a city to load it.</p><div class="bars" id="speed"></div></div><div><h3>The poles warm fastest</h3><p class="note">Local warming for each 1 °C of world warming, by latitude. The dashed line is the world average. The Arctic warms about three times as fast.</p><svg id="zonal" height="340"></svg><div style="margin-top:28px"><h3>Why isn’t it even?</h3><ul><li><b>Ice and snow.</b> When they melt, darker land and sea soak up more sun. The Arctic has warmed about four times as fast as the world since 1979.</li><li><b>Land heats faster than sea.</b> Oceans store heat deep down and cool by evaporation. Inland cities warm more than coastal ones.</li><li><b>Cold nights and winters move most.</b> Moscow’s winter nights warm much faster than its summer days.</li></ul></div></div></div>
+</div>
 </div></section>
 <section class="pane" id="p-whatif" role="tabpanel" hidden><div class="in">
-  <h2>Mix your own weather</h2>
+<div data-pg="mix">
+<h2>Mix your own weather</h2>
   <p style="margin-top:10px">Tap anything below, as often as you like, and stack them up. This is for fun: the mixes are imaginary, not projections.</p>
-  <div class="mix">
+</div>
+<div data-pg="mix dials"><div class="mix">
     <h3 id="mixname" aria-live="polite"></h3>
     <p id="mixtext"></p>
     <div class="pair"><span>Usual</span><canvas id="s-now" width="365" height="48" role="img" aria-label="Temperature for every half hour of the usual year"></canvas><span>Mix</span><canvas id="s-mix" width="365" height="48" role="img" aria-label="Temperature for every half hour of your mix"></canvas><i></i><div class="months" id="mixmonths"></div></div>
     <div class="controls" style="margin:14px 0 0"><button class="main" id="surprise">🎲 Surprise me</button><button id="unmix">Start again</button></div>
-  </div>
-  <h3 class="set">Nudge it</h3><div class="seg" id="nudges" role="group" aria-label="Nudges"></div>
+  </div></div>
+<div data-pg="mix">
+<h3 class="set">Nudge it</h3><div class="seg" id="nudges" role="group" aria-label="Nudges"></div>
   <h3 class="set">Set a scene</h3><div class="seg" id="presets" role="group" aria-label="Scenes"></div>
   <h3 class="set">Stir the oceans</h3><div class="seg" id="events" role="group" aria-label="Climate cycles"></div>
   <p class="note" id="ocean" style="margin-top:10px"></p>
-  <h2 class="gap">What your mix does</h2>
+</div>
+<div data-pg="does">
+<h2>What your mix does</h2>
   <div class="figs" id="whatfigs"></div>
   <h3 class="note" style="margin-top:20px">Rain each month, mm. Grey is usual, blue is your mix.</h3><svg id="mixrain" height="190"></svg>
-  <h2 class="gap">Step outside</h2>
+</div>
+</div>
+<div data-pg="outside"><div class="in">
+<h2>Step outside</h2>
   <p style="margin-top:10px">Jump to the big moments of your mixed year.</p>
   <div class="seg" id="jumps" role="group" aria-label="Big moments"></div>
   <div id="mixtop" class="stage"></div>
+</div><div id="mixsky"></div>
+<div class="in"><div id="mixnow"></div></div>
 </div>
-<div id="mixsky"></div>
-<div class="in"><div id="mixnow"></div>
-  <details class="gap"><summary>Fine-tune every dial</summary><div><div class="dials" id="dials"></div></div></details>
-  <details><summary id="cychead">Fine-tune the climate cycles</summary><div>
+<div class="in">
+<div data-pg="dials">
+<h2 class="gap">Every dial</h2><div class="dials" id="dials"></div>
+<h2 class="gap" id="cychead">Climate cycles</h2>
+
     <p>Some years are pushed one way by slow swings in the ocean and air. These dials add the push that each city’s own records show. In neutral, you get ordinary year-to-year luck.</p>
-    <div class="cycles" id="cycles"></div><p class="note" id="cycnote"></p></div></details>
+    <div class="cycles" id="cycles"></div><p class="note" id="cycnote"></p>
+</div>
 </div></section>
 <section class="pane" id="p-about" role="tabpanel" hidden><div class="in">
-  <h2>How it works</h2>
+<div data-pg="how">
+<h2>How it works</h2>
   <p style="margin-top:12px">Each city’s climate is squeezed into a profile of about 400 numbers. They say how warm it is, how the temperature climbs and falls through a usual day, how changeable it is, how long spells last, and how wet, windy and sunny each month is. They can’t describe a sea breeze or a cold front hour by hour.</p><p>That detail comes from a shared library of about 530,000 real days from 300 airports, chosen to be as different from each other as possible. For each month, eight months elsewhere that look most alike have been picked out. The page borrows how their weather moves from one day to the next, then rescales it to fit. Humidity, cloud, wind and rain come along with each borrowed day.</p><p>Wet-bulb temperature is worked out from temperature and humidity. Sunlight comes from the height of the sun and the cloud.</p><p>A place never borrows from airports within 40 km of it. One airport in five was kept out of the library completely, as a test.</p>
-  <h2 class="gap" style="margin-bottom:14px">Questions people ask</h2>
+<p>For every step, the formulas and the tests, read the <a href="https://github.com/jay-stein/weather-maker/blob/main/MODEL.md">full modelling guide</a>.</p>
+</div>
+<div data-pg="trust">
+<h2 style="margin-bottom:14px">How far to trust it</h2>
+  <details><summary>What is it good for, and not good for?</summary><div><h3>Use it for</h3><ul><li>Seeing what a typical, hot or cold year looks like in a city.</li><li>Testing models that need realistic half-hourly weather, such as energy use.</li><li>Comparing the same weather in different climates.</li></ul><h3 style="margin-top:18px">Don’t use it for</h3><ul><li><b>Forecasts.</b> No simulated day is a prediction.</li><li><b>Safety limits.</b> Extremes rarer than about one year in 50 are guesses.</li><li><b>Several cities at once.</b> Each is simulated alone, so a heatwave does not travel.</li></ul></div></details>
   <details><summary>How accurate is it?</summary><div>  <p style="margin-top:12px">The fair test is 100 airports the library has never seen, half of them picked for unusual climates. Their profiles came from odd years only, and simulated years were compared with the even years. Monthly average highs were off by 0.6 °C and lows by 0.6 °C. The real odd and even years differ from each other by 0.5 °C, so the simulation is nearly as close as real years are.</p><p>The table compares each main city with its own records.</p>
   <div class="scroll tall"><table><thead><tr><th>City</th><th>Days at 30 °C+<br>real / made</th><th>Hottest 1% of days<br>real / made</th><th>Coldest 1% of nights<br>real / made</th></tr></thead><tbody id="good"></tbody></table></div>
   <p class="note" style="margin-top:10px">Days at 30 °C+ are per year. Real is the airport record, 2010–2024 for nearly every city. Your city comes first. Made is 60 simulated years in the same climate.</p></div></details>
-  <details><summary>What is it good for, and not good for?</summary><div><h3>Use it for</h3><ul><li>Seeing what a typical, hot or cold year looks like in a city.</li><li>Testing models that need realistic half-hourly weather, such as energy use.</li><li>Comparing the same weather in different climates.</li></ul><h3 style="margin-top:18px">Don’t use it for</h3><ul><li><b>Forecasts.</b> No simulated day is a prediction.</li><li><b>Safety limits.</b> Extremes rarer than about one year in 50 are guesses.</li><li><b>Several cities at once.</b> Each is simulated alone, so a heatwave does not travel.</li></ul></div></details>
   <details><summary>How well does it do rare extremes?</summary><div><p style="margin-top:8px">Fifteen years of airport reports can’t show how hot a once-in-20-years day gets, so that size is learned from daily records of 40 years or more near about 1,950 of the places. In a test, sizes were learned from odd years only, then compared with the even years. The once-in-20-years hot day was off by 0.7 °C and the cold night by 1.0 °C. Real odd and even years differ by about as much. Before this step the misses were 1.1 and 2.4 °C.</p><p>Places far from any long record are rougher. Events beyond anything on record, such as Canada’s heat of 2021, stay a guess.</p><p><b>Downpours</b> are learned the same way, from rain gauges with 40 years or more near about 2,280 of the places. Tested on hidden years, the wettest day of a usual year is off by about 7%, and the once-in-20-years day by about 10%. Real odd and even years differ by about as much. How rain bunches within a day was checked at 12 American airports with hourly gauges. The heaviest hour of a usual year comes out within about a quarter in most of them. Short tropical bursts are still a little too spread out.</p></div></details>
-  <details><summary>How is snow made?</summary><div><p style="margin-top:8px">The page decides whether rain falls as snow from the temperature and humidity, then lets the snow settle and melt. In 33 cities with records, snow lies about as long as it should on average, but one city can be out by two weeks or more. Drifts, mountain slopes above the airport and city heat are not included.</p></div></details>
   <details><summary>Does the weather hang together?</summary><div><p style="margin-top:8px">Yes, mostly. Nothing here solves the physics of the air. Each simulated day takes its temperature, humidity, cloud, wind and rain pattern from the same real day somewhere similar, so nature has already done that work. Across the 190 main cities, simulated rainy days are 1.4 °C cooler than usual at their warmest, against 1.5 °C in the records, and 12 points more humid than dry days, against 14.</p><p>Wet spells come out a little too short: rain today makes rain tomorrow 2.2 times as likely as usual, against 2.5 times in the records.</p></div></details>
-  <details><summary><span id="windhead">Does the wind follow a Weibull curve?</span></summary><div><p style="margin-top:8px">The Weibull curve is the standard way to describe wind: many light breezes, few gales. Airport winds in the 190 main cities sit close to one. The simulation is built to follow it too, with each city’s own shape for each month.</p><svg id="windbars" height="230"></svg><p class="note" id="windnote"></p></div></details>
-  <details><summary>What about sudden cool changes and sudden heat?</summary><div><p style="margin-top:8px">A sea breeze or a cold front can end a hot day within the hour. How often that happens is a mark of a place, so each one has its own leaning for every month, towards or away from real days with sharp changes. Rain, wind and humidity come along from the same day.</p><p>In a test on 180 airports, using years the model had not seen, days that cool by 5 °C or more within an hour came 18 times a year, against 20 in the records. Before this step it was 15. Days 10 °C cooler than the day before came 3.4 times a year, against 3.5. In a typical place the count of fast falls is still off by about 4 days a year.</p><p><b>Sudden heat</b> works the same way. Some places warm slowly after sunrise and others race, so each has its own usual morning and its own leaning towards days that heat up fast. In the same test, days that warm by 5 °C or more within an hour came 21 times a year, against 23 in the records and 19 before. The typical miss fell from 9 days a year to 4.</p><p>Airports with patchy reports take their leaning from their neighbours. Places still don’t share weather, so a front in Adelaide does not reach Melbourne the next day.</p></div></details>
-  <details><summary>How are wind direction, gusts and thunder made?</summary><div><p style="margin-top:8px"><b>Direction</b> can’t be borrowed from another coast. So each place remembers 48 of its own real days for each month, and a simulated day takes its directions from a remembered day that was about as warm, windy and wet. In a test on 99 places, the wind rose was off for about 10% of the time against years the model had not seen. Real odd and even years differ by 6%.</p><p><b>Gusts</b> are usually about 40% above the average wind, with a number for each place. Airports mostly report only the strong ones, so light gusts are estimated. Each place also learns how strong its own windiest days get, from its own records. Where an airport rarely reports gusts, its wind records and its neighbours fill in. In a test on 235 airports, using years the model had not seen, the strongest gust of the year was right on average and off by about 5% in a typical place. Real odd and even years differ by about as much. Tornadoes and the cores of tropical cyclones are not included.</p><p><b>Thunder</b> follows one shared rule: it is likeliest on the wettest, warm days. Each place then has its own number of storm days for each month. In a typical place the yearly count was off by 4 days in about 32, against 3 between real odd and even years. About one airport in seven reports far less thunder than its neighbours, so it takes their numbers.</p><p><b>Feels like</b> uses temperature, humidity and wind. It is for the shade, so full sun feels hotter.</p></div></details>
-  <details><summary>Is the weather random?</summary><div><p style="margin-top:8px">Partly. A place’s climate numbers are fixed. Which real days are borrowed, and in what order, is up to chance. That is why each year comes out different, as real years do.</p><p>The chance is steered by the <b>weather number</b> on the Weather tab, which programmers call a seed. The same place, year, settings and number give the same weather every time. The number is also in the page’s link and in the name of any file you save. After an update to the model, an old number can give different weather.</p><p>Some of that chance follows a bell curve, such as slow drifts and wobbles in the wind. Daily temperatures don’t. Their surprises come from real days, because hot spikes and cool changes are lopsided. Wind follows a Weibull curve, and rare extremes follow extreme value theory. <a href="https://github.com/jay-stein/weather-maker/blob/main/MODEL.md">The full modelling guide</a> has every step, the formulas, and what is and isn’t new here.</p></div></details>
-  <details><summary>How does “Add your own station” work?</summary><div><p style="margin-top:8px">The page reads your file, fills gaps of up to three hours, and drops readings that jump and jump back. It then measures the same numbers it keeps for every airport: usual highs and lows, how much they vary, how long warm and cool spells last, and the shape of the day. It finds places with similar months to borrow whole days from, and does a practice run to check the result.</p><p>In a test, 24 airports were loaded as if they were someone’s own files, one reading an hour. Usual highs were off by 0.2 °C against years left out of the file, the same as this page’s own fitting. With only two years in the file it was 0.3 °C. Quick changes come out too rarely, because hourly readings hide some of them: 5 °C falls within an hour came 11 times a year against 16.</p><p>All of this happens on your device. Only the public airport data is fetched. The site’s owner never sees your file.</p></div></details>
   <details><summary>How do the projections compare with others?</summary><div><ul><li><b>Singapore, 2080–2099.</b> The national study (V3) has average temperatures of 28.5–29.5 °C with strong cuts and 30.7–32.9 °C on the very high path. This page gives 28.2–29.2 and 30.1–32.1.</li><li><b>Perth, around 2090, very high path.</b> CSIRO and the Bureau of Meteorology have up to 55 days a year above 35 °C. This page gives about 70, so treat its count of very hot days there as high.</li></ul></div></details>
   <details><summary>What does it leave out?</summary><div><ul><li>Future rain is far less certain than future temperature. The page uses the middle climate model, and models often disagree on wetter or drier.</li><li>Future wind, thunder and cloud are kept as they are today. Relative humidity is too, which is close to what climate models show.</li><li>The climate cycle dials hold one phase for the whole run, at its usual strength for each season. Real events grow, peak and fade. They move temperature and rain only, not wind or cloud. With thousands of places and three cycles, a few of the weak links shown will be luck.</li><li>Climate models see areas 100 km or more wide, so coastal and mountain cities are approximate.</li><li>If you make several years, they all have the climate of the first.</li><li>Stations are at airports, sometimes far from town. Caracas is measured at the coast and La Paz at El Alto, 400 metres above the centre. City centres are often warmer at night. Cloud is judged differently from airport to airport, so sunshine is scaled to each city’s published yearly hours.</li></ul></div></details>
+</div>
+<div data-pg="questions">
+<h2 style="margin-bottom:14px">Questions people ask</h2>
+  <details><summary>Is the weather random?</summary><div><p style="margin-top:8px">Partly. A place’s climate numbers are fixed. Which real days are borrowed, and in what order, is up to chance. That is why each year comes out different, as real years do.</p><p>The chance is steered by the <b>weather number</b> on the Weather tab, which programmers call a seed. The same place, year, settings and number give the same weather every time. The number is also in the page’s link and in the name of any file you save. After an update to the model, an old number can give different weather.</p><p>Some of that chance follows a bell curve, such as slow drifts and wobbles in the wind. Daily temperatures don’t. Their surprises come from real days, because hot spikes and cool changes are lopsided. Wind follows a Weibull curve, and rare extremes follow extreme value theory. <a href="https://github.com/jay-stein/weather-maker/blob/main/MODEL.md">The full modelling guide</a> has every step, the formulas, and what is and isn’t new here.</p></div></details>
   <details><summary>Is past warming counted twice?</summary><div><p>No. Each profile comes from about 2010 to 2024, so it already holds the warming up to then. For any year you pick, the page adds only the warming since the average of those years.</p></div></details>
+  <details><summary>How does “Add your own station” work?</summary><div><p style="margin-top:8px">The page reads your file, fills gaps of up to three hours, and drops readings that jump and jump back. It then measures the same numbers it keeps for every airport: usual highs and lows, how much they vary, how long warm and cool spells last, and the shape of the day. It finds places with similar months to borrow whole days from, and does a practice run to check the result.</p><p>In a test, 24 airports were loaded as if they were someone’s own files, one reading an hour. Usual highs were off by 0.2 °C against years left out of the file, the same as this page’s own fitting. With only two years in the file it was 0.3 °C. Quick changes come out too rarely, because hourly readings hide some of them: 5 °C falls within an hour came 11 times a year against 16.</p><p>All of this happens on your device. Only the public airport data is fetched. The site’s owner never sees your file.</p></div></details>
+  <details><summary>How is snow made?</summary><div><p style="margin-top:8px">The page decides whether rain falls as snow from the temperature and humidity, then lets the snow settle and melt. In 33 cities with records, snow lies about as long as it should on average, but one city can be out by two weeks or more. Drifts, mountain slopes above the airport and city heat are not included.</p></div></details>
+  <details><summary>What about sudden cool changes and sudden heat?</summary><div><p style="margin-top:8px">A sea breeze or a cold front can end a hot day within the hour. How often that happens is a mark of a place, so each one has its own leaning for every month, towards or away from real days with sharp changes. Rain, wind and humidity come along from the same day.</p><p>In a test on 180 airports, using years the model had not seen, days that cool by 5 °C or more within an hour came 18 times a year, against 20 in the records. Before this step it was 15. Days 10 °C cooler than the day before came 3.4 times a year, against 3.5. In a typical place the count of fast falls is still off by about 4 days a year.</p><p><b>Sudden heat</b> works the same way. Some places warm slowly after sunrise and others race, so each has its own usual morning and its own leaning towards days that heat up fast. In the same test, days that warm by 5 °C or more within an hour came 21 times a year, against 23 in the records and 19 before. The typical miss fell from 9 days a year to 4.</p><p>Airports with patchy reports take their leaning from their neighbours. Places still don’t share weather, so a front in Adelaide does not reach Melbourne the next day.</p></div></details>
+  <details><summary>How are wind direction, gusts and thunder made?</summary><div><p style="margin-top:8px"><b>Direction</b> can’t be borrowed from another coast. So each place remembers 48 of its own real days for each month, and a simulated day takes its directions from a remembered day that was about as warm, windy and wet. In a test on 99 places, the wind rose was off for about 10% of the time against years the model had not seen. Real odd and even years differ by 6%.</p><p><b>Gusts</b> are usually about 40% above the average wind, with a number for each place. Airports mostly report only the strong ones, so light gusts are estimated. Each place also learns how strong its own windiest days get, from its own records. Where an airport rarely reports gusts, its wind records and its neighbours fill in. In a test on 235 airports, using years the model had not seen, the strongest gust of the year was right on average and off by about 5% in a typical place. Real odd and even years differ by about as much. Tornadoes and the cores of tropical cyclones are not included.</p><p><b>Thunder</b> follows one shared rule: it is likeliest on the wettest, warm days. Each place then has its own number of storm days for each month. In a typical place the yearly count was off by 4 days in about 32, against 3 between real odd and even years. About one airport in seven reports far less thunder than its neighbours, so it takes their numbers.</p><p><b>Feels like</b> uses temperature, humidity and wind. It is for the shade, so full sun feels hotter.</p></div></details>
+  <details><summary><span id="windhead">Does the wind follow a Weibull curve?</span></summary><div><p style="margin-top:8px">The Weibull curve is the standard way to describe wind: many light breezes, few gales. Airport winds in the 190 main cities sit close to one. The simulation is built to follow it too, with each city’s own shape for each month.</p><svg id="windbars" height="230"></svg><p class="note" id="windnote"></p></div></details>
   <details><summary>Climate in 20 numbers</summary><div><p id="twentytext"></p><div class="scroll"><table><tbody id="twenty"></tbody></table></div><p class="note" style="margin-top:10px">The simulator uses the fuller profile. In a test on 139 airports left out of the fitting, these 20 numbers and the latitude did just as well for temperature: monthly highs were off by 0.80 °C, against 0.84 °C with the full monthly profile and 0.71 °C between real odd and even years. The fuller profile is kept because it also holds rain, wind, the shape of the day and rare extremes in more detail.</p></div></details>
-  <details id="credits"><summary>Credits and sources</summary><div>
+</div>
+<div data-pg="credits">
+<div id="credits"><h2 style="margin-bottom:14px">Credits and sources</h2>
 <p><b>Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>, Anthropic’s AI.</b> Claude wrote the code and the text and ran the tests. Jay set the direction.</p>
 <p>It is an independent project. The people and organisations below did the measuring and the science. They have not reviewed or endorsed it, and any mistakes are the page’s own.</p>
 <h3>Weather and climate data</h3><ul>
@@ -312,11 +373,13 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <li><b>Wet bulb:</b> the formula of Roland Stull, 2011. The heat limit for healthy young people: <a href="https://pure.psu.edu/en/publications/evaluating-the-35c-wet-bulb-temperature-adaptability-threshold-fo/">Vecellio and others, 2022</a>.</li>
 <li><b>Feels like:</b> the apparent temperature of Robert Steadman, 1994, as <a href="https://www.bom.gov.au/info/thermal_stress/">used by the Bureau of Meteorology</a>.</li>
 <li><b>Sunlight under a clear sky:</b> the formula of Bernhard Haurwitz, 1945, as given in <a href="https://pvlib-python.readthedocs.io/en/v0.8.1/generated/pvlib.clearsky.haurwitz.html">pvlib</a>.</li></ul>
-<h3 style="margin-top:18px">Real days are borrowed from</h3><p id="borrow"></p></div></details>
+<h3 style="margin-top:18px">Real days are borrowed from</h3><p id="borrow"></p></div>
+</div>
 </div></section>
+<div class="in" id="onward"><button id="next"></button></div>
 </main>
-<footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, not a forecast. Credits are in the About tab.</footer>
+<footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, not a forecast. <a href="#/about.credits" id="tocredits">Credits</a>.</footer>
 <div class="in"><div id="msg" role="status">Loading…</div></div>
-<script src="engine.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="engine.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body></html>
