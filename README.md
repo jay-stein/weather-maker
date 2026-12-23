@@ -1,6 +1,6 @@
 # Weather maker
 
-A web page that makes one to five synthetic years of half-hourly weather for thousands of places: 190 main cities and some 3,500 airports: temperature, humidity, rain, wind and sunshine, in any year from 2025 to 2150. It has a world map, what-if dials, climate cycle dials (El Niño, Indian Ocean dipole, North Atlantic Oscillation), an animated sky, climate descriptions, warming projections and a CSV download.
+A web page that makes one to five synthetic years of half-hourly weather for thousands of places: 190 main cities and some 3,400 airports: temperature, humidity, rain, wind and sunshine, in any year from 2025 to 2150. It has a world map, what-if dials, climate cycle dials (El Niño, Indian Ocean dipole, North Atlantic Oscillation), an animated sky, climate descriptions, warming projections and a CSV download.
 
 Live at https://jay-stein.github.io/weather-maker/
 
@@ -15,12 +15,13 @@ There is no build step or server. To try it on your own computer, run `python3 -
 | `index.html`, `app.js` | The page |
 | `engine.js` | The model. It also runs in Node |
 | `worker.js` | Runs the model in the background |
-| `data/cities.json` | The list of cities, and the numbers of the 47 library places |
+| `data/cities.json` | The list of main cities |
 | `data/city/*.json` | One file per city: its numbers, description, local warming, climate cycle links, long records and test results |
 | `data/airports.json`, `data/air/*.json` | The list of airports, and one file each |
 | `data/twins.json` | Today’s monthly highs, lows and rain for every place, used to find climate twins |
 | `data/land.json` | Outline for the map (Natural Earth) |
-| `data/patterns.json`, `data/weather.json`, `data/library.json` | The shared real days from 47 cities: temperature, then humidity, wind, cloud and rain |
+| `data/days/` | The shared real days: one file for each month of each of 300 airports (about 530,000 days in all). A page loads only the 96 or so that one place borrows from |
+| `data/shape.json` | The average shape of a day and the four ways it usually varies |
 | `data/gmst.json` | World warming by year for four emissions paths |
 | `build/` | The Python scripts that made the data, for reference |
 
@@ -38,6 +39,10 @@ There is no build step or server. To try it on your own computer, run `python3 -
 
 ## Heatwaves and cold waves
 
+`build/air_lib.py` picks 300 airports as different from each other as possible and cuts their days for the library. One airport in five is never picked, so it can be used for testing. `build/pack.js` chooses the months each place borrows and writes the page's files. `build/lib_test.py` tests libraries on 100 airports they never saw: profiles from odd years, compared with even years. Monthly highs are off by 0.6 °C, against 0.5 °C between the real odd and even years. The shape of the day (`build/dayshape.py`, four numbers a month) is off by 0.3 °C, against 0.2 °C.
+
+The Future tab's days, worst week and days above a temperature come from 30 simulated years in three climates (now, the chosen path, and strong cuts), all with the same run of weather.
+
 `build/waves.py` compares waves and extremes in the records and in the simulation. The page counts three or more days in a row past the limit that 1 day in 20 passes in this year's climate.
 
 ## Climate twins
@@ -50,7 +55,7 @@ This is a statistical model, not a physical one. Each simulated day borrows its 
 
 ## Wind
 
-Wind speeds follow a Weibull curve with each city's own shape for each month. The borrowed day only says how unusual the wind is at that hour. `build/weibull.py` fits recorded and simulated wind in all 190 cities: the average shape is 1.70 in the records and 1.71 in the simulation, and the curve is never more than 7 percentage points from the records.
+Wind speeds follow a Weibull curve with each city's own shape for each month. The borrowed day only says how unusual the wind is at that hour. `build/weibull.py` fits recorded and simulated wind in all 190 cities: the average shape is 1.70 in the records and 1.72 in the simulation, and the curve is never more than 7 percentage points from the records.
 
 ## Climate cycles
 

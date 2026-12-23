@@ -3,8 +3,9 @@
  * A city is 8 temperature numbers for each month, 8 more for humidity, rain, wind and
  * sunshine, and 4 for the whole year. Everything else
  * comes from a library of day patterns shared by all cities. To simulate a month,
- * the engine finds the months elsewhere in the world whose numbers look most like
- * it, and borrows how their weather moves from day to day and hour to hour. The
+ * the engine takes the months elsewhere in the world whose numbers look most like
+ * it, and borrows how their weather moves from day to day and hour to hour. Which months
+ * those are is worked out beforehand (build/pack.js), so a page only loads what one place needs. The
  * borrowed patterns are in units of "how unusual", so they are rescaled to the
  * city's own averages and spread. Humidity, cloud, wind and rain are borrowed from the
  * same real day as the temperature, which is what makes them hang together.
@@ -57,6 +58,20 @@
   }
 
   // ---- the shared library ----
+  /* The part of the library one place needs, from one small file per borrowed month.
+   * files: {id: ArrayBuffer}, each holding 48 numbers for the usual day and 48 for its spread, then the days.
+   */
+  function gather(files, shape) {
+    const DAY = 6 + 48 + COLS, HEAD = 96 * 4, count = b => (b.byteLength - HEAD) / DAY, n = Object.values(files).reduce((s, b) => s + count(b), 0);
+    const state = new Int8Array(6 * n), z = new Int8Array(48 * n), w = new Uint8Array(COLS * n), byId = {}; let at = 0;
+    for (const id in files) {
+      const b = files[id], k = count(b), head = new Float32Array(b, 0, 96);
+      state.set(new Int8Array(b, HEAD, 6 * k), 6 * at); z.set(new Int8Array(b, HEAD + 6 * k, 48 * k), 48 * at); w.set(new Uint8Array(b, HEAD + 54 * k, COLS * k), COLS * at);
+      const cut = id.lastIndexOf("-"), first = at; byId[id] = { key: id.slice(0, cut), m: +id.slice(cut + 1) - 1, rows: Array.from({ length: k }, (_, i) => first + i), profile: head.slice(0, 48), scale: head.slice(48) }; at += k;
+    }
+    return { byId, state, z, w, shape };
+  }
+
   function openLibrary(meta, buffer, numbers, weatherBuffer) {
     const n = meta.days, doy = new Int16Array(buffer, 0, n), state = new Int8Array(buffer, 2 * n, 6 * n), z = new Int8Array(buffer, 8 * n, 48 * n);
     const months = [];
@@ -66,22 +81,30 @@
       for (let m = 0; m < 12; m++) if (rows[m].length > 60) months.push({ key: c.key, m, rows: rows[m], profile: c.profile[m], scale: c.scale[m], f: features(numbers[c.key], m) });
     }
     const size = months[0].f.length, sd = Array.from({ length: size }, (_, k) => { const v = months.map(x => x.f[k]), a = v.reduce((s, x) => s + x, 0) / v.length; return Math.sqrt(v.reduce((s, x) => s + (x - a) ** 2, 0) / v.length); });
-    return { months, sd, state, z, w: weatherBuffer ? new Uint8Array(weatherBuffer) : null };
+    return { months, byId: Object.fromEntries(months.map(s => [s.key + "-" + (s.m + 1), s])), sd, state, z, w: weatherBuffer ? new Uint8Array(weatherBuffer) : null };
   }
   const WEIGHT = [1, 1, 1, 1.5, 1, 1.5, 1.5, 1.2, 0.7, 0.5];
   function features(c, m) {
     return [Math.log(c.sdmax[m]), Math.log(c.sdmin[m]), Math.log(Math.max(c.max[m] - c.min[m], 1)), c.skmax[m], c.skmin[m], c.lag[m], c.drop[m], daylight(c.lat, MID[m]), c.peak, (c.max[m] + c.min[m]) / 2];
   }
 
-  // Pick source months and work out this month's shape, spread and memory.
-  function plan(lib, c, m, exclude) {
-    const f = features(c, m);
-    const near = lib.months.filter(s => s.key !== exclude)
+  // The city-months most like this one, and how much to lean on each.
+  function search(lib, c, m, exclude) {
+    const f = features(c, m), out = typeof exclude === "function" ? exclude : s => s.key === exclude;
+    const near = lib.months.filter(s => !out(s))
       .map(s => ({ s, d: s.f.reduce((t, v, k) => t + (WEIGHT[k] * (v - f[k]) / lib.sd[k]) ** 2, 0) }))
       .sort((a, b) => a.d - b.d).slice(0, NEAR);
     const floor = near[0].d + 0.5, w = near.map(x => 1 / (x.d + floor)), total = w.reduce((a, b) => a + b, 0);
+    return { near, w, total };
+  }
+  const given = (lib, list) => ({ near: list.map(([id]) => ({ s: lib.byId[id] })), w: list.map(x => x[1]), total: list.reduce((t, x) => t + x[1], 0) });
+
+  // Pick source months and work out this month's shape, spread and memory.
+  function plan(lib, c, m, exclude) {
+    const { near, w, total } = c.near ? given(lib, c.near[m]) : search(lib, c, m, exclude);
     const profile = new Float64Array(48), scale = new Float64Array(48);
     near.forEach((x, i) => { for (let h = 0; h < 48; h++) { profile[h] += w[i] / total * x.s.profile[h]; scale[h] += w[i] / total * x.s.scale[h]; } });
+    if (lib.shape && c.shape) for (let h = 0; h < 48; h++) profile[h] = lib.shape.mean[h] + lib.shape.basis.reduce((t, b, k) => t + c.shape[m][k] * b[h], 0);   // the place's own usual day
     const mean = profile.map(p => c.min[m] + p * (c.max[m] - c.min[m]));
     const spread = profile.map((p, h) => { const t = Math.max(0, Math.min(1, p)); return (t * c.sdmax[m] + (1 - t) * c.sdmin[m]) * scale[h]; });
     const rows = [], rw = []; near.forEach((x, i) => x.s.rows.forEach(r => { rows.push(r); rw.push(w[i] / total); }));
@@ -113,7 +136,7 @@
     const ready = { lib, city, plans, trimMax: new Array(12).fill(0), trimMin: new Array(12).fill(0) };
     // how many half-hours the borrowed days' warmest point must move to meet the city's own (peak is in sun time)
     const day = Array.from({ length: 48 }, (_, h) => plans.reduce((q, p) => q + p.mean[h], 0) / 12), top = day.indexOf(Math.max(...day)), [l, c, r] = [day[top - 1], day[top], day[top + 1]];
-    ready.late = city.peak ? Math.max(-4, Math.min(4, 2 * city.peak - (top + 0.5 * (l - r) / (l - 2 * c + r)))) : 0;
+    ready.late = lib.shape && city.shape ? 0 : city.peak ? Math.max(-4, Math.min(4, 2 * city.peak - (top + 0.5 * (l - r) / (l - 2 * c + r)))) : 0;
     if (trim) { ready.trimMax = trim.max; ready.trimMin = trim.min; ready.wet = trim.wet; return ready; }
     const got = simulate(Object.assign({}, ready, { city: Object.assign({}, city, { yearsd: 0 }) }), { year: 2001, years: practice, seed: 99 });
     const sum = [0, 1].map(() => new Float64Array(12)), n = new Float64Array(12);
@@ -172,6 +195,21 @@
     for (let t = 0; t < v.length; t += 48) {
       for (let h = 0; h < 48; h++) { const x = Math.min(47, h - late * w[h]), k = Math.min(46, Math.floor(x)); day[h] = v[t + k] * (1 - x + k) + v[t + k + 1] * (x - k); }
       v.set(day, t);
+    }
+  }
+
+  /* Rare heat and cold. Fifteen years of reports say little about a once-in-20-years day, so its size is learned from
+   * long daily records (build/tails.py). Beyond the mark that 1 day in 20 passes, each day's excess is stretched or shrunk:
+   * tail.hot = [mark, usual yearly extreme, once-in-20-years extreme (both as this model makes them, above the mark), and the factor at each].
+   * tail.cold is the same, upside down. */
+  function bend(out, base, tail) {
+    for (const [s, T] of [[1, tail.hot], [-1, tail.cold]]) {
+      if (!T) continue; const [u, a, b, fa, fb] = T;
+      for (let t = 0; t < base.length; t += 48) {
+        let e = 0; for (let h = t; h < t + 48; h++) e = Math.max(e, s * base[h] - u);
+        if (!e) continue; const f = e < a ? 1 + (fa - 1) * e / a : fa + (fb - fa) * Math.min(1, (e - a) / (b - a));
+        for (let h = t; h < t + 48; h++) { const x = s * base[h] - u; if (x > 0) { base[h] += s * x * (f - 1); out[h] += s * x * (f - 1); } }
+      }
     }
   }
 
@@ -246,6 +284,7 @@
       hist.push(all / 48); hist.shift();
       s = Float64Array.of(chosen[47], e / 12, a / 10, n / 12, hist[5], hist.reduce((x, y) => x + y, 0) / 7);
     }
+    if (city.tail) bend(out, base, city.tail);
     if (Math.abs(ready.late) > 0.2) { move(out, ready.late); move(base, ready.late); }
     const shift = Math.round((city.noon - 12) * 2), from = (warm + 1) * 48 - shift;    // sun time to clock time
     const cut = v => v.slice(from, from + days * 48), result = { values: cut(out), days, rows: chosenRow.slice(warm + 1, warm + 1 + days) };
@@ -326,6 +365,6 @@
     return (cold > 0 ? "C" : "D") + rains + (hot >= 22 ? "a" : t.filter(v => v >= 10).length >= 4 ? "b" : cold < -38 ? "d" : "c");
   }
 
-  const api = { MONTHLY, openLibrary, prepare, simulate, random, daylight, wetBulb, changes, climateType };
+  const api = { MONTHLY, NEAR, openLibrary, gather, search, prepare, simulate, random, daylight, wetBulb, changes, climateType };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== "undefined" ? self : this);

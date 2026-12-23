@@ -1,21 +1,19 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js?v=5");
-let lib = null, ready = null, readyFor = "";
+importScripts("engine.js?v=6");
+let shape = null, ready = null, readyFor = "";
 
-async function bytes(url, tell) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(url + " could not be loaded (" + r.status + ")");
-  const reader = r.body.getReader(), parts = []; let n = 0;
-  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.length; tell(n); }
-  const out = new Uint8Array(n); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; }
-  return out.buffer;
-}
-
-/* The day patterns are bytes stored as base64 text, because some hosts won't serve .bin files. */
-function unpack(buffer) {
-  const s = atob(JSON.parse(new TextDecoder().decode(buffer)).base64), out = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-  return out.buffer;
+/* Each place borrows from about 96 real months elsewhere. Fetch only those, and keep them for the next place that needs them. */
+const months = new Map();
+async function borrow(numbers, key) {
+  const ids = [...new Set(numbers.near.flat().map(x => x[0]))], missing = ids.filter(id => !months.has(id)); let done = 0;
+  await Promise.all(missing.map(async id => {
+    for (let go = 0; ; go++) try {
+      const r = await fetch("data/days/" + id + ".bin?v=6"); if (!r.ok) throw new Error(id + " could not be loaded (" + r.status + ")");
+      months.set(id, await r.arrayBuffer()); break;
+    } catch (e) { if (go === 2) throw e; await new Promise(ok => setTimeout(ok, 400 * (go + 1))); }
+    if (++done % 8 === 0) postMessage({ type: "progress", key, share: done / missing.length });
+  }));
+  return Engine.gather(Object.fromEntries(ids.map(id => [id, months.get(id)])), shape);
 }
 
 function yearStats(r, years) {
@@ -66,23 +64,33 @@ function rank(change, year) {
   return { hot: by(1, -1), cold: by(1, 1), wet: by(2, -1), dry: by(2, 1) };
 }
 
-let baseFor = "", base = null, rankFor = "", ranked = null;
-onmessage = async e => {
-  const q = e.data;
-  try {
-    if (q.type === "load") {
-      const got = {}; let last = 0;
-      const tell = k => n => { got[k] = n; const sum = Object.values(got).reduce((a, b) => a + b, 0); if (sum - last > 2e5) { last = sum; postMessage({ type: "progress", bytes: sum }); } };
-      const [buffer, weather, meta] = await Promise.all([bytes("data/patterns.json?v=5", tell("a")).then(unpack), bytes("data/weather.json?v=5", tell("b")).then(unpack), fetch("data/library.json?v=5").then(r => r.json())]);
-      lib = Engine.openLibrary(meta, buffer, q.library, weather);
-      postMessage({ type: "loaded" }); return;
+/* Thirty possible years in three climates (now, then, and then with strong cuts), with the same run of weather in each so days can be compared. */
+function future(q) {
+  const out = { years: 30, year: q.year };
+  for (const k in q.changes) {
+    const r = Engine.simulate(ready, Object.assign({ year: q.year, years: 30, seed: q.seed }, q.changes[k])), hi = new Float32Array(r.days), lo = new Float32Array(r.days), wet = new Float32Array(r.days);
+    for (let d = 0; d < r.days; d++) {
+      let a = -99, b = 99, at = 0; for (let h = d * 48; h < d * 48 + 48; h++) { const v = r.values[h]; if (v > a) { a = v; at = h; } if (v < b) b = v; }
+      hi[d] = a; lo[d] = b; wet[d] = Engine.wetBulb(a, r.humidity[at]);
     }
+    out[k] = { hi, lo, wet }; if (k !== "cuts") out[k].values = r.values;
+  }
+  return out;
+}
+
+let baseFor = "", base = null, rankFor = "", ranked = null;
+let queue = Promise.resolve();
+onmessage = e => { queue = queue.then(() => answer(e.data)); };   // one job at a time
+async function answer(q) {
+  try {
+    if (q.type === "load") { shape = await fetch("data/shape.json?v=6").then(r => r.json()); postMessage({ type: "loaded" }); return; }
     const id = JSON.stringify([q.key, q.numbers]);
-    if (id !== readyFor) { ready = Engine.prepare(lib, q.numbers, q.key, q.trim); readyFor = id; }
+    if (id !== readyFor) { ready = Engine.prepare(await borrow(q.numbers, q.key), q.numbers, q.key, q.trim); readyFor = id; }
     if (q.type === "rank") {
       const rid = id + JSON.stringify([q.change, q.year]); if (rid !== rankFor) { ranked = rank(q.change, q.year); rankFor = rid; }
       postMessage({ type: "rank", key: q.key, kind: q.kind, seed: ranked[q.kind] }); return;
     }
+    if (q.type === "future") { postMessage(Object.assign({ type: "future", id: q.id, key: q.key }, future(q))); return; }
     const early = q.change.lean ? longRun(q.change) : null, run = change => Engine.simulate(ready, Object.assign({ year: q.year, years: q.years, seed: q.seed }, change));
     const year = run(q.change), now = run(q.today);
     if (early) for (let i = 0; i < year.rain.length; i++) year.rain[i] *= early.scale;
@@ -90,4 +98,4 @@ onmessage = async e => {
     const bid = id + JSON.stringify(q.today); if (bid !== baseFor) { base = longRun(q.today).stats; baseFor = bid; }
     postMessage({ type: "stats", id: q.id, key: q.key, then: (early || longRun(q.change)).stats, now: base });
   } catch (err) { postMessage({ type: "error", id: q.id, message: String(err.message || err) }); }
-};
+}

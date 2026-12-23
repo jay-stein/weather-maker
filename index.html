@@ -25,7 +25,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
 #strip{display:block;width:100%;height:clamp(210px,34vh,340px);cursor:crosshair;touch-action:pan-y}
 .wrap{position:relative}.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:3px 9px;border-radius:5px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0}
 .mark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);box-shadow:0 0 0 1px var(--bg);pointer-events:none}
-#waves i{position:absolute;top:-7px;height:5px;border-radius:2px;background:var(--hot);min-width:4px}#waves .cold{background:var(--cool);top:auto;bottom:-7px}.months{margin-top:9px!important;padding-left:6px;display:grid;grid-template-columns:repeat(12,1fr);font-size:14px;color:var(--soft);margin-top:4px}
+#waves{position:absolute;inset:0;overflow-x:clip;pointer-events:none}#waves i{position:absolute;top:-7px;height:5px;border-radius:2px;background:var(--hot);min-width:4px}#waves .cold{background:var(--cool);top:auto;bottom:-7px}.months{margin-top:9px!important;padding-left:6px;display:grid;grid-template-columns:repeat(12,1fr);font-size:14px;color:var(--soft);margin-top:4px}
 .key{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--soft);margin-top:10px;flex-wrap:wrap}.key i{height:10px;width:min(320px,45vw);border-radius:3px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;margin:26px 0 8px}
 .figs b{display:block;font:600 34px/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums}.figs span{color:var(--soft);font-size:15px;display:block}
@@ -131,7 +131,27 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   <p class="note gap">The type is worked out from this page’s own monthly temperatures and rain, using the Köppen–Geiger rules. The types have hard edges, so a city near a border can change type with a small shift.</p>
 </div></section>
 <section class="pane" id="p-future" role="tabpanel" hidden><div class="in">
-  <h2 id="futhead"></h2>
+  <h2>Meet a day in the future</h2>
+  <p style="margin-top:10px" id="dayintro"></p>
+  <div class="controls">
+    <label>Month<select id="dmonth"></select></label>
+    <label>Year<select id="dyear"><option>2050</option><option>2075</option><option selected>2100</option><option>2125</option><option>2150</option></select></label>
+    <label>If the world goes for<select id="dpath"><option value="ssp126">Strong cuts</option><option value="ssp245">Middle path</option><option value="ssp370" selected>High emissions</option><option value="ssp585">Very high, now unlikely</option></select></label>
+    <button class="main" id="dgo">Show me a random day</button>
+  </div>
+  <div id="dayout" hidden aria-live="polite">
+    <div class="two">
+      <div><p class="note" id="daydate" style="margin:0"></p><p class="type" id="dayhead" style="font-size:clamp(25px,3.4vw,34px);line-height:1.15"></p><p class="big" id="daytext"></p><div class="seg"><button id="dhot">Show me one of the hottest days</button></div></div>
+      <div><svg id="daychart" height="260"></svg><p class="note" id="daykey" style="margin-top:8px"></p></div>
+    </div>
+    <div class="two gap">
+      <div><h3>How bad could a heatwave get?</h3><p class="big" id="weektext" style="margin-top:12px"></p><svg id="weekchart" height="270"></svg><p class="note" style="margin-top:8px" id="weekkey"></p></div>
+      <div><h3 id="overhead"></h3><label class="year" style="margin-top:8px"><span class="note" style="font-weight:400">Slide to pick a temperature</span><input type="range" id="over" min="20" max="50" step="1"></label><div class="figs" id="overfigs" style="margin:10px 0"></div><p class="note" id="overtext"></p></div>
+    </div>
+    <p class="big gap" id="daywarn"></p>
+    <p class="note">None of these days is a forecast. Each is one possible day, made from 30 simulated years in the climate projected for that path. Local warming could be higher or lower than the middle estimate used here, and the rarest heat is the least certain part. In real heat, drink water, find somewhere cool, and check on older neighbours.</p>
+  </div>
+  <h2 class="gap" id="futhead"></h2>
   <p style="margin-top:10px">Pick a year and an emissions path. Every tab then shows that climate.</p>
   <div class="controls">
     <label class="year"><span>Year <output id="yearout"></output></span><input type="range" id="year" min="2025" max="2150" value="2025"></label>
@@ -168,13 +188,13 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </div></section>
 <section class="pane" id="p-about" role="tabpanel" hidden><div class="in">
   <h2>How it works</h2>
-  <p style="margin-top:12px">Each city’s climate is squeezed into a profile of 196 numbers. They say how warm it is, how changeable, how long spells last, and how wet, windy and sunny each month is. They can’t describe a sea breeze or a cold front hour by hour.</p><p>That detail comes from a library shared by every city, with 47 places and about 85,000 real days. For each month the page finds the months elsewhere that look most alike. It borrows how their weather moves from one day to the next, then rescales it to fit. Humidity, cloud, wind and rain come along with each borrowed day.</p><p>Wet-bulb temperature is worked out from temperature and humidity. Sunlight comes from the height of the sun and the cloud.</p><p>A city never borrows from itself. Sydney, London, New York and Moscow were kept out of the library completely, as a test.</p>
+  <p style="margin-top:12px">Each city’s climate is squeezed into a profile of about 240 numbers. They say how warm it is, how the temperature climbs and falls through a usual day, how changeable it is, how long spells last, and how wet, windy and sunny each month is. They can’t describe a sea breeze or a cold front hour by hour.</p><p>That detail comes from a shared library of about 530,000 real days from 300 airports, chosen to be as different from each other as possible. For each month, eight months elsewhere that look most alike have been picked out. The page borrows how their weather moves from one day to the next, then rescales it to fit. Humidity, cloud, wind and rain come along with each borrowed day.</p><p>Wet-bulb temperature is worked out from temperature and humidity. Sunlight comes from the height of the sun and the cloud.</p><p>A place never borrows from airports within 40 km of it. One airport in five was kept out of the library completely, as a test.</p>
   <h2 class="gap" style="margin-bottom:14px">Questions people ask</h2>
-  <details><summary>How accurate is it?</summary><div>  <p style="margin-top:12px" id="goodtext"></p>
+  <details><summary>How accurate is it?</summary><div>  <p style="margin-top:12px">The fair test is 100 airports the library has never seen, half of them picked for unusual climates. Their profiles came from odd years only, and simulated years were compared with the even years. Monthly average highs were off by 0.6 °C and lows by 0.6 °C. The real odd and even years differ from each other by 0.5 °C, so the simulation is nearly as close as real years are.</p><p>The table compares each main city with its own records.</p>
   <div class="scroll tall"><table><thead><tr><th>City</th><th>Days at 30 °C+<br>real / made</th><th>Hottest 1% of days<br>real / made</th><th>Coldest 1% of nights<br>real / made</th></tr></thead><tbody id="good"></tbody></table></div>
   <p class="note" style="margin-top:10px">Days at 30 °C+ are per year. Real is the airport record, 2010–2024 for nearly every city. Your city comes first. Made is 60 simulated years in the same climate.</p></div></details>
   <details><summary>What is it good for, and not good for?</summary><div><h3>Use it for</h3><ul><li>Seeing what a typical, hot or cold year looks like in a city.</li><li>Testing models that need realistic half-hourly weather, such as energy use.</li><li>Comparing the same weather in different climates.</li></ul><h3 style="margin-top:18px">Don’t use it for</h3><ul><li><b>Forecasts.</b> No simulated day is a prediction.</li><li><b>Safety limits.</b> Extremes rarer than about one year in 15 are guesses. So are the biggest downpours.</li><li><b>Several cities at once.</b> Each is simulated alone, so a heatwave does not travel.</li></ul></div></details>
-  <details><summary>Does the weather hang together?</summary><div><p style="margin-top:8px">Yes, mostly. Nothing here solves the physics of the air. Each simulated day takes its temperature, humidity, cloud, wind and rain pattern from the same real day somewhere similar, so nature has already done that work. Across the 190 main cities, simulated rainy days are 1.2 °C cooler than usual at their warmest, against 1.5 °C in the records, and 12 points more humid than dry days, against 14.</p><p>Wet spells come out a little too short: rain today makes rain tomorrow 2.2 times as likely as usual, against 2.5 times in the records.</p></div></details>
+  <details><summary>Does the weather hang together?</summary><div><p style="margin-top:8px">Yes, mostly. Nothing here solves the physics of the air. Each simulated day takes its temperature, humidity, cloud, wind and rain pattern from the same real day somewhere similar, so nature has already done that work. Across the 190 main cities, simulated rainy days are 1.4 °C cooler than usual at their warmest, against 1.5 °C in the records, and 12 points more humid than dry days, against 14.</p><p>Wet spells come out a little too short: rain today makes rain tomorrow 2.2 times as likely as usual, against 2.5 times in the records.</p></div></details>
   <details><summary><span id="windhead">Does the wind follow a Weibull curve?</span></summary><div><p style="margin-top:8px">The Weibull curve is the standard way to describe wind: many light breezes, few gales. Airport winds in the 190 main cities sit close to one. The simulation is built to follow it too, with each city’s own shape for each month.</p><svg id="windbars" height="230"></svg><p class="note" id="windnote"></p></div></details>
   <details><summary>How do the projections compare with others?</summary><div><ul><li><b>Singapore, 2080–2099.</b> The national study (V3) has average temperatures of 28.5–29.5 °C with strong cuts and 30.7–32.9 °C on the very high path. This page gives 28.2–29.2 and 30.1–32.1.</li><li><b>Perth, around 2090, very high path.</b> CSIRO and the Bureau of Meteorology have up to 55 days a year above 35 °C. This page gives about 70, so treat its count of very hot days there as high.</li></ul></div></details>
   <details><summary>What does it leave out?</summary><div><ul><li>Future rain is far less certain than future temperature. The page uses the middle climate model, and models often disagree on wetter or drier.</li><li>Future wind and cloud are kept as they are today. Relative humidity is too, which is close to what climate models show.</li><li>The climate cycle dials hold one phase for the whole run, at its usual strength for each season. Real events grow, peak and fade. They move temperature and rain only, not wind or cloud. With thousands of places and three cycles, a few of the weak links shown will be luck.</li><li>Climate models see areas 100 km or more wide, so coastal and mountain cities are approximate.</li><li>If you make several years, they all have the climate of the first.</li><li>Stations are at airports, sometimes far from town. Caracas is measured at the coast and La Paz at El Alto, 400 metres above the centre. City centres are often warmer at night. Cloud is judged differently from airport to airport, so sunshine is scaled to each city’s published yearly hours.</li></ul></div></details>
@@ -204,7 +224,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </div></section>
 </main>
 <footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, not a forecast. Credits are in the About tab.</footer>
-<div class="in"><div id="msg" role="status">Loading the shared weather library…</div></div>
-<script src="engine.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<div class="in"><div id="msg" role="status">Loading…</div></div>
+<script src="engine.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body></html>

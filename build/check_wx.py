@@ -15,6 +15,6 @@ def f(c):
     return c,dict(mm=(round(r.sum()/yr),round(sum(n['rain']))),wet=(round(wet.sum()/yr),round(sum(n['wet']))),rainmonth_err=round(float(np.abs(np.array([r[m==i+1].sum()/yr for i in range(12)])-n['rain']).mean()),1),rh=(round(float(H.mean())),round(float(np.nanmean(rh)))),rh15=(round(float(H[:,30].mean())),round(float(np.nanmean(rh[:,30])))),wind=(round(float(W.mean()),1),round(float(np.nanmean(e['wind'])),1)),w99=(round(float(np.quantile(W,.99)),1),round(float(np.nanquantile(e['wind'],.99)),1)),max1d=round(float(r.reshape(-1).max())),sun=round(float(((1-C)*(G>0)).sum()/2/yr))),d(T,H,W,C,m,wet),d(x[ok],rh[ok],e['wind'][ok],e['cloud'][ok],M[ok],rwet[ok])
 if __name__=='__main__':
     A=[];B=[]
-    with ProcessPoolExecutor(4) as p:
+    with ProcessPoolExecutor(2) as p:
         for c,a,b,g in p.map(f,P): print(c,a,'\n     sim ',b,'\n     real',g);A.append(b);B.append(g)
     print('wet-day max anomaly, wet-dry humidity, corr(max,cloud), corr(max,humidity), wet persistence ratio');print('sim',np.mean(A,0).round(2),'real',np.mean(B,0).round(2),'mean abs diff',np.abs(np.array(A)-np.array(B)).mean(0).round(2))

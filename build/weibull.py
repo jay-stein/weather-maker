@@ -19,7 +19,7 @@ def f(c):
     q=np.r_[.1,.25,.5,.75,.9,.95,.99,.999];return c,fit(r),fit(W),float(abs(np.quantile(W,q)-np.quantile(r,q)).mean())
 if __name__=='__main__':
     os.makedirs(O,exist_ok=True);out={}
-    with ProcessPoolExecutor(4) as p:
+    with ProcessPoolExecutor(2) as p:
         for c,a,b,g in p.map(f,P): out[c]=dict(real=a,sim=b,gap=g)
     json.dump(out,open(R+'/build/weibull.json','w'))
     A=pd.DataFrame({c:o['real'] for c,o in out.items()}).T;B=pd.DataFrame({c:o['sim'] for c,o in out.items()}).T
