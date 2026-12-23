@@ -1,0 +1,20 @@
+key,id,label
+sydney,ASN00066037,Sydney Airport
+melbourne,ASN00086038,Essendon Airport
+perth,ASN00009021,Perth Airport
+singapore,SNM00048698,Changi (earlier sites before 1984)
+tokyo,JA000047662,central Tokyo
+beijing,CHM00054511,Beijing
+delhi,IN022021900,Safdarjung
+dubai,AEM00041194,Dubai Airport
+nairobi,KE000063740,Jomo Kenyatta Airport
+johannesburg,SFM00068368,OR Tambo Airport
+london,UKM00003772,Heathrow
+paris,FRM00007150,Le Bourget
+moscow,RSM00027612,VDNKh
+reykjavik,IC000004030,Reykjavik
+newyork,USW00094728,Central Park
+losangeles,USW00023174,LAX Airport
+mexicocity,MXM00076680,Tacubaya
+saopaulo,BR00E3-0520,Congonhas Airport
+anchorage,USW00026451,Anchorage Airport
