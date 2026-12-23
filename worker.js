@@ -1,5 +1,5 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js?v=9");
+importScripts("engine.js?v=10");
 let shape = null, ready = null, readyFor = "";
 
 /* Each place borrows from about 96 real months elsewhere. Fetch only those, and keep them for the next place that needs them. */
@@ -90,7 +90,7 @@ let queue = Promise.resolve();
 onmessage = e => { queue = queue.then(() => answer(e.data)); };   // one job at a time
 async function answer(q) {
   try {
-    if (q.type === "load") { shape = await fetch("data/shape.json?v=9").then(r => r.json()); postMessage({ type: "loaded" }); return; }
+    if (q.type === "load") { shape = await fetch("data/shape.json?v=10").then(r => r.json()); postMessage({ type: "loaded" }); return; }
     const id = JSON.stringify([q.key, q.numbers]);
     if (id !== readyFor) { ready = Engine.prepare(await borrow(q.numbers, q.key), q.numbers, q.key, q.trim); readyFor = id; }
     if (q.type === "rank") {

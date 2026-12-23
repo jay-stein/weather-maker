@@ -68,6 +68,18 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 #mixtext{transition:opacity .15s}#mixtext.stir{opacity:.35}
 .set{margin:22px 0 10px}.seg button b{font-weight:600;color:var(--hot);margin-left:5px;font-variant-numeric:tabular-nums}.seg button[aria-pressed=true] b{color:inherit;opacity:.85}
 .stage h2{margin-top:20px;font-size:21px}
+.wrap #win{position:absolute;top:0;bottom:0;border:2px solid var(--ink);border-radius:4px;box-shadow:0 0 0 1px var(--bg),inset 0 0 0 1px var(--bg);pointer-events:none}#strip{touch-action:pan-y}
+@media(max-width:600px){#strip{height:124px}}
+.period{margin:14px 0 6px}.ph{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;margin-bottom:10px}.ph .key{margin:0}.ph .key i{width:clamp(60px,18vw,220px)}.period h3{font-size:22px}#p-weather .controls{margin:14px 0}
+@media(max-width:600px){#p-weather #kinds,#p-weather #layers,#spots{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-4vw}#p-weather #kinds button,#p-weather #layers button,#spots button{flex:none;padding:0 11px}#p-weather .first{flex-wrap:nowrap;align-items:center;gap:8px}#again{flex:none}#p-weather .first,#p-weather .controls{margin:10px 0!important}.hint{display:none}#p-weather .key{margin-top:4px}.period{margin-top:8px}.period h3{font-size:18px}.ph{flex-wrap:nowrap;margin-bottom:8px}.ph .key{gap:6px;flex-wrap:nowrap;white-space:nowrap}#p-weather .pane-note{margin:6px 0 0}}
+#p-weather h3.note{margin-top:8px}
+#far{margin-top:26px;background:var(--band);border-radius:16px;padding:clamp(16px,2.5vw,28px)}#far .controls{margin:16px 0 12px;gap:10px}#fartext{margin:0}
+#chat{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:640px;margin-top:16px}#chat:focus-visible{outline:3px solid var(--cool);outline-offset:4px;border-radius:12px}
+.who2{display:grid;grid-template-rows:1fr auto auto;justify-items:center;text-align:center}.who2 b{font:600 17px/1.2 Archivo,sans-serif}
+.say{align-self:end;position:relative;background:var(--bg);border-radius:14px;padding:10px 13px;font-size:16px;line-height:1.35;margin-bottom:12px;min-height:5.8em;display:grid;place-items:center;width:100%}.say::after{content:"";position:absolute;left:50%;bottom:-8px;width:18px;height:18px;margin-left:-9px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.critter{width:clamp(120px,34vw,170px);height:auto;overflow:visible}.critter .bob{animation:bob 2.6s ease-in-out infinite}.critter .wave{animation:wave 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:0 100%}.critter .blink{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}#face1 .bob{animation-delay:-1.3s}#face1 .blink{animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-5px)}}@keyframes wave{50%{transform:rotate(-24deg)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.85)}}@media(prefers-reduced-motion:reduce){.critter *,.pop{animation:none!important}}
 </style></head><body>
 <header class="in top">
   <div class="brand"><b>Weather maker</b><div class="finder"><input type="search" id="find" placeholder="City, airport or code, like Broome" aria-label="Find a place" autocomplete="off" enterkeyhint="go"><div class="seg" id="hits"></div></div></div>
@@ -79,41 +91,48 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <section class="pane" id="p-place" role="tabpanel"><div class="in">
   <svg id="map" viewBox="0 0 360 140" role="img" aria-label="World map with a red dot on the chosen city. Tap to pick the nearest city." style=""></svg>
   <p class="note" style="margin:6px 0 0">Tap the map to jump to the nearest of <span id="count">3,900</span> places, or <label style="display:inline;font-weight:400">pick a main city: <select id="city" style="min-height:36px"></select></label></p>
-  <div class="two" style="margin-top:28px">
+  <div id="far"><h2 id="farhead"></h2>
+    <button id="chat" aria-label="Hear what the twins say next"><span class="who2"><span class="say" id="say0"></span><span id="face0"></span><b id="name0"></b></span><span class="who2"><span class="say" id="say1"></span><span id="face1"></span><b id="name1"></b></span></button>
+    <div class="controls" id="farbuttons"><button class="main" id="fargo"></button><button id="more">Keep chatting</button><button id="farnext">Meet another twin</button></div>
+    <p class="note" id="fartext"></p></div>
+  <div class="two gap">
     <div><h2 id="lifehead"></h2><p class="big" id="life" style="margin-top:12px"></p><p class="note" id="lifenote"></p></div>
     <div><h2 id="kophead"></h2><p class="big" id="koptext" style="margin-top:12px"></p><ul class="letters" id="letters"></ul></div>
   </div>
-  <div class="gap" id="far"><h2 id="farhead"></h2><p class="big" id="fartext" style="margin-top:12px"></p><button id="fargo" hidden></button></div>
   <div class="seasons" id="seasons" style="margin-top:34px"></div>
   <p class="note" style="margin-top:8px">Temperatures are the usual daytime high in today’s climate.</p>
 </div></section>
 <section class="pane" id="p-weather" role="tabpanel" hidden><div class="in">
   <h2 id="wxhead"></h2>
-  <p style="margin-top:10px">This is made-up weather that behaves like the real place. It is not a forecast. Press “New weather” for another year that could have happened, or ask for an unusual one.</p>
-  <div class="controls"><button class="main" id="again">New weather</button><div class="seg" id="kinds" role="group" aria-label="Unusual years"></div></div>
-  <p style="margin:0 0 4px" id="spells"></p><p class="note" id="spellnote"></p>
+  <div class="controls first"><button class="main" id="again">New weather</button><div class="seg" id="kinds" role="group" aria-label="Unusual years"></div></div>
   <div class="controls" style="margin-top:14px"><div class="seg" id="layers" role="group" aria-label="What to show"></div><div class="seg" id="which" role="group" aria-label="Which year to show"></div></div>
 </div>
-<div class="wrap"><canvas id="strip" width="365" height="48" role="img" aria-label="The chosen weather for every half hour of the year. Days run left to right, midnight at the top to midnight at the bottom."></canvas><div id="waves"></div><div class="mark" id="mark"></div><div class="tip" id="tip"></div></div>
+<div class="wrap"><canvas id="strip" width="365" height="48" role="img" aria-label="The chosen weather for every half hour of the year. Days run left to right, midnight at the top to midnight at the bottom."></canvas><div id="waves"></div><div id="win"></div><div class="mark" id="mark"></div><div class="tip" id="tip"></div></div>
 <div class="months" id="months"></div>
 <div class="in">
-  <div class="key"><span id="k0"></span><i id="ramp"></i><span id="k1"></span><span>Each column is a day, midnight at the top. Red bars above mark heatwaves and blue bars below mark cold waves. Tap a day to see it below.</span></div>
-  <div class="figs" id="figs"></div>
-  <p class="note" id="figsnote"></p>
+</div>
+<div class="in">
+  <div class="period"><div class="ph"><h3 id="closerhead"></h3><div class="key"><span id="k0"></span><i id="ramp"></i><span id="k1"></span><span class="hint">Tap or drag on the year, or use the slider.</span></div></div><div class="seg" id="spots" role="group" aria-label="Jump to a big moment"></div><input type="range" id="from" min="0" max="351" value="190" aria-label="Which two weeks to look at"></div>
+  <p class="note" id="closenote">Red is the chosen year. Blue is the same weather in today’s climate.</p>
+  <div id="lead"><div class="chart" data-k="values"><h3 class="note">Temperature, °C</h3><svg id="close" height="240"></svg></div></div>
+  <div class="two" id="rest" style="gap:20px clamp(28px,5vw,64px);margin-top:18px">
+    <div class="chart" data-k="rain"><h3 class="note">Rain, mm in each 3 hours</h3><svg id="c-rain" height="130"></svg></div><div class="chart" data-k="humidity"><h3 class="note">Humidity, %</h3><svg id="c-humidity" height="130"></svg></div>
+    <div class="chart" data-k="solar"><h3 class="note">Sunshine, W/m² on flat ground</h3><svg id="c-solar" height="130"></svg></div><div class="chart" data-k="wind"><h3 class="note">Wind, km/h</h3><svg id="c-wind" height="130"></svg></div>
+  </div>
+</div>
+<div class="in">
   <div id="wxtop"><div id="skytop"><h2 class="gap" id="skyhead">Watch the weather</h2>
   <div class="play"><button id="play">Play</button><input type="range" id="clock" min="0" max="17519" value="9000" aria-label="Time of year shown in the sky"></div></div></div>
 </div>
 <div id="wxsky"><canvas id="sky" role="img" aria-label="A drawn sky showing sun, cloud, rain or snow, and wind at the chosen time"></canvas></div>
 <div class="in">
   <div id="wxnow"><div class="now" id="now" aria-live="off"></div></div>
-  <h2 id="closerhead" style="margin:clamp(32px,4vw,52px) 0 6px">Two weeks up close</h2>
-  <p class="note" id="closenote">Red is the chosen year. Blue is the same weather in today’s climate.</p>
-  <h3 class="note">Temperature, °C</h3><svg id="close" height="240"></svg>
-  <div class="two" style="gap:20px clamp(28px,5vw,64px);margin-top:18px">
-    <div><h3 class="note">Rain, mm in each 3 hours</h3><svg id="c-rain" height="130"></svg></div><div><h3 class="note">Humidity, %</h3><svg id="c-humidity" height="130"></svg></div>
-    <div><h3 class="note">Sunshine, W/m² on flat ground</h3><svg id="c-solar" height="130"></svg></div><div><h3 class="note">Wind, km/h</h3><svg id="c-wind" height="130"></svg></div>
-  </div>
-  <label>Start of the two weeks<input type="range" id="from" min="0" max="351" value="190"></label>
+  <h2 class="gap">The whole year</h2>
+  <p style="margin-top:12px">This is made-up weather that behaves like the real place. It is not a forecast.</p>
+  <p style="margin:12px 0 4px" id="spells"></p><p class="note" id="spellnote"></p>
+  <div class="figs" id="figs"></div>
+  <p class="note" id="figsnote"></p>
+  <p class="note"><span>In the strip at the top of this tab, each column is a day, with midnight at the top. Red bars above it mark heatwaves and blue bars below mark cold waves.</span></p>
   <h2 class="gap">Take it with you</h2>
   <div class="controls"><label>Length<select id="years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label><button id="save" hidden>Download CSV</button></div>
   <p class="note">Half-hourly temperature, humidity, wet bulb, rain, wind, sunlight and cloud.</p>
@@ -253,6 +272,6 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </main>
 <footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, not a forecast. Credits are in the About tab.</footer>
 <div class="in"><div id="msg" role="status">Loading…</div></div>
-<script src="engine.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="engine.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body></html>
