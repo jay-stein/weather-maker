@@ -1,0 +1,247 @@
+# How the weather is made
+
+This is the full description of the model behind [Weather maker](https://jay-stein.github.io/weather-maker/). It covers what is measured, how a year is simulated, which probability distributions are used and where, how it was tested, what is new about it, and what it gets wrong. The code is in [`engine.js`](engine.js) (the simulator) and [`build/`](build) (the fitting).
+
+It is a **statistical** model. It holds no equations of air moving, only patterns learned from records. It has not been peer reviewed.
+
+**Contents:** [In one minute](#in-one-minute) · [What is known about a place](#what-is-known-about-a-place) · [The library of real days](#the-library-of-real-days) · [Making one day](#making-one-day) · [The other weather](#the-other-weather) · [Which distributions are used](#which-distributions-are-used) · [Chance and seeds](#chance-and-seeds) · [Climate change and what-ifs](#climate-change-and-what-ifs) · [Tests](#tests) · [What is new and what is standard](#what-is-new-and-what-is-standard) · [Limits](#limits) · [Where to look in the code](#where-to-look-in-the-code)
+
+## In one minute
+
+1. Each place is squeezed into a **profile** of about 400 numbers: usual highs and lows by month, how much they vary, how long warm spells last, the shape of the day, rain, wind and so on.
+2. A shared **library** holds about 530,000 real days from 300 airports. Temperatures in it are stored as "how unusual", not in degrees.
+3. To simulate a place, the model finds the library months whose *statistics* look most like it, anywhere in the world.
+4. It then builds the year a day at a time. It looks at the last few simulated days, finds 30 real days that followed something similar, and picks one by chance.
+5. That day's pattern is stretched to the place's own averages and spread. Its rain, wind, cloud and humidity come along with it.
+
+```mermaid
+flowchart LR
+  A[Place profile<br>about 400 numbers] --> B[8 most similar<br>library months, for each month]
+  L[Library<br>530,000 real days] --> B
+  B --> C[30 real days that<br>followed similar weather]
+  S[The last few<br>simulated days] --> C
+  C -->|one picked by chance| D[Rescale to the<br>place's own climate]
+  D --> S
+  D --> E[Humidity, cloud, wind, rain,<br>thunder, gusts, direction, snow]
+```
+
+## What is known about a place
+
+Measured from NOAA airport reports, 2010 to 2024.
+
+| Numbers | Count | Meaning |
+|---|---|---|
+| `max`, `min` | 24 | Average daily high and low, each month, °C |
+| `sdmax`, `sdmin` | 24 | Their day-to-day standard deviation |
+| `skmax`, `skmin` | 24 | Their skewness: do surprises lean hot or cold? |
+| `lag` | 12 | Correlation between one day's temperature and the next |
+| `drop` | 12 | Skewness of day-to-day changes. Below 0 means it warms slowly and cools fast |
+| `lat`, `peak`, `noon`, `yearsd` | 4 | Latitude, warmest time of day in sun time, clock time of solar noon, spread between years |
+| `shape` | 120 | The usual shape of the day: 10 numbers a month (see below) |
+| `dew`, `sddew` | 24 | Dew point and its spread |
+| `windlow`, `windhigh`, `windk` | 36 | Wind overnight and in the afternoon, and its Weibull shape |
+| `rain`, `wet`, `heavy` | 25 | Monthly rain, days with rain, and how far big days outgrow ordinary ones |
+| `sun` | 12 | Share of possible sunshine |
+| `sudden` | 36 | Leanings towards days with sharp falls, big drops since yesterday, and sharp rises |
+| `tail` | 10 | Corrections for rare heat and cold |
+| `gust`, `peaks` | 17 | Gust strength, and how the windiest days differ from the model's |
+| `storm`, `stormhour` | 20 | Thunder, by month and time of day |
+
+That is 400 numbers. There are also 96 pointers and weights saying which library months to borrow from (8 for each month), and small corrections from a practice run.
+
+**Shape of the day.** A usual day is scaled so that the average low is 0 and the average high is 1. All places' shapes are then summed up with principal components: one average shape and 10 ways of departing from it (`data/shape.json`). Four were enough for a good average day, but 10 were needed to get steep mornings right.
+
+**It can be squeezed much further.** For average temperature, 20 numbers a person can explain do about as well as the full monthly set.
+
+## The library of real days
+
+`build/air_lib.py` picks 300 airports that are as different from each other as possible. One airport in five was never allowed in, so that it could be used for testing.
+
+For each library airport, month and half hour $h$, a real temperature $T$ becomes
+
+$$z_h = \frac{T_h - \mu_h}{\sigma_h}$$
+
+where $\mu_h$ and $\sigma_h$ are the usual value and the spread at that airport, month and time of day. A $z$ of 2 means "unusually warm for here and now". This is what lets a day from Texas stand in for a day in Perth. Every day is stored as 48 values of $z$, plus the weather of that same day in 3-hour steps: dew point, wind, cloud and rain.
+
+Each day also carries a **state**: six numbers for what came before it.
+
+$$s = (\text{last half hour},\ \text{evening},\ \text{afternoon},\ \text{early morning},\ \text{average the day before},\ \text{average of 7 days})$$
+
+## Making one day
+
+### 1. Find similar months
+
+Each place and month is compared with every library month, on ten features: the log of the two spreads and of the daily range, both skews, `lag`, `drop`, day length, the warmest time of day, and average temperature. The 8 closest are kept, with more weight on the closer ones:
+
+$$w_i \propto \frac{1}{d_i^2 + d_1^2 + 0.5}$$
+
+Location plays no part, except through day length. A Perth January borrows from January in Argentina, but also from July in Algeria and May in eastern China.
+
+### 2. Learn how one day leads to the next
+
+Inside those 8 months, a weighted linear regression predicts each half hour from the state of the days before:
+
+$$\hat z_h(s) = b_{0h} + \sum_{k=1}^{6} b_{kh}\, s_k$$
+
+This is the *autoregressive* part, in the family of the classic "today is a bit like yesterday" model.
+
+### 3. Pick a real day
+
+The 30 library days whose state is closest to the simulated one are found (squared distance, plus 4 times the squared difference in yesterday's wetness). One is drawn with odds
+
+$$P(q) \propto \frac{w_{\text{month}(q)}}{\text{rank}_q + 2}\ \exp\!\big(\beta_1\,\text{fall}_q + \beta_2\,\text{drop}_q + \beta_3\,\text{rise}_q\big)$$
+
+- The first part favours closer days and better-matching months.
+- The exponential part is the place's **leaning**. *Fall* and *rise* are the day's sharpest 90-minute changes. *Drop* is how much cooler its afternoon would be than expected. The $\beta$ values change by month. They were found by simulating, comparing with the records, nudging and repeating (`build/suddenfit.js`).
+
+### 4. Keep the surprise, not the day
+
+The model does not paste the real day in. It takes the real day's **surprise**, meaning what the regression failed to predict, and adds that to the prediction for the simulated weather:
+
+$$z_h = \hat z_h(s_{\text{sim}}) + \big(z^{\text{real}}_h - \hat z_h(s_{\text{real}})\big)$$
+
+So weather joins up from day to day, and new sequences appear that never happened anywhere. This is why no bell curve is needed for daily temperature: the "noise" is a real day's own surprise, with its true lopsidedness and its true path through the day.
+
+### 5. Back to degrees
+
+$$T_h = \mu_h + \sigma_h\, z_h + D_t$$
+
+$\mu$ and $\sigma$ are the place's own, sliding smoothly between months in a way that keeps each monthly average exact. $D_t$ is a slow drift that makes whole seasons and years warm or cool. It follows
+
+$$D_t = \rho D_{t-1} + \sigma_D\sqrt{1-\rho^2}\ \varepsilon_t,\qquad \rho = e^{-1/180},\ \varepsilon_t \sim N(0,1)$$
+
+with $\sigma_D$ set so that years differ as much as they do in the records (`yearsd`).
+
+### 6. Correct the rare days
+
+Fifteen years of reports say little about a once-in-20-years day. So about 1,950 long daily records were read. Extreme value theory (see below) gives the size of a usual yearly extreme and a once-in-20-years one. Places without a long record borrow from similar and nearby ones. Beyond the mark that 1 day in 20 passes, each day's excess is stretched or shrunk to match.
+
+A 40-year practice run then removes any leftover drift in the average highs and lows.
+
+## The other weather
+
+All of it comes from the *same borrowed day* as the temperature. That is what makes hot days dry, storms humid and wet days dull without separate rules for each pair.
+
+- **Humidity.** The borrowed dew point, in units of "how unusual", is rescaled to the place's own dew point and spread. It can't go above the air temperature.
+- **Rain: does it fall?** Borrowed days are ranked by wetness. If a place has 6 wet days in a month, rain falls on the borrowed days in the wettest 6/30.
+- **Rain: how much?** The more extreme the rank, the more rain. With $E$ the rank turned into an exponential variable, $R = r_0 + c\,E^{\,h}$, where $h$ is `heavy`, about 1.24 for a typical place. This is a Weibull curve with shape $1/h \approx 0.8$, moved up by the smallest wet-day amount $r_0$.
+- **Rain: when?** In the borrowed day's wettest 3-hour blocks, broken into uneven bursts.
+- **Wind.** The borrowed day only says how unusual the wind is. That position is then read off the place's own Weibull curve. Each place's windiest days get a further stretch, so that yearly peaks match its records.
+- **Gusts.** $G = V + 0.415\,g\,V\,e^{0.33\,\eta}$, with $g$ the place's own number and $\eta$ a normal variable that lingers from one half hour to the next. Thunder makes gusts stronger.
+- **Wind direction.** A sea breeze can't be borrowed from another coast. So each place remembers 48 of its own real days a month, and takes directions from one that was about as warm, windy and wet.
+- **Thunder.** A logistic regression gives each day a chance of thunder, from its wetness, dew point, warmth, evening change and wind. One rule is shared by the world, with a starting level for each place and month.
+- **Cloud and sun.** Borrowed cloud is bent to match the place's sunshine. Clear-sky sunlight follows Haurwitz (1945).
+- **Snow.** Rain turns to snow around a wet-bulb temperature of 1 °C. The pack settles, and melts by 3 mm of water a day for each degree above freezing.
+- **Wet bulb** follows Stull (2011) and **feels like** follows Steadman (1994).
+
+## Which distributions are used
+
+| Where | Distribution | Why |
+|---|---|---|
+| Daily temperature | **None.** Real surprises are resampled | Daily highs are often lopsided. Their skewness is beyond ±0.5 in 32% of place-months, so a normal curve would miss heat spikes and cool snaps |
+| Slow drift between seasons and years | **Normal**, first-order autoregressive, 180-day memory | Yearly averages are sums of many days, which are close to normal |
+| Rare heat and cold | **Generalised extreme value**, fitted with L-moments | The standard result for the largest value in a long block of time |
+| Wind speed | **Weibull**, own shape each month | A long-standing fit for wind. The shape is mostly 1.1 to 2.2, median 1.7. A shape of 2 is also called a Rayleigh curve |
+| Half-hourly wobble in the wind | **Normal**, autoregressive, about an hour | Fills in between 3-hourly values |
+| Rain on a wet day | **Weibull** with shape about 0.8, shifted | Heavier-tailed than an exponential curve |
+| Rarest downpours, used in fitting | **Generalised extreme value**, fitted with L-moments | Daily rain usually has a heavy tail |
+| Extra strength of a gust | **Log-normal**, autoregressive | Gusts can't be weaker than the average wind, and are skewed upwards |
+| Thunder on a day | **Bernoulli**, with a logistic regression | A yes or no event with a changing chance |
+| Which real day to borrow | **Discrete**, weighted by rank and leaning | This is the main source of chance |
+| Bursts of rain within a day | **Uniform**, raised to the 5th power | A few big bursts and many small ones. A simple recipe, not a fitted one |
+
+So a normal distribution is used, but only for small or slow things. It never decides how hot a day is on its own.
+
+## Chance and seeds
+
+The model is random but repeatable. A seed (the **weather number** on the page) starts a small pseudo-random generator, mulberry32. Temperature, rain, wind wobble, thunder, gusts and direction each get their own stream made from the same seed. So changing one does not disturb the others.
+
+The same place, settings, seed and version give the same year. The same seed is also used for today's climate and the future one, so the two can be compared day by day with chance held still. A seed does not carry over between places in any useful way: seed 5 in Perth and seed 5 in Sydney are not the same weather system.
+
+Results can change when the model or its data is updated. For work that must be repeated exactly, keep the CSV or a copy of the code.
+
+## Climate change and what-ifs
+
+- **World warming** follows the IPCC's assessed figures to 2100, through a two-layer energy-balance model. Beyond 2100 it leans on the few climate models that ran on. Nothing after 2100 is an IPCC product.
+- **Local warming** uses pattern scaling: degrees of local change for each degree of world warming, by month, separately for days and nights. It is the middle of 13 CMIP6 models.
+- **Spread and rain** also scale with world warming, from 11 and 13 models.
+- **Downpours** grow by 7% for each degree, while smaller falls shrink or grow to keep the month's total.
+- **No double counting.** Profiles describe about 2010 to 2024, so only warming since then is added.
+- **El Niño, the Indian Ocean dipole and the North Atlantic Oscillation** shift monthly temperature and rain by amounts fitted on 1959 to 2022. A link is kept only if it beats 95% of the same fits with the years shifted.
+- **The mixer** on the What if tab is imaginary. It bends the same inputs and is not a projection.
+
+## Tests
+
+The honest yardstick is how much **real odd years differ from real even years** at the same place. No model fitted to one half can be expected to beat that by much on the other. "Hidden" means the model never saw those years, or never saw that airport.
+
+| What | Model's typical miss | Real odd against even years | Test |
+|---|---|---|---|
+| Average monthly highs | 0.6 °C | 0.5 °C | 100 airports kept out of the library |
+| Shape of the usual day | 0.3 °C | 0.2 °C | the same |
+| Once-in-20-years hot day | 0.65 °C | 0.66 °C | hidden years |
+| Once-in-20-years cold night | 1.0 °C | 1.07 °C | hidden years |
+| Usual yearly wettest day | 6% | 6% | hidden years |
+| Yearly peak gust | 5% | 5% | 235 airports, hidden years |
+| Days that cool 5 °C within an hour | 4.1 a year | 1.9 | 180 airports, hidden years |
+| Days that warm 5 °C within an hour | 4.4 a year | 2.0 | the same |
+| Wind direction | 10% of the time | 6% | 99 places, hidden years |
+| Thunder days | 4 a year | 3 | hidden years |
+
+These were measured as each part was built, not all at once on the final version. After each change the 190 main cities were simulated again and compared with their records.
+
+## What is new and what is standard
+
+Weather generators are a mature field, more than 40 years old. Most parts here are standard tools.
+
+**Standard**
+- Generating weather from yesterday's weather plus noise goes back to Richardson (1981). In that family the noise is normal ([Wilks and Wilby's review, 1999](https://perso.univ-rennes1.fr/valerie.monbet/doc/Wilks&Wilby.pdf)).
+- Picking tomorrow from real days that followed similar weather is nearest-neighbour resampling: [Rajagopalan and Lall, 1999](https://typeset.io/papers/a-k-nearest-neighbor-simulator-for-daily-precipitation-and-4bqcofkfew), and KNMI's [Rhine basin generator](https://www.knmi.nl/research/publications/rainfall-generator-for-the-rhine-basin-multi-site-generation-of-weather-variables-by-nearest-neighbour-resampling).
+- Weibull wind, extreme value theory, L-moments, logistic regression and pattern scaling are all textbook methods.
+- Covering the world from a few numbers is not new either. [GWGEN](https://gmd.copernicus.org/preprints/gmd-2017-42/gmd-2017-42-manuscript-version5.pdf) makes daily weather anywhere from six monthly values. [Meteonorm](https://meteonorm.meteotest.ch/assets/downloads/mn82_theory.pdf), a commercial product, has long made hourly weather for any place.
+
+**Closest relatives**
+- [Mehrotra, Westra and others, 2012](https://digital.library.adelaide.edu.au/dspace/bitstream/2440/70001/1/hdl_70001.pdf), in Australia, make daily rain for places without a gauge by borrowing from nearby stations picked for likely similarity. Its companion paper does the same within the day. That is close to the idea of this library, for rain.
+- [A recent hourly generator for Germany](https://hess.copernicus.org/articles/27/3957/2023/) also mixes fitted curves with resampled days.
+
+**Less usual here.** We have not found a published generator that combines these, though our search was short and was not a full literature review.
+- One shared library of real days for the whole world, matched on *statistics* and not on location, and stored as "how unusual" so that any place can use any day.
+- Whole half-hourly days borrowed together with their humidity, wind, cloud and rain.
+- Leanings that tilt the odds of each borrowed day, fitted so that sudden cool changes and sudden heat come about as often as they should.
+- About 400 numbers a place, small enough to run in a phone's browser, including for a file a visitor brings.
+
+**Not cutting edge.** Current research works on weather that moves across a whole map at once ([temperature over France, 2025](https://ascmo.copernicus.org/articles/11/203/2025/)), and on deep generative models trained on huge archives ([TemperatureGAN](https://arxiv.org/pdf/2306.17248), [diffusion models guided by weather stations](https://arxiv.org/pdf/2406.16947v3.pdf)). This model does neither. We have not run it against any of the generators named here, so we can't say it is better or worse.
+
+A fair summary is a new arrangement of well-known parts, tested with some care, and not a scientific breakthrough.
+
+## Limits
+
+- **Each place stands alone.** A front crossing Adelaide does not reach Melbourne the next day.
+- **Sudden changes** are still too rare: across the 190 main cities, days that warm 5 °C within an hour come about 18% too seldom, and those that cool as fast 17%.
+- **The library ends in 2024.** Truly new kinds of weather can't appear. Future days are today's days, shifted and stretched.
+- **Future wind, cloud and humidity** patterns are held as they are now.
+- **Perth's very hot days** late this century, on the highest emissions, come out high: about 70 a year above 35 °C, against up to 55 from CSIRO and the Bureau of Meteorology.
+- **Snowfall totals** come out too high, so only days with snow are shown.
+- **Airports are not cities.** Towns are often warmer at night.
+- **Some rain is rough.** 671 airports have no good gauge nearby and use the ERA5 reconstruction.
+- It is not a forecast, and it is not fit for safety or engineering design without independent checking.
+
+## Where to look in the code
+
+| Step | In `engine.js` | Fitted by |
+|---|---|---|
+| Similar months | `features`, `search` | `build/pack.js`, `build/air_pack.js` |
+| One day to the next | `memory` | worked out in the browser |
+| Picking a day | `simulate` | `build/suddenfit.js` |
+| Shape of the day | `plan` | `build/dayshape.py` |
+| Rare heat and cold | `bend` | `build/longtails.py`, `tailpool.py`, `tailfit.py` |
+| Rain, humidity, sun | `weather` | `build/air_rain.py`, `rainpool.py` |
+| Wind and gusts | `windy`, `stretch`, `gusts` | `build/weibull.py`, `gustfit.py`, `peaks.py` |
+| Direction | `directions` | `build/windbank.py` |
+| Thunder | `stormy` | `build/thunderfit.py`, `stormpool.py`, `stormlevel.js` |
+| Snow | `snowpack` | `build/snow.py` |
+| Climate change | `changes` | `build/gmst.py`, `pattern.py`, `spread.py`, `cycles.py` |
+| A visitor's own file | `station.js` | worked out in the browser |
+
+To run it in Node: `const E = require("./engine.js")`, then see `build/jumprun.js` for a short working example.
+
+Full credits for data and research are in the [About tab](https://jay-stein.github.io/weather-maker/#perth/about). Created by Jay Stein, built with Claude (Anthropic).

@@ -92,7 +92,7 @@ function colour(t) {
 }
 let kind = "", tab = "place", layer = "values", view = 0, clock = 9000, playing = 0, dials = {}, cycles = {}, land = "", wanted = "";
 let D, G, city, numbers, edited = false, seed = 1, last = null, stats = null, ask = 0, busy = false, timer = 0, downloads = null, libraryReady = false;
-const worker = new Worker("worker.js?v=14");
+const worker = new Worker("worker.js?v=15");
 const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, cycles, layer, numbers: edited ? numbers : null });
 
 // ---- climate ----
@@ -112,7 +112,7 @@ function request(wait = 0) { waiting = true; clearTimeout(timer); timer = setTim
 function send() {
   if (!libraryReady || !city) return;
   if (busy) { timer = setTimeout(send, 60); return; }
-  busy = true; waiting = false; const y = +$("year").value;
+  busy = true; waiting = false; const y = +$("year").value; if (document.activeElement !== $("seed")) $("seed").value = seed; address();
   $("msg").textContent = "Simulating…";
   worker.postMessage({ type: "run", id: ++ask, key: city.key, numbers, trim: edited ? null : city.trim, year: y, years: +$("years").value, seed, change: Engine.changes(city, numbers, growth(city, y), dialled(), cycles), today: Engine.changes(city, numbers, growth(city, NOW)) });
 }
@@ -333,7 +333,7 @@ function search(from = "find", to = "hits") {
 const BANDS = [["Freezing", 0, [58, 60, 140]], ["Very cold", 7, [66, 112, 190]], ["Cold", 13, [104, 165, 214]], ["Cool", 18, [160, 211, 205]], ["Comfortable", 24, [122, 186, 98]], ["Warm", 29, [247, 208, 84]], ["Hot", 35, [238, 128, 50]], ["Sweltering", 99, [172, 30, 46]]];   // each up to this many degrees
 const bandOf = t => BANDS.findIndex(b => t < b[1]);
 let PRINTS = null, SHAPE = null, rivals = null, rivalsFor = "", wall = "like";
-const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=14").then(r => r.json()), SHAPE || fetch("data/shape.json?v=14").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
+const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=15").then(r => r.json()), SHAPE || fetch("data/shape.json?v=15").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
 /* The usual temperature at each half hour, by the clock, for the middle of each month in year y. */
 function usual(c, y) {
   const n = c.numbers, g = growth(c, y), late = Math.round((n.noon - 12) * 2);
@@ -593,7 +593,7 @@ function drawDay() {
 // ---- tabs, the year and the address bar ----
 const TABS = { place: "Place", weather: "Weather", climate: "Climate", future: "Future", whatif: "What if", about: "About" };
 let TW = null;
-const loadTwins = () => (TW ||= fetch("data/twins.json?v=14").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v }; }).catch(() => (TW = null)));
+const loadTwins = () => (TW ||= fetch("data/twins.json?v=15").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v }; }).catch(() => (TW = null)));
 /* Climate twins: the places whose months of highs, lows and rain today are closest to what is projected here. Months are counted from midwinter, so hemispheres can match. */
 const kmBetween = (a, b) => { const q = Math.PI / 180, c = Math.sin(a.lat * q) * Math.sin(b.lat * q) + Math.cos(a.lat * q) * Math.cos(b.lat * q) * Math.cos((a.lon - b.lon) * q); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); };
 const fullName = c => [c.name.replace(/ \(.*/, ""), c.state, c.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
@@ -737,10 +737,10 @@ function show(t, push = true) {
   redraw(); drawPair(); if (stats) drawMix(); if (push) address(true);
 }
 function address(push) {   // the address holds the place, tab and year, so a link or the back button returns to them
-  if (!city) return; const h = "#" + [wanted || city.key, tab, ...(+$("year").value > NOW ? [$("year").value, $("path").value] : [])].join("/");
+  if (!city) return; const h = "#" + [wanted || city.key, tab, ...(+$("year").value > NOW ? [$("year").value, $("path").value] : []), ...(seed > 1 ? ["w" + seed] : [])].join("/");
   if (h !== location.hash) try { history[push ? "pushState" : "replaceState"](null, "", h); } catch (e) {}
 }
-function readAddress() { const [c, t, y, p] = location.hash.slice(1).split("/"); return { c, t, y: +y >= NOW && +y <= 2150 ? +y : NOW, p: PATHS[p] ? p : "ssp245" }; }
+function readAddress() { const [c, t, ...q] = location.hash.slice(1).split("/"), w = q.find(x => /^w\d{1,6}$/.test(x)), [y, p] = q.filter(x => x !== w); return { c, t, w: w ? Math.max(1, +w.slice(1)) : 1, y: +y >= NOW && +y <= 2150 ? +y : NOW, p: PATHS[p] ? p : "ssp245" }; }
 function named() {   // keeps the year box, the slider and the reminder bar in step
   const y = +$("year").value, S = [NOW, ...[2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100, 2125, 2150].filter(v => v > NOW)]; if (!S.includes(y)) S.push(y); S.sort((a, b) => a - b);
   $("when").innerHTML = S.map(v => `<option value="${v}"${v === y ? " selected" : ""}>${v === NOW ? `This year (${v})` : v}</option>`).join(""); $("yearout").value = y === NOW ? "This year" : y;
@@ -749,7 +749,7 @@ function named() {   // keeps the year box, the slider and the reminder bar in s
 }
 function setYear(y, wait = 0) { kind = ""; $("year").value = y; named(); address(); drawWorld(); drawClimate(); drawTwins(); request(wait); }
 let AIR = [], PLACES = {}, ALL = [];                             // airports, and every place on the page
-const airReady = fetch("data/airports.json?v=14").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
+const airReady = fetch("data/airports.json?v=15").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
 /* Which places lend this one their days, most used first. */
 async function drawBorrow() {
   await airReady; const c = city, sum = {}; numbers.near.flat().forEach(([id, w]) => { const k = id.split("-")[0]; sum[k] = (sum[k] || 0) + w; });
@@ -778,16 +778,23 @@ function keepMine() { try { localStorage.setItem("stations", JSON.stringify(MINE
 function addMine(s) { MINE = MINE.filter(m => m.row.key !== s.row.key).concat(s); store[s.row.key] = Promise.resolve(dress(JSON.parse(JSON.stringify(s.file)), s.row)); ALL = ALL.filter(c => c.key !== s.row.key).concat(s.row); drawMine(); }
 function drawMine() { $("mine").innerHTML = MINE.map(m => `<button data-c="${m.row.key}">${esc(m.row.name)}</button>`).join(""); $("minehead").hidden = !MINE.length; }
 function drawReport() { const m = city && MINE.find(x => x.row.key === city.key); $("minebox").hidden = !m; if (m) { $("minetitle").textContent = `How your file for ${m.row.name} was read`; $("minelist").innerHTML = m.report.lines.map(l => `<li>${esc(l)}</li>`).join(""); } }
-async function makeStation() {
-  const say = t => ($("stnote").textContent = t), file = $("stfile").files[0], degrees = (id, back) => { const t = $(id).value.trim().replace(/[−–]/g, "-").replace(/(\d),(\d)/, "$1.$2"), v = parseFloat(t); return back.test(t) ? -Math.abs(v) : v; }, lat = degrees("stlat", /s(outh)?$/i), lon = degrees("stlon", /w(est)?$/i);
-  if (making) return; if (!file) return say("Choose a file first."); if (file.size > 150e6) return say("That file is over 150 MB. Trim it to about 15 years and try again.");
-  say("Reading the file…"); $("stgo").disabled = true; let text; try { text = await file.text(); } catch (e) { return say("That file could not be opened."); } finally { $("stgo").disabled = false; }
+const opened = f => (/\.gz$/i.test(f.name) ? new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text() : f.text());
+/* A real file to try: five years of hourly readings from Geraldton Airport. */
+async function trySample() {
+  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=15"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
+  $("stname").value = "Geraldton sample"; $("stlat").value = "-28.80"; $("stlon").value = "114.70"; for (const k of ["stclock", "stunit", "stwind"]) $(k).value = ""; makeStation(text);
+}
+async function makeStation(sample) {
+  const say = t => ($("stnote").textContent = t), files = sample ? [] : [...$("stfile").files], file = files[0], degrees = (id, back) => { const t = $(id).value.trim().replace(/[−–]/g, "-").replace(/(\d),(\d)/, "$1.$2"), v = parseFloat(t); return back.test(t) ? -Math.abs(v) : v; }, lat = degrees("stlat", /s(outh)?$/i), lon = degrees("stlon", /w(est)?$/i);
+  if (making) return; if (!file && !sample) return say("Choose a file first."); if (files.reduce((s, f) => s + f.size, 0) > 150e6) return say("That is over 150 MB. Use about 15 years at most, and try again.");
+  say("Reading the file…"); $("stgo").disabled = true; let texts; try { texts = sample ? [sample] : await Promise.all(files.map(opened)); } catch (e) { return say("That file could not be opened."); } finally { $("stgo").disabled = false; }
+  const text = texts[0];
   if (/^\s*\{/.test(text)) { try { const s = checked(JSON.parse(text)); addMine(s); keepMine(); await setCity(s.row.key); say(`${s.row.name} is ready.`); } catch (e) { say(e instanceof SyntaxError ? "That is not a station saved from this page." : e.message); } return; }
   if (!(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) return say("Type the station’s latitude and longitude, such as −31.95 and 115.86. South and west are negative.");
   await airReady; const here = { lat, lon }, near = ALL.filter(c => !c.mine).reduce((a, c) => (kmBetween(c, here) < kmBetween(a, here) ? c : a)), km = kmBetween(near, here); let base; try { base = await fetchCity(near.key); } catch (e) { return say("The page could not load the nearest place. Check the connection and try again."); }
-  const own = Math.round((base.numbers.noon - 12 + base.lon / 15) * 4) / 4, zone = km < 600 ? own : Math.round(lon / 15), name = tidy($("stname").value) || tidy(file.name.replace(/\.[^.]+$/, "")) || "My station", key = `my-${near.key}-${Date.now().toString(36)}`;
+  const own = Math.round((base.numbers.noon - 12 + base.lon / 15) * 4) / 4, zone = km < 600 ? own : Math.round(lon / 15), name = tidy($("stname").value) || file && tidy(file.name.replace(/\.[^.]+$/, "")) || "My station", key = `my-${near.key}-${Date.now().toString(36)}`;
   making = { key, name, near, km, lat, lon }; $("stgo").disabled = true; $("stbar").hidden = false; $("stbar").value = 0; say("Reading the file…"); const { history, climate, air, ...plainBase } = base;
-  worker.postMessage({ type: "station", text, key, lat, lon, zone, noon: 12 + zone - lon / 15, clock: $("stclock").value, unit: $("stunit").value, windUnit: $("stwind").value, base: plainBase });
+  worker.postMessage({ type: "station", texts, key, lat, lon, zone, noon: 12 + zone - lon / 15, clock: $("stclock").value, unit: $("stunit").value, windUnit: $("stwind").value, base: plainBase });
 }
 async function madeStation(m) {
   const q = making; making = null; $("stgo").disabled = false; $("stbar").hidden = true; const R = m.report, few = R.years < 3, thing = { temp: "temperature", dew: "dew point", humidity: "humidity", wind: "wind", rain: "rain" }, kept = k => k === "temp" || k === "wind" && R.got.includes("windk") || k === "rain" && R.got.includes("rain") || (k === "dew" || k === "humidity") && R.got.includes("dew"), have = Object.keys(R.found).filter(kept), place = shortName(q.near), missing = [["dew", "humidity"], ["windk", "wind"], ["rain", "rain"]].filter(x => !R.got.includes(x[0])).map(x => x[1]);
@@ -805,13 +812,13 @@ async function hand(name, text, type) {
     else { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   } catch (e) { $("msg").textContent = "The file was not saved."; }
 }
-const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=14` : `data/city/${key}.json?v=14`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
+const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=15` : `data/city/${key}.json?v=15`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
 async function setCity(key, keep) {
   if (!rowOf(key)) await airReady; if (!rowOf(key)) { key = "singapore"; keep = null; }
   wanted = key; $("city").value = rowOf(key).air ? "" : key; let next;
   try { next = await fetchCity(key); } catch (e) { $("msg").textContent = "That city could not be loaded. Check the connection and try again."; if (city) $("city").value = city.air ? "" : city.key; return; }
   if (wanted !== key) return;                        // another city was picked while this one loaded
-  kind = ""; if (seed >= 70000) seed = 1 + Math.floor(Math.random() * 60000); city = next; numbers = keep || JSON.parse(JSON.stringify(city.numbers)); edited = !!keep;
+  kind = ""; if (city && seed >= 70000) seed = 1 + Math.floor(Math.random() * 60000); city = next; numbers = keep || JSON.parse(JSON.stringify(city.numbers)); edited = !!keep;
   try { localStorage.setItem("city", city.key); } catch (e) {} address();
   drawCity(); drawBorrow(); dayIntro(); request();
 }
@@ -828,15 +835,15 @@ async function save() {
 }
 
 async function start() {
-  [D, G] = await Promise.all(["data/cities.json?v=14", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  [D, G] = await Promise.all(["data/cities.json?v=15", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
   const regions = [...new Set(D.cities.map(c => c.region))].sort();
   $("city").innerHTML = regions.map(g => `<optgroup label="${esc(g)}">${D.cities.filter(c => c.region === g).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}, ${esc(c.country)}</option>`).join("")}</optgroup>`).join("").replaceAll(">Singapore, Singapore<", ">Singapore<").replaceAll(">Kuwait City, Kuwait<", ">Kuwait City<");
-  ALL = D.cities.slice(); try { for (const s of JSON.parse(localStorage.getItem("stations") || "[]")) try { addMine(checked(s)); } catch (e) {} } catch (e) {} $("stgo").onclick = makeStation; $("minesave").onclick = saveMine; $("minedrop").onclick = dropMine; $("mine").onclick = e => { const b = e.target.closest("button"); if (b) setCity(b.dataset.c); };
+  ALL = D.cities.slice(); try { for (const s of JSON.parse(localStorage.getItem("stations") || "[]")) try { addMine(checked(s)); } catch (e) {} } catch (e) {} $("stgo").onclick = () => makeStation(); $("sttry").onclick = trySample; $("minesave").onclick = saveMine; $("minedrop").onclick = dropMine; $("mine").onclick = e => { const b = e.target.closest("button"); if (b) setCity(b.dataset.c); };
   $("city").insertAdjacentHTML("afterbegin", `<option value="" disabled hidden>Main cities</option>`);
   airReady.then(() => { const near = c => D.cities.some(d => Math.abs(d.lat - c.lat) < 0.03 && Math.abs(d.lon - c.lon) < 0.03); AIR = AIR.filter(c => !near(c)); ALL = D.cities.concat(AIR, MINE.map(m => m.row)); $("count").textContent = ALL.length.toLocaleString("en-AU"); if (land) drawMap(); if (document.activeElement === $("find")) search(); });
   $("mixmonths").innerHTML = $("months").innerHTML = MON.map(m => `<span>${innerWidth < 480 ? m[0] : m}</span>`).join("");
   let kept = "singapore"; try { kept = localStorage.getItem("city") || kept; } catch (e) {}
-  $("year").min = NOW; const A = readAddress(); if (A.c) kept = A.c; $("year").value = A.y; $("path").value = A.p;
+  $("year").min = NOW; const A = readAddress(); if (A.c) kept = A.c; $("year").value = A.y; $("path").value = A.p; seed = A.w;
   const boot = s => {
     if (s && s.city) { $("year").value = s.year; $("path").value = s.path; seed = s.seed; $("from").value = s.from; $("years").value = s.years || 1; dials = s.dials || {}; cycles = s.cycles || {}; layer = LAYERS[s.layer] ? s.layer : "values"; }
     drawLayers(); drawDials(); drawMixer(); clock = (+$("from").value + 7) * 48 + 28;
@@ -873,13 +880,15 @@ async function start() {
   $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { const y = document.querySelector(".tabs").offsetTop; show(b.dataset.t); if (scrollY > y) scrollTo({ top: y }); } };
   $("tabs").onkeydown = e => { const K = Object.keys(TABS), i = K.indexOf(tab) + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0); if (i !== K.indexOf(tab) && K[i]) { show(K[i]); $("tabs").querySelector("[aria-selected=true]").focus(); } };
   $("normal").onclick = () => { dials = {}; cycles = {}; mixed(); setYear(NOW); };
-  addEventListener("popstate", () => { const a = readAddress(); if (a.t !== tab) show(a.t, false); if (+$("year").value !== a.y || $("path").value !== a.p) { $("path").value = a.p; $("year").value = a.y; named(); drawWorld(); drawClimate(); request(); } if (a.c && a.c !== city.key) setCity(a.c); });
+  addEventListener("popstate", () => { const a = readAddress(); if (a.w !== seed) { seed = a.w; kind = ""; request(); } if (a.t !== tab) show(a.t, false); if (+$("year").value !== a.y || $("path").value !== a.p) { $("path").value = a.p; $("year").value = a.y; named(); drawWorld(); drawClimate(); request(); } if (a.c && a.c !== city.key) setCity(a.c); });
   $("years").onchange = () => { view = 0; request(); };
   $("layers").onclick = e => { const b = e.target.closest("button"); if (b) { layer = b.dataset.k; drawLayers(); if (last) drawStrip(); } };
   $("which").onclick = e => { const b = e.target.closest("button"); if (b) { view = +b.dataset.v; drawWhich(); drawSpells(); clock = Math.min(clock, daysIn(view) * 48 - 1); $("clock").max = daysIn(view) * 48 - 1; drawStrip(); drawClose(); drawSky(); drawJumps(); } };
   $("dials").oninput = e => { dials[e.target.id.slice(2)] = +e.target.value; mixed({ wait: 250 }); };
   $("play").onclick = () => play(!playing); $("clock").oninput = () => { play(false); clock = +$("clock").value; drawSky(); };
   $("kinds").onclick = e => { const b = e.target.closest("button"); if (b) { view = 0; $("years").value = 1; unusual(b.dataset.k); } };
+  const pickSeed = () => { const v = Math.round(+$("seed").value); if (v >= 1 && v <= 999999 && v !== seed) { seed = v; kind = ""; request(); } else $("seed").value = seed; }; $("seed").onchange = pickSeed; $("seed").onkeydown = e => { if (e.key === "Enter") { pickSeed(); e.target.blur(); } };
+  $("link").onclick = async () => { address(); const own = city.air && city.air.mine, b = $("link"); if (own) { $("seednote").textContent = "Your own station is only in this browser, so a link to it won’t open elsewhere. Save it as a file on the Place tab to share it."; return; } try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; } catch (e) { b.textContent = "See address bar"; } setTimeout(() => (b.textContent = "Copy link"), 2500); $("seednote").textContent = tweaked() || +$("years").value > 1 ? "The link holds the place, year and weather number. It doesn’t hold your weather mix or the number of years." : ""; };
   $("again").onclick = () => { kind = ""; seed = 1 + Math.floor(Math.random() * 60000); request(); };
   const goTo = (at, move = true) => { play(false); clock = at; if (move) $("from").value = Math.max(0, Math.min(daysIn(view) - 14, Math.floor(at / 48) - 6)); drawClose(); drawSky(); };   // the charts and the sky move together
   $("from").oninput = () => last && goTo((+$("from").value + 6) * 48 + 28, false);

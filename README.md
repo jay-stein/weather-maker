@@ -4,6 +4,8 @@ A web page that makes one to five synthetic years of half-hourly weather for tho
 
 Live at https://jay-stein.github.io/weather-maker/
 
+**[How the weather is made](MODEL.md)** is the full description of the model: every step, the formulas and distributions, the tests, what is new and what is not, and the limits. **[Add your own station](https://jay-stein.github.io/weather-maker/guide.html)** is a guide for people with their own readings.
+
 Created by Jay Stein, built with Claude (Anthropic). Full credits for data, research and ideas are in the About tab.
 
 There is no build step or server. To try it on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000. Opening `index.html` directly does not work, because browsers block the data files.
@@ -15,13 +17,15 @@ There is no build step or server. To try it on your own computer, run `python3 -
 | `index.html`, `app.js` | The page |
 | `engine.js` | The model. It also runs in Node |
 | `worker.js` | Runs the model in the background |
+| `station.js`, `guide.html` | Turns a visitor’s file into a place, and the guide to doing it |
+| `MODEL.md` | How the model works, in detail |
 | `data/cities.json` | The list of main cities |
 | `data/city/*.json` | One file per city: its numbers, description, local warming, climate cycle links, long records and test results |
 | `data/airports.json`, `data/air/*.json` | The list of airports, and one file each |
 | `data/twins.json` | Today’s monthly highs, lows and rain for every place, used to find climate twins |
 | `data/land.json` | Outline for the map (Natural Earth) |
 | `data/days/` | The shared real days: one file for each month of each of 300 airports (about 530,000 days in all). A page loads only the 96 or so that one place borrows from |
-| `data/shape.json` | The average shape of a day and the four ways it usually varies |
+| `data/shape.json` | The average shape of a day and the ten ways it usually varies |
 | `data/gmst.json` | World warming by year for four emissions paths |
 | `build/` | The Python scripts that made the data, for reference |
 
@@ -39,7 +43,7 @@ There is no build step or server. To try it on your own computer, run `python3 -
 
 ## Heatwaves and cold waves
 
-`build/air_lib.py` picks 300 airports as different from each other as possible and cuts their days for the library. One airport in five is never picked, so it can be used for testing. `build/pack.js` chooses the months each place borrows and writes the page's files. `build/lib_test.py` tests libraries on 100 airports they never saw: profiles from odd years, compared with even years. Monthly highs are off by 0.6 °C, against 0.5 °C between the real odd and even years. The shape of the day (`build/dayshape.py`, four numbers a month) is off by 0.3 °C, against 0.2 °C.
+`build/air_lib.py` picks 300 airports as different from each other as possible and cuts their days for the library. One airport in five is never picked, so it can be used for testing. `build/pack.js` chooses the months each place borrows and writes the page's files. `build/lib_test.py` tests libraries on 100 airports they never saw: profiles from odd years, compared with even years. Monthly highs are off by 0.6 °C, against 0.5 °C between the real odd and even years. The shape of the day (`build/dayshape.py`, four numbers a month when this was tested, ten now) is off by 0.3 °C, against 0.2 °C.
 
 The Future tab's days, worst week and days above a temperature come from 30 simulated years in three climates (now, the chosen path, and strong cuts), all with the same run of weather.
 

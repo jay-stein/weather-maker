@@ -38,27 +38,33 @@
     return [t, zone ? "Z" : ""];
   }
   const NAMES = {
-    temp: [/temp|^t$|^ta$|^tmp|dry.?bulb|^t2m|^tair|°\s*[cf]/i, /dew|wet|soil|ground|grass|max|min|feel|appar|quality|flag|water|sea|normal|departure|humid|ratio|power|heat|chill|indoor|inside/i],
-    dew: [/dew|^td$|^dwpt/i, /quality|flag|depress/i], humidity: [/humid|^rel?h|^hum/i, /quality|flag|absolute|specific|indoor|inside|max|min/i],
-    wind: [/wind.*(sp|m\/s|km|kn|mph|ms)|^ws|^sknt|^wspd|^wind$|^ff$/i, /dir|gust|max|quality|flag|chill/i], rain: [/rain|precip|prcp/i, /quality|flag|period|days|type|prob|hours/i]
+    temp: [/temp|^t$|^ta$|^tmp|dry.?bulb|^t2m|^tair|°\s*[cf]/i, /dew|wet|soil|ground|grass|max|min|high|low|thw|wbgt|feel|appar|quality|flag|water|sea|normal|departure|humid|ratio|power|heat|chill|indoor|inside/i],
+    dew: [/dew|^td$|^dwpt/i, /quality|flag|depress/i], humidity: [/humid|^rel?h|^hum/i, /quality|flag|absolute|specific|indoor|inside|max|min|high|low/i],
+    wind: [/wind.*(sp|m\/s|km|kn|mph|ms)|^ws|^sknt|^wspd|^wind$|^ff$/i, /dir|gust|max|high|quality|flag|chill/i], rain: [/rain|precip|prcp/i, /quality|flag|period|days|type|prob|hours|high|rate|\/\s*h|event|week|month|year/i]
   };
   const cleanUnit = h => (/km\/?h|kph|kmh/i.test(h) ? "kmh" : /knot|\bkn\b|\bkt\b|sknt|kts/i.test(h) ? "kt" : /mph|miles/i.test(h) ? "mph" : /m\/s|_ms\b|\bms\b|mps|metres? per|m s-1/i.test(h) ? "ms" : "");
   const WIND = { ms: 1, kmh: 1 / 3.6, kt: 0.5144, mph: 0.44704 };
 
+  /* Several files from one station, such as one for each month, as one. They need the same headings. */
+  function join(texts) {
+    const heading = t => { const L = t.slice(0, 60000).split(/\r\n|\n|\r/), i = L.findIndex(l => [",", ";", "\t", "|"].some(d => { const c = cells(l, d); return c.length > 1 && c.some(looksDate); })); return i > 0 ? L[i - 1].trim() : ""; };
+    if (texts.length > 1 && new Set(texts.map(t => heading(t.replace(/^\uFEFF/, "")))).size > 1) fail("Those files have different headings. Choose files that were saved from the same station in the same way.");
+    return texts.map(t => t.replace(/^\uFEFF/, "")).join("\n");
+  }
   function read(text, o = {}) {
-    text = text.replace(/^\uFEFF/, ""); const lines = text.split(/\r\n|\n|\r/); if (/^PK/.test(text)) fail("That looks like an Excel workbook. In Excel, use Save As and choose CSV, then try again.");
+    text = text.replace(/^\uFEFF/, "").replace(/℃/g, "°C").replace(/℉/g, "°F"); const lines = text.split(/\r\n|\n|\r/); if (/^PK/.test(text)) fail("That looks like an Excel workbook. In Excel, use Save As and choose CSV, then try again.");
     const notes = [], sample = lines.slice(0, 200).filter(l => l.trim()), D = [",", ";", "\t", "|"].map(d => [d, sample.reduce((s, l) => s + (cells(l, d).length > 1), 0), sample.reduce((s, l) => s + cells(l, d).length, 0)]).sort((a, b) => b[1] - a[1] || b[2] - a[2])[0];
-    if (!sample.length) fail("The file is empty."); if (!D[1]) fail("No columns were found. The file needs commas, semicolons or tabs between its columns."); const d = D[0], comma = d !== ",";
+    if (!sample.length) fail("The file is empty."); if (!D[1]) fail("No columns were found. The file needs commas, semicolons or tabs between its columns."); const d = D[0];
     // the header is the last line before the readings start
     let first = -1, ymd = null, head = [];
     for (let i = 0; i < Math.min(lines.length, 300) && first < 0; i++) {
       const c = cells(lines[i], d).map(x => x.trim()); if (c.length < 2) continue;
-      if (c.some(looksDate) && c.some((x, k) => !looksDate(x) && Number.isFinite(num(comma ? x.replace(",", ".") : x)))) first = i;
+      if (c.some(looksDate) && c.some((x, k) => !looksDate(x) && Number.isFinite(num(x.replace(",", "."))))) first = i;
       else for (let k = 0; k + 3 < c.length; k++) if (/^(19|20)\d{2}$/.test(c[k]) && num(c[k + 1]) >= 1 && num(c[k + 1]) <= 12 && num(c[k + 2]) >= 1 && num(c[k + 2]) <= 31 && num(c[k + 3]) <= 24) { first = i; break; }
     }
     if (first < 0) fail("No dates were found. Each row needs a date and time, such as 2024-01-31 14:30.");
     for (let i = first - 1; i >= 0; i--) if (lines[i].trim() && !/^\s*#\s*$/.test(lines[i])) { const c = cells(lines[i].replace(/^#\s*/, ""), d).map(x => x.trim()); if (c.length > 1) { head = c; break; } }
-    const row = i => { const c = cells(lines[i], d); return comma ? c.map(x => x.replace(/^(\s*-?\d+),(\d+\s*)$/, "$1.$2")) : c; }, probe = []; for (let i = first; i < lines.length && probe.length < 400; i++) if (lines[i].trim()) probe.push(row(i));
+    const row = i => { const c = cells(lines[i], d); return c.map(x => x.replace(/^(\s*-?\d+),(\d+\s*)$/, "$1.$2")); }, probe = []; for (let i = first; i < lines.length && probe.length < 400; i++) if (lines[i].trim()) probe.push(row(i));
     const width = probe[0].length, isDate = k => probe.filter(c => looksDate(c[k])).length > probe.length * 0.6; while (head.length < width) head.push("");
     let dateCol = -1, clockCol = -1; const dates = Array.from({ length: width }, (_, k) => k).filter(isDate);
     if (dates.length) { dateCol = dates.find(k => /standard|lst|local/i.test(head[k])) ?? dates.find(k => /date|time|valid/i.test(head[k])) ?? dates[0]; if (!/\d[T ]+\d/.test(probe[0][dateCol].trim()) && !/^\d{10,}$/.test(probe[0][dateCol].trim())) clockCol = Array.from({ length: width }, (_, k) => k).find(k => k !== dateCol && probe.filter(c => /^\s*\d{1,2}:\d{2}/.test(c[k] || "")).length > probe.length * 0.6 || k !== dateCol && /^(time|hour|clock)/i.test(head[k]) && probe.every(c => /^\s*\d{1,4}\s*$/.test(c[k] || "0"))) ?? -1; }
@@ -204,5 +210,5 @@
     return { numbers: n, trim: { max: r3(z.trimMax), min: r3(z.trimMin), wet: z.wet }, got: Object.keys(M.extra).filter(k => got[k]), notes };
   }
   const r3deep = v => (Array.isArray(v) ? v.map(r3deep) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, r3deep(x)])) : typeof v === "number" ? +v.toFixed(3) : v);
-  const api = { read, clock, grid, measure, build }; if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Station = api;
+  const api = { join, read, clock, grid, measure, build }; if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Station = api;
 })(typeof self !== "undefined" ? self : this);

@@ -1,0 +1,3 @@
+const fs=require('fs'),S=require('/home/user/sim/v6/site/station.js'),shape=JSON.parse(fs.readFileSync('/home/user/sim/v6/site/data/shape.json')),eco=fs.readdirSync('/tmp/st').filter(f=>/^eco-/.test(f));
+for(const L of [['davis.csv'],eco,['ambient.csv']])try{const F=S.read(S.join(L.map(f=>fs.readFileSync('/tmp/st/'+f,'utf8')))),C=S.clock(F,8,14.3,''),M=S.measure(S.grid(F,C.offset),-28.8,12.35,shape);console.log(L[0],F.T.length,JSON.stringify(F.found),F.unit,F.speed,F.notes,C,M.full,M.numbers.max.map(v=>+v.toFixed(1)).join(' '),Object.keys(M.extra))}catch(e){console.log(L[0],'FAIL',e.message)}
+try{S.join(['a,b\n2020-01-01 00:00,1','a,c\n2020-01-01 00:00,1'])}catch(e){console.log(e.message)}
