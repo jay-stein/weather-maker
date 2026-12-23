@@ -1,0 +1,5 @@
+// Days a year with snow lying, from the page's own engine, for the cities in build/snowtest.json. usage: node snowcheck.js ROOT SITE
+const fs=require('fs'),path=require('path'),[,,ROOT,SITE]=process.argv,S=path.resolve(SITE)+'/data/',E=require(path.resolve(SITE,'engine.js')),J=f=>JSON.parse(fs.readFileSync(f)),shape=J(S+'shape.json');let e=0,b=0,n=0,out=[];
+for(const [k,o] of J(ROOT+'/build/snowtest.json')){if(o.cover==null)continue;const c=J(S+'city/'+k+'.json'),ids=[...new Set(c.numbers.near.flat().map(x=>x[0]))],lib=E.gather(Object.fromEntries(ids.map(i=>{const q=fs.readFileSync(S+'days/'+i+'.bin');return [i,q.buffer.slice(q.byteOffset,q.byteOffset+q.length)]})),shape);
+ const r=E.simulate(E.prepare(lib,c.numbers,k,c.trim),{year:2001,years:20,seed:5});let w=0,no=0;if(r.snow)for(let d=0;d<r.days;d++)w+=r.snow[d*48+16]>=2.5;for(const v of r.snow||[])if(!isFinite(v))no++;w/=20;if(Math.max(w,o.cover)<3)continue;n++;e+=Math.abs(w-o.cover);b+=w-o.cover;out.push(k+' '+Math.round(o.cover)+'/'+Math.round(w)+(no?' NaN':''))}
+console.log(n,'cities: miss',(e/n).toFixed(1),'bias',(b/n).toFixed(1),'real/made:',out.join(', '));

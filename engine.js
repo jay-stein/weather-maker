@@ -288,8 +288,22 @@
     if (Math.abs(ready.late) > 0.2) { move(out, ready.late); move(base, ready.late); }
     const shift = Math.round((city.noon - 12) * 2), from = (warm + 1) * 48 - shift;    // sun time to clock time
     const cut = v => v.slice(from, from + days * 48), result = { values: cut(out), days, rows: chosenRow.slice(warm + 1, warm + 1 + days) };
-    if (ready.wet) { const w = weather(ready, o, start - (warm + 1) * 864e5, chosenRow, out, base); for (const k in w) result[k] = cut(w[k]); }
+    if (ready.wet) { const w = weather(ready, o, start - (warm + 1) * 864e5, chosenRow, out, base); for (const k in w) result[k] = cut(w[k]); if (city.min.some(v => v < 6)) result.snow = snowpack(result); }
     return result;
+  }
+
+  /* Snow lying on the ground, cm, worked out from the finished weather. Rain turns to snow around a wet-bulb temperature of 1 deg C,
+   * fresh snow is fluffier when it is cold, the pack settles towards 300 kg/m3, and 3 mm of water melts a day for each degree above freezing.
+   * The year is run twice, so that January starts with the snow left by December. */
+  function snowpack(r) {
+    const n = r.values.length, depth = new Float32Array(n), settle = Math.exp(-0.01); let water = 0, deep = 0;
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) {
+      const t = r.values[i], mm = r.rain[i];
+      if (mm > 0 && t < 9) { const s = mm / (1 + Math.exp((wetBulb(t, Math.max(5, r.humidity[i])) - 1) / 0.35)); if (s > 0.002) { water += s; deep += 100 * s / Math.max(50, Math.min(170, 67.92 + 51.25 * Math.exp(Math.min(t, 0) / 2.59))); } }
+      if (water > 0) { const dense = 100 * water / deep; water -= Math.max(0, t) * 3 / 48; if (water < 0.01) water = deep = 0; else deep = 100 * water / (dense < 300 ? 300 - (300 - dense) * settle : dense); }
+      depth[i] = deep;
+    }
+    return depth;
   }
 
   // Humidity, rain, wind and sun from the days that were chosen for their temperature.
@@ -365,6 +379,6 @@
     return (cold > 0 ? "C" : "D") + rains + (hot >= 22 ? "a" : t.filter(v => v >= 10).length >= 4 ? "b" : cold < -38 ? "d" : "c");
   }
 
-  const api = { MONTHLY, NEAR, openLibrary, gather, search, prepare, simulate, random, daylight, wetBulb, changes, climateType };
+  const api = { MONTHLY, NEAR, openLibrary, gather, search, snowpack, prepare, simulate, random, daylight, wetBulb, changes, climateType };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== "undefined" ? self : this);

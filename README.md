@@ -43,6 +43,12 @@ There is no build step or server. To try it on your own computer, run `python3 -
 
 The Future tab's days, worst week and days above a temperature come from 30 simulated years in three climates (now, the chosen path, and strong cuts), all with the same run of weather.
 
+**Rare extremes.** `build/longtails.py` reads long daily records near the airports, `build/tailpool.py` estimates once-in-20-years heat and cold for every place, and `build/tailfit.py` stores a small correction in each place's file (`tail`). `build/tailtest.py` learns from odd years and checks on even ones: the 1-in-20-year hot day misses by 0.65 °C (1.05 before) and the cold night by 1.0 °C (2.35 before). Real odd and even years differ by 0.66 and 1.07 °C.
+
+**Snow.** The engine splits rain and snow by wet-bulb temperature, then settles and melts the pack. `build/snow.py` and `build/snowcheck.js` compare days with 2.5 cm or more on the ground with station records: about 4 days a year too few on average, and 17 days out for a typical city (one city's record looks unreliable).
+
+**Weather twins.** `data/twins.json` holds 36 numbers for each place. The Place tab favours a twin that is far away or over the equator. The Future tab finds the nearest match to the projected climate.
+
 `build/waves.py` compares waves and extremes in the records and in the simulation. The page counts three or more days in a row past the limit that 1 day in 20 passes in this year's climate.
 
 ## Climate twins
