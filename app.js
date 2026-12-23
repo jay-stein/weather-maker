@@ -92,7 +92,7 @@ function colour(t) {
 }
 let kind = "", tab = "place", layer = "values", view = 0, clock = 9000, playing = 0, dials = {}, cycles = {}, land = "", wanted = "";
 let D, G, city, numbers, edited = false, seed = 1, last = null, stats = null, ask = 0, busy = false, timer = 0, downloads = null, libraryReady = false;
-const worker = new Worker("worker.js?v=15");
+const worker = new Worker("worker.js?v=16");
 const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, cycles, layer, numbers: edited ? numbers : null });
 
 // ---- climate ----
@@ -333,7 +333,7 @@ function search(from = "find", to = "hits") {
 const BANDS = [["Freezing", 0, [58, 60, 140]], ["Very cold", 7, [66, 112, 190]], ["Cold", 13, [104, 165, 214]], ["Cool", 18, [160, 211, 205]], ["Comfortable", 24, [122, 186, 98]], ["Warm", 29, [247, 208, 84]], ["Hot", 35, [238, 128, 50]], ["Sweltering", 99, [172, 30, 46]]];   // each up to this many degrees
 const bandOf = t => BANDS.findIndex(b => t < b[1]);
 let PRINTS = null, SHAPE = null, rivals = null, rivalsFor = "", wall = "like";
-const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=15").then(r => r.json()), SHAPE || fetch("data/shape.json?v=15").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
+const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=16").then(r => r.json()), SHAPE || fetch("data/shape.json?v=16").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
 /* The usual temperature at each half hour, by the clock, for the middle of each month in year y. */
 function usual(c, y) {
   const n = c.numbers, g = growth(c, y), late = Math.round((n.noon - 12) * 2);
@@ -468,7 +468,7 @@ function drawRose() {
 // ---- the city's climate ----
 const typeAt = (c, y) => { const g = growth(c, y); return Engine.climateType(numbers.max.map((v, m) => (v + numbers.min[m] + (c.warm.max[m] + c.warm.min[m]) * g) / 2), numbers.rain.map((v, m) => v * Math.exp(c.rain.month[m] * g)), numbers.lat); };
 function drawClimate() {
-  if (tab === "climate") drawPrints();
+  if (tab === "climate") { drawPrints(); drawSince(); }
   const y = +$("year").value, a = typeAt(city, NOW), b = typeAt(city, y), K = KOPPEN[a] || ["Cold climate", ""], R = city.rain;
   $("climhead").textContent = "The science of " + city.name + "’s climate";
   $("climtype").textContent = `${K[0]} (Köppen ${a})`; $("kind").textContent = `${K[0]} climate (Köppen ${a})`;
@@ -566,6 +566,33 @@ function drawWorld() {
   const band = pts(P, "low").concat(pts(P, "high").reverse()).map(p => p.map(v => v.toFixed(1)).join()).join(" ");
   svg.innerHTML = f.s + `<polygon points="${band}" fill="var(--hotfill)"/>` + Object.keys(PATHS).map(p => line(pts(p, "best"), p === P ? "var(--hot)" : "var(--soft)", p === P ? 3 : 1.5) + `<text class="${p === P ? "b" : ""}" x="${f.X(2150) + 6}" y="${f.Y(G[p].best[150]) + 5}">${PATHS[p]}</text>`).join("") + [2000, 2050, 2100, 2150].map(v => `<text x="${f.X(v)}" y="${f.base}" text-anchor="middle">${v}</text>`).join("") + `<circle cx="${f.X(y)}" cy="${f.Y(world(y))}" r="6" fill="var(--hot)" stroke="var(--bg)" stroke-width="2"/><text class="b" x="${f.X(y)}" y="${f.Y(world(y)) - 14}" text-anchor="${y > 2125 ? "end" : "middle"}">${y}: ${world(y).toFixed(1)} °C</text>`;
 }
+// ---- since 1950: measured warming, and where two paths lead ----
+let born = 0;
+const deg1 = v => `${Math.abs(v).toFixed(1)} °C`;
+/* Warming against the 1951-1980 average. city.since holds measured years, 1950 to 2024, in hundredths of a degree (build/since.py). */
+function warmedTo(c, y, path) {   // the smoothed level in any year: a straight line through the 31 years around it, or the chosen path after the records
+  const S = c.since, last = 1949 + S.length; if (y > last) { let base = 0, seen = 0; for (let k = last - 9; k <= last; k++) { base += world(k, path) / 10; seen += S[k - 1950] / 1000; } return seen + c.warm.mean * (world(y, path) - base); }
+  let n = 0, a = 0, b = 0, d = 0, e = 0; S.forEach((v, i) => { const x = i + 1950 - y; if (Math.abs(x) <= 15) { const w = 1 - (Math.abs(x) / 16) ** 2; n += w; a += w * x; b += w * v / 100; d += w * x * x; e += w * x * v / 100; } }); return (b * d - a * e) / (n * d - a * a);
+}
+function drawSince() {
+  const S = city.since, box = $("since"); box.hidden = !S || S.length < 60; if (box.hidden) return;
+  const svg = $("sincechart"), last = 1949 + S.length, V = S.map(v => v / 100), paths = [["ssp370", "High emissions"], ["ssp126", "Strong cuts"]], tops = paths.map(([p]) => warmedTo(city, 2100, p)), lo = Math.floor(Math.min(...V, 0) * 2 - 0.2) / 2, hi = Math.ceil(Math.max(...V, ...tops) * 2 + 0.2) / 2;
+  const f = frame(svg, 1949, 2101, lo, hi, { left: 40, right: 12, step: hi - lo > 7 ? 2 : 1 }), w = (f.X(2) - f.X(1)), most = Math.max(...V.map(Math.abs));
+  const bars = V.map((v, i) => `<rect x="${(f.X(1950 + i) - w * 0.42).toFixed(1)}" width="${(w * 0.84).toFixed(1)}" y="${f.Y(Math.max(v, 0)).toFixed(1)}" height="${Math.max(0.6, Math.abs(f.Y(v) - f.Y(0))).toFixed(1)}" fill="${v < 0 ? "var(--cool)" : "var(--hot)"}" opacity="${(0.35 + 0.65 * Math.abs(v) / most).toFixed(2)}"/>`).join("");
+  const run = p => { const o = []; for (let y = last - 4; y <= 2100; y++) o.push([f.X(y), f.Y(warmedTo(city, Math.max(y, last + 1), p))]); return o.slice(5); };
+  const mark = born ? `<line x1="${f.X(born)}" x2="${f.X(born)}" y1="14" y2="${f.base - 20}" stroke="var(--ink)" stroke-dasharray="4 4"/><text class="b" x="${f.X(born) + (born > 2000 ? -6 : 6)}" y="26" text-anchor="${born > 2000 ? "end" : "start"}">${born}: you</text>` : "";
+  svg.innerHTML = f.s + bars + `<line x1="${f.X(1949)}" x2="${f.X(2101)}" y1="${f.Y(0)}" y2="${f.Y(0)}" stroke="var(--soft)"/>` + line(run("ssp370"), "var(--hot)", 3) + line(run("ssp126"), "var(--ink)", 3, 'stroke-dasharray="7 5"') + paths.map(([, name], i) => `<text class="b" x="${f.X(2099)}" y="${f.Y(tops[i]) + (i ? 20 : -9)}" text-anchor="end">${name}</text>`).join("") + [1950, 1975, 2000, 2025, 2050, 2075, 2100].filter((_, i) => f.w > 480 || i % 2 === 0).map(y => `<text x="${f.X(y)}" y="${f.base}" text-anchor="${y === 2100 ? "end" : y === 1950 ? "start" : "middle"}">${y}</text>`).join("") + mark + `<line id="sinceat" y1="14" y2="${f.base - 20}" stroke="var(--soft)" visibility="hidden"/>`;
+  $("sincehead").textContent = `${city.name} since 1950`;
+  const ten = V.slice(-10).reduce((a, b) => a + b, 0) / 10, order = V.map((v, i) => [v, 1950 + i]).sort((a, b) => b[0] - a[0]), late = order.slice(0, 10).filter(x => x[1] >= 2005).length;
+  let t = `The years ${last - 9} to ${last} were ${deg1(ten)} ${ten < 0 ? "cooler" : "warmer"} than the average of 1951 to 1980. The warmest was ${order[0][1]}${late >= 6 ? `, and ${late === 10 ? "all ten" : `${late} of the ten`} warmest have come since 2005` : ""}.`;
+  if (born) {
+    const now = warmedTo(city, NOW, "ssp245"), then = warmedTo(city, born), d = now - then, old = born + 80, a = NOW - born; t = a < 8 ? `You were born into a ${city.name} that was already ${deg1(then)} warmer than the average of 1951 to 1980.` : `Since you were born, a usual year in ${city.name} has ${Math.abs(d) < 0.05 ? "hardly changed" : `become about ${deg1(d)} ${d < 0 ? "cooler" : "warmer"}`}.`;
+    if (old > NOW + 4 && old <= 2100) { const x = warmedTo(city, old, "ssp126") - now, y = warmedTo(city, old, "ssp370") - now; t += ` By the time you turn 80, in ${old}, it could be another ${deg1(y)} warmer with high emissions, or ${x < 0.05 ? "about the same as now" : `${deg1(x)} warmer`} with strong cuts.`; }
+  }
+  $("sincetext").textContent = t;
+  $("sincekey").textContent = "Each bar is one year’s average temperature against the average of 1951 to 1980, °C. Lines show the middle estimate for two paths the world could take. Real years will jump around them.";
+  svg.onpointermove = svg.onpointerdown = e => { const r = svg.getBoundingClientRect(), y = Math.max(1950, Math.min(2100, Math.round(1949 + (e.clientX - r.left - f.X(1949)) / w))), L = $("sinceat"); L.setAttribute("x1", f.X(y)); L.setAttribute("x2", f.X(y)); L.setAttribute("visibility", "visible"); const s = v => `${v < 0 ? "−" : "+"}${deg1(v)}`; $("sincesay").textContent = y <= last ? `${y}: ${s(V[y - 1950])}` : `${y}: ${s(warmedTo(city, y, "ssp126"))} with strong cuts, ${s(warmedTo(city, y, "ssp370"))} with high emissions`; };
+}
 function drawObs() {
   const svg = $("obs"), H = city.history, Y = H.years; $("obshead").textContent = "Measured so far in " + city.name;
   if (Y.length < 15) { $("obsnote").textContent = city.air && city.air.mine ? "Your station has no long record here, so there is nothing to draw." : city.air ? "This airport has no long record here. Pick one of the 190 main cities to see decades of measurements." : "This station has too many gaps for fair yearly averages."; svg.innerHTML = ""; return; }
@@ -593,7 +620,7 @@ function drawDay() {
 // ---- tabs, the year and the address bar ----
 const TABS = { place: "Place", weather: "Weather", climate: "Climate", future: "Future", whatif: "What if", about: "About" };
 let TW = null;
-const loadTwins = () => (TW ||= fetch("data/twins.json?v=15").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v }; }).catch(() => (TW = null)));
+const loadTwins = () => (TW ||= fetch("data/twins.json?v=16").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v }; }).catch(() => (TW = null)));
 /* Climate twins: the places whose months of highs, lows and rain today are closest to what is projected here. Months are counted from midwinter, so hemispheres can match. */
 const kmBetween = (a, b) => { const q = Math.PI / 180, c = Math.sin(a.lat * q) * Math.sin(b.lat * q) + Math.cos(a.lat * q) * Math.cos(b.lat * q) * Math.cos((a.lon - b.lon) * q); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); };
 const fullName = c => [c.name.replace(/ \(.*/, ""), c.state, c.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
@@ -749,7 +776,7 @@ function named() {   // keeps the year box, the slider and the reminder bar in s
 }
 function setYear(y, wait = 0) { kind = ""; $("year").value = y; named(); address(); drawWorld(); drawClimate(); drawTwins(); request(wait); }
 let AIR = [], PLACES = {}, ALL = [];                             // airports, and every place on the page
-const airReady = fetch("data/airports.json?v=15").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
+const airReady = fetch("data/airports.json?v=16").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
 /* Which places lend this one their days, most used first. */
 async function drawBorrow() {
   await airReady; const c = city, sum = {}; numbers.near.flat().forEach(([id, w]) => { const k = id.split("-")[0]; sum[k] = (sum[k] || 0) + w; });
@@ -771,7 +798,7 @@ const okNumbers = (o, deep = 0) => deep < 6 && (typeof o === "number" ? Number.i
 function checked(s) {
   const r = s && s.row, f = s && s.file, n = f && f.numbers, twelve = v => Array.isArray(v) && v.length === 12, ok = r && n && /^my-[A-Za-z0-9]+-[a-z0-9]+$/.test(r.key) && [r.lat, r.lon, r.pace].every(Number.isFinite) && ["max", "min", "sdmax", "sdmin", "rain", "wet", "dew", "near", "shape"].every(k => twelve(n[k])) && n.near.every(m => Array.isArray(m) && m.length < 20 && m.every(x => /^[A-Za-z0-9]+-\d{1,2}$/.test(x[0]) && Number.isFinite(x[1]))) && okNumbers(Object.assign({}, n, { near: 0 })) && ["trim", "warm", "spread", "wind", "top", "period"].every(k => okNumbers(f[k])) && okNumbers(f.rain) && okNumbers(f.cycles || 0);
   if (!ok) throw new Error("That is not a station saved from this page.");
-  const file = {}; for (const k of ["lat", "lon", "period", "cover", "wind", "cycles", "numbers", "warm", "spread", "rain", "top", "trim"]) file[k] = f[k]; file.key = r.key; file.cyclesource = { max: "reanalysis", min: "reanalysis", rain: "reanalysis" }; file.source = { rain: "gauge", km: null, sun: "era5" };
+  const file = {}; for (const k of ["lat", "lon", "period", "cover", "wind", "cycles", "numbers", "warm", "spread", "rain", "top", "trim"]) file[k] = f[k]; if (Array.isArray(f.since) && f.since.length < 200 && f.since.every(Number.isFinite)) file.since = f.since; file.key = r.key; file.cyclesource = { max: "reanalysis", min: "reanalysis", rain: "reanalysis" }; file.source = { rain: "gauge", km: null, sun: "era5" };
   return { row: { key: r.key, name: tidy(r.name) || "My station", state: "", country: "your station", lat: +r.lat, lon: +r.lon, pace: +r.pace, airport: tidy(r.airport, 60), air: true, mine: true, near: tidy(r.near, 60) }, file, report: s.report && typeof s.report === "object" ? { lines: (Array.isArray(s.report.lines) ? s.report.lines : []).slice(0, 12).map(x => tidy(x, 300)) } : { lines: [] } };
 }
 function keepMine() { try { localStorage.setItem("stations", JSON.stringify(MINE)); return true; } catch (e) { return false; } }
@@ -781,7 +808,7 @@ function drawReport() { const m = city && MINE.find(x => x.row.key === city.key)
 const opened = f => (/\.gz$/i.test(f.name) ? new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text() : f.text());
 /* A real file to try: five years of hourly readings from Geraldton Airport. */
 async function trySample() {
-  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=15"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
+  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=16"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
   $("stname").value = "Geraldton sample"; $("stlat").value = "-28.80"; $("stlon").value = "114.70"; for (const k of ["stclock", "stunit", "stwind"]) $(k).value = ""; makeStation(text);
 }
 async function makeStation(sample) {
@@ -812,7 +839,7 @@ async function hand(name, text, type) {
     else { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   } catch (e) { $("msg").textContent = "The file was not saved."; }
 }
-const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=15` : `data/city/${key}.json?v=15`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
+const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=16` : `data/city/${key}.json?v=16`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
 async function setCity(key, keep) {
   if (!rowOf(key)) await airReady; if (!rowOf(key)) { key = "singapore"; keep = null; }
   wanted = key; $("city").value = rowOf(key).air ? "" : key; let next;
@@ -835,7 +862,7 @@ async function save() {
 }
 
 async function start() {
-  [D, G] = await Promise.all(["data/cities.json?v=15", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  [D, G] = await Promise.all(["data/cities.json?v=16", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
   const regions = [...new Set(D.cities.map(c => c.region))].sort();
   $("city").innerHTML = regions.map(g => `<optgroup label="${esc(g)}">${D.cities.filter(c => c.region === g).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}, ${esc(c.country)}</option>`).join("")}</optgroup>`).join("").replaceAll(">Singapore, Singapore<", ">Singapore<").replaceAll(">Kuwait City, Kuwait<", ">Kuwait City<");
   ALL = D.cities.slice(); try { for (const s of JSON.parse(localStorage.getItem("stations") || "[]")) try { addMine(checked(s)); } catch (e) {} } catch (e) {} $("stgo").onclick = () => makeStation(); $("sttry").onclick = trySample; $("minesave").onclick = saveMine; $("minedrop").onclick = dropMine; $("mine").onclick = e => { const b = e.target.closest("button"); if (b) setCity(b.dataset.c); };
@@ -861,6 +888,7 @@ async function start() {
   $("hits").onclick = e => { const b = e.target.closest("button"); if (b) choose(b.dataset.c); };
   $("map").onclick = e => { const r = $("map").getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 360 - 180, y = 80 - (e.clientY - r.top) / r.height * 140, far = c => Math.hypot((c.lon - x) * Math.cos(c.lat * Math.PI / 180), c.lat - y); choose(ALL.reduce((a, c) => (far(c) < far(a) ? c : a)).key); };
   const tap = (id, f) => ($(id).onclick = e => { const b = e.target.closest("button"); if (b) f(b.dataset); });
+  $("born").innerHTML = `<option value="0">Pick a year</option>` + Array.from({ length: NOW - 1949 }, (_, i) => `<option>${NOW - i}</option>`).join(""); $("born").onchange = e => { born = +e.target.value; drawSince(); };
   tap("events", b => { const [, k, by] = OCEANS[b.i]; cycles[k] = cycles[k] === by ? 0 : by; mixed(); });
   tap("rosetimes", b => { when = b.w; drawRose(); }); $("rosemonth").innerHTML = ["All year", ...LONGMON].map((m, i) => `<option value="${i - 1}">${m}</option>`).join(""); $("rosemonth").onchange = e => { roseMonth = +e.target.value; drawRose(); };
   tap("nudges", b => { const [, , k, by] = NUDGES[b.i], [, lo, hi] = DIALS[k]; dials[k] = Math.max(lo, Math.min(hi, (dials[k] || 0) + by)); mixed({ wait: 150 }); });

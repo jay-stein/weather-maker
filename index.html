@@ -164,6 +164,13 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
     <div class="finder" id="addrival"><input type="search" id="versus" placeholder="Add a city to compare" aria-label="Add a city to compare" autocomplete="off" enterkeyhint="go"><div class="seg" id="vhits"></div></div>
     <details id="wallbox"><summary>See all 190 main cities</summary><div><div class="seg" id="wallsort" role="group" aria-label="Sort"></div><p class="note" style="margin-top:10px">Tap one to compare it with yours.</p><div id="wall"></div></div></details>
     <p class="note" style="margin-top:12px">Inspired by the temperature fingerprints of <a href="https://weatherspark.com/compare">WeatherSpark</a>. The colours, bands and numbers here are this page’s own.</p></div>
+  <div id="since" class="gap"><h2 id="sincehead"></h2>
+    <div class="controls" style="margin:12px 0"><label>The year you were born<select id="born"></select></label></div>
+    <p class="big" id="sincetext" aria-live="polite"></p>
+    <svg id="sincechart" height="290" role="img" aria-label="Yearly temperature since 1950 against the average of 1951 to 1980, then two paths to 2100" style="touch-action:pan-y;margin-top:10px"></svg>
+    <p id="sincesay" aria-live="off" style="margin:4px 0 6px;font-weight:600;min-height:1.5em">Tap or drag on the chart to read a year.</p>
+    <p class="note" id="sincekey"></p>
+    <p class="note">Measured years come from <a href="https://berkeleyearth.org/data/">Berkeley Earth</a>, which joins many stations and corrects for station moves, for an area about 100 km wide. A city’s own station can show more, because cities trap heat. The idea of exploring one city from 1950 on comes from <a href="https://www.climatevisualizer.org/">Climate Visualizer</a> by Lutz von der Burchard, and blue-to-red bars from Ed Hawkins’ warming stripes. The chart is this page’s own.</p></div>
   <h2 id="climhead" class="gap"></h2>
   <p class="type" id="climtype"></p>
   <p id="climshift"></p>
@@ -293,6 +300,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <li><b>World warming to 2100:</b> <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/">IPCC Sixth Assessment Report, Table SPM.1</a>. After 2100 the page uses a two-layer energy-balance model, as studied by <a href="https://ui.adsabs.harvard.edu/abs/2013JCli...26.1859G">Geoffroy and others, 2013</a>, driven by the <a href="https://eprints.whiterose.ac.uk/id/eprint/167582/">RCMIP</a> forcing data of Nicholls and others, 2020, and checked against the few climate models that ran on to 2150.</li>
 <li><b>Local warming, rain and day-to-day spread:</b> 11 to 13 models from <a href="https://pcmdi.llnl.gov/CMIP6/Guide/dataUsers.html">CMIP6</a>, run by climate centres around the world and coordinated by the World Climate Research Programme. Scaling a local pattern by world warming is a long-used method, reviewed by <a href="https://link.springer.com/doi/10.1007/s10584-013-1032-9">Tebaldi and Arblaster, 2014</a>.</li>
 <li><b>Temperature fingerprints:</b> the idea of colouring every hour of the usual year, and setting cities side by side, comes from <a href="https://weatherspark.com/compare">WeatherSpark</a> by Cedar Lake Ventures. This page draws its own version from its own data, so the two will differ. They are not connected.</li>
+<li><b>Warming since 1950:</b> <a href="https://essd.copernicus.org/articles/12/3469/2020/">Berkeley Earth’s land temperature record</a>, Rohde and Hausfather, 2020, shared under a Creative Commons Attribution licence. The page takes yearly averages at each place. The idea of following one city since 1950 comes from <a href="https://www.climatevisualizer.org/">Climate Visualizer</a>, by Lutz von der Burchard, and the colours nod to Ed Hawkins’ <a href="https://www.climate-lab-book.ac.uk/">warming stripes</a>. Neither is connected with this page.</li>
 <li><b>Climate twins:</b> the idea comes from the <a href="https://www.climatechangeinaustralia.gov.au/en/projections-tools/climate-analogues/">climate analogues tool</a> of CSIRO and the Bureau of Meteorology, on their Climate Change in Australia website. The matching here is the page’s own and uses different data, so its answers will differ from theirs.</li>
 <li><b>Comparisons:</b> <a href="https://www.nea.gov.sg/media/news/news/index/latest-climate-projections-for-singapore-show-intensifying-urban-heat-and-more-wet-dry-extremes">Singapore’s Third National Climate Change Study</a> and <a href="https://australiainstitute.org.au/post/perth-heatwatch-projects-55-days-over-35c-per-year-by-2090/">Perth HeatWatch</a>, the Australia Institute’s report on CSIRO and Bureau of Meteorology projections. Newer scenarios: <a href="https://www.carbonbrief.org/explainer-the-cmip7-emissions-scenarios-and-how-they-explore-future-climate-change">Carbon Brief’s CMIP7 explainer</a>.</li></ul>
 <h3 style="margin-top:18px">Methods</h3><ul>
@@ -309,6 +317,6 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </main>
 <footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, not a forecast. Credits are in the About tab.</footer>
 <div class="in"><div id="msg" role="status">Loading…</div></div>
-<script src="engine.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="engine.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body></html>
