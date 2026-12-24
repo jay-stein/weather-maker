@@ -762,13 +762,15 @@ const PAGES = {
 if (NOW > OUTLOOK.year) delete PAGES.whatif.guess;
 /* What is made up and what was measured, said in a line that stays in view. Every page is made up unless it is listed here. */
 const MODEL = "Usual patterns, modelled from past measurements", REAL = { "climate.colours": MODEL, "climate.type": MODEL, "climate.rain": MODEL, "climate.wind": MODEL, "climate.freak": "Odds worked out from real records. Not a forecast", "climate.since": "Measured years, then projections", "climate.records": "Real records beside made-up weather", "place.proof": "Real records beside made-up weather", "place.twin": "Made-up weather and real extremes. Not a forecast", "place.station": "", past: "Real weather, measured at the time. Only the pictures are drawn", "future.ahead": "Climate projections, not measurements", "place.map": MODEL, "future.season": "An outlook with chances, not an official forecast", "future.world": "Climate projections, not measurements", "future.where": "Climate projections, not measurements", "refs.all": "Real years are labelled. The rest is made up", "method.all": "", about: "" };
-/* What visitors see: three parts and About. Each part holds groups, and each group holds pages from the list above. The pages keep their old addresses. */
+/* What visitors see: four parts and About. Each part holds groups, and each group holds pages from the list above. The pages keep their old addresses. */
 const PARTS = {
-  season: ["Season ahead", { "The report": ["future.season"], "What’s usual here": ["place.map", "climate.colours", "climate.rain", "climate.wind", "climate.type", "climate.records"], "Real past weather": ["past.birthday", "past.season", "past.day"], "Weather twin": ["place.twin"] }],
+  season: ["Season ahead", { "The report": ["future.season"], "What’s usual here": ["place.map", "climate.colours", "climate.rain", "climate.wind", "climate.type", "climate.records"] }],
   make: ["Make weather data", { "A made-up year": ["weather.year", "weather.watch", "weather.numbers", "weather.download"], "Change the weather": ["whatif.mix", "whatif.guess", "whatif.does", "whatif.outside", "whatif.dials"], "Your own place": ["place.station"], "Expert tools": ["setup.all", "spread.all", "degree.all", "refs.all", "files.all", "method.all"] }],
   climate: ["Climate change", { "Years ahead": ["future.ahead", "climate.since"], "Then and now": ["climate.freak", "future.day"], "Around the world": ["future.twins", "future.world", "future.where"] }],
+  fun: ["For fun", { "Weather twin": ["place.twin"], "Relive a day": ["past.birthday", "past.day", "past.season"] }],
   about: ["About", { "About": ["place.proof", "about.how", "about.trust", "about.questions", "about.credits"] }]
 };
+const TABBED = ["season", "make", "climate", "fun"];
 const exists = id => { const [t, p] = id.split("."); return !!(PAGES[t] && PAGES[t][p]); }, pagesIn = g => g.filter(exists);
 const partOf = id => { for (const k in PARTS) for (const g in PARTS[k][1]) if (PARTS[k][1][g].includes(id)) return [k, g]; return ["season", "The report"]; };
 const groupsIn = k => Object.entries(PARTS[k][1]).filter(([, g]) => pagesIn(g).length), firstOf = k => pagesIn(groupsIn(k)[0][1])[0], home = () => firstOf("season").split(".");
@@ -926,7 +928,7 @@ function seatTwin() {
 function show(t, push = true, p = "") {
   if (!TABS[t]) [t, p] = home(); const P = PAGES[t], from = city && partOf(tab + "." + page)[0]; page = P[p] ? p : P[lastPage[t]] && push ? lastPage[t] : Object.keys(P)[0]; tab = t; lastPage[t] = page; play(false); const X = isExpert(t), id = tab + "." + page, [part, group] = partOf(id);
   document.body.dataset.view = id === "future.season" ? "report" : "page"; $("toabout").setAttribute("aria-pressed", part === "about");
-  $("tabs").innerHTML = ["season", "make", "climate"].map(k => `<button role="tab" data-t="${k}" aria-selected="${k === part}"${k === part || (part === "about" && k === "season") ? "" : ' tabindex="-1"'}>${PARTS[k][0]}</button>`).join("");
+  $("tabs").innerHTML = TABBED.map(k => `<button role="tab" data-t="${k}" aria-selected="${k === part}"${k === part || (part === "about" && k === "season") ? "" : ' tabindex="-1"'}>${PARTS[k][0]}</button>`).join("");
   for (const k in TABS) $("p-" + k).hidden = k !== tab;
   document.querySelectorAll("#p-" + tab + " [data-pg]").forEach(e => e.classList.toggle("off", !e.dataset.pg.split(" ").includes(page)));
   const G = groupsIn(part); $("groups").innerHTML = G.map(([n]) => `<button data-g="${n}" aria-pressed="${n === group}">${n}</button>`).join(""); $("groups").parentNode.hidden = G.length < 2;
@@ -1156,7 +1158,7 @@ async function start() {
   $("totwin").onclick = () => { const f = $("far"); f.tabIndex = -1; f.focus({ preventScroll: true }); scrollTo({ top: f.getBoundingClientRect().top + scrollY - document.querySelector(".tabs").offsetHeight - 16, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
   $("next").onclick = () => turn($("next").dataset.t, $("next").dataset.p); $("tocredits").onclick = e => { e.preventDefault(); turn("about", "credits"); }; $("totrust").onclick = e => { e.preventDefault(); turn("about", "trust"); }; $("tomethod").onclick = e => { e.preventDefault(); turn("method", "all"); };
   $("morebox").ontoggle = () => last && drawClose();
-  $("tabs").onkeydown = e => { const K = ["season", "make", "climate"], i = K.indexOf(e.target.dataset.t) + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0); if (K[i] && K[i] !== e.target.dataset.t) { open(firstOf(K[i])); $("tabs").querySelector("[aria-selected=true]").focus(); } };
+  $("tabs").onkeydown = e => { const K = TABBED, i = K.indexOf(e.target.dataset.t) + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0); if (K[i] && K[i] !== e.target.dataset.t) { open(firstOf(K[i])); $("tabs").querySelector("[aria-selected=true]").focus(); } };
   $("normal").onclick = () => { dials = {}; cycles = {}; mixed(); setYear(NOW); };
   $("seasonpdf").onclick = saveSeason; $("toseason").onclick = () => show("future", true, "season"); tap("freakkind", b => { freak.kind = b.k; drawFreak(); }); tap("freakruns", b => { freak.run = +b.r; drawFreak(); }); $("freakat").oninput = e => { freak.x = +e.target.value; drawFreak(); }; $("freakrec").onclick = () => { freak.x = city.freak.top[freak.kind + freak.run][0]; drawFreak(); };
   $("guessgo").onclick = () => setGuess(!guess); $("guesssee").onclick = () => { show("weather", true, "year"); scrollTo(0, 0); }; $("guessmade").textContent = OUTLOOK.made; document.querySelectorAll(".gy").forEach(e => { e.textContent = OUTLOOK.year; });
