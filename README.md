@@ -8,7 +8,7 @@ Live at https://jay-stein.github.io/weather-maker/
 
 Created by Jay Stein, built with Claude (Anthropic). Full credits for data, research and ideas are on the Credits page, under About.
 
-The site has four parts: **Season ahead**, which opens first, **Make weather data**, **Climate change** and **Fun** (the weather twin, birthdays and past days), with **About** in the corner. `PARTS` in `app.js` says which page sits where. Each page keeps its older address, such as `#perth/climate.since`, whose first word is its set in `PAGES` and not the part it is shown in. `build/preview.sh` makes a copy to try in `next/`.
+The site has four parts: **Season ahead**, which opens first, **Make weather data**, **Climate change** and **Fun** (the weather twin, birthdays and past days, a year in colour), with **About** in the corner. `PARTS` in `app.js` says which page sits where. Each page keeps its older address, such as `#perth/climate.since`, whose first word is its set in `PAGES` and not the part it is shown in. `build/preview.sh` makes a copy to try in `next/`.
 
 There is no build step or server. To try it on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000. Opening `index.html` directly does not work, because browsers block the data files.
 
