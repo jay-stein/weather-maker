@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Weather maker</title>
-<meta name="claude:search" content="Weather maker: an interactive simulator that makes synthetic half-hourly temperature, humidity, rain, wind and sunshine for world cities, for this year or any year to 2150. Tabs for the place and its Köppen climate, the weather, the climate, the future and what-if dials. Also: weather generator, climate explorer.">
+<meta name="claude:search" content="Weather maker: an interactive simulator that makes synthetic half-hourly temperature, humidity, rain, wind and sunshine for world cities, for today’s climate or any year to 2150. Tabs for the place and its Köppen climate, the weather, the climate, the future and what-if dials. Also: weather generator, climate explorer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap">
 <link rel="icon" href="data:,">
@@ -58,6 +58,7 @@ input[type=search]{font:16px "Source Sans 3",system-ui,sans-serif;color:var(--in
 .finder{position:relative;flex:0 1 340px}.finder input{width:100%!important}.finder #hits{position:absolute;z-index:9;top:100%;left:0;right:0;margin-top:4px;background:var(--bg);border-radius:8px;box-shadow:0 8px 30px #0004;display:grid;gap:0;max-height:60vh;overflow:auto}.finder #hits:empty{display:none}.finder #hits button{border:0;text-align:left;border-radius:0}.finder #hits .note{padding:10px 12px}
 .who{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-top:18px}.who p{margin:6px 0 0}.who label{grid-auto-flow:column;align-items:center;gap:10px}
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:16px}.tabs>div{display:flex;gap:clamp(0px,2vw,18px);overflow-x:auto;scrollbar-width:none}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 clamp(7px,2vw,12px);min-height:50px;color:var(--soft);white-space:nowrap;flex:none}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--hot)}
+.made{margin:0;max-width:none;background:var(--band);font-size:14px;font-weight:600;line-height:1.3}.made span{display:block;padding-block:5px}.made span[hidden]{display:none}
 .state{background:var(--band);padding:8px 0}.state .in{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.state button{min-height:36px}
 [hidden]{display:none!important}.pane{padding-block:clamp(22px,3vw,40px)}.gap{margin-top:clamp(32px,4vw,52px)}
 .letters{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}.letters li{display:grid;grid-template-columns:30px 1fr;margin:0}.letters b{font:600 20px/1.2 Archivo,sans-serif;color:var(--hot)}
@@ -96,9 +97,9 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </style></head><body>
 <header class="in top">
   <div class="brand"><b>Weather maker</b><div class="seg modes" role="group" aria-label="Mode"><button id="m-regular" aria-pressed="true">Regular</button><button id="m-expert" aria-pressed="false">Expert</button></div><div class="finder"><input type="search" id="find" placeholder="City, airport or code, like Broome" aria-label="Find a place" autocomplete="off" enterkeyhint="go"><div class="seg" id="hits"></div></div></div>
-  <div class="who"><div><h1 id="title">Loading…</h1><p class="big" id="kind"></p><p class="note" id="where" hidden style="margin-top:2px"></p></div><label>Year<select id="when"></select></label></div>
+  <div class="who"><div><h1 id="title">Loading…</h1><p class="big" id="kind"></p><p class="note" id="where" hidden style="margin-top:2px"></p></div><label>Climate of<select id="when"></select></label></div>
 </header>
-<nav class="tabs" aria-label="Sections"><div class="in" role="tablist" id="tabs"></div></nav>
+<nav class="tabs" aria-label="Sections"><div class="in" role="tablist" id="tabs"></div><p class="made"><span class="in" id="made"></span></p></nav>
 <nav class="pages in" aria-label="Pages in this section"><div class="seg" id="pages"></div></nav>
 <div class="state" id="state" hidden><div class="in"><span id="statetext"></span><button id="normal">Back to normal</button></div></div>
 <main>
@@ -155,6 +156,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </div></section>
 <section class="pane" id="p-weather" role="tabpanel" hidden><div class="in">
   <h2 id="wxhead"></h2>
+  <p style="margin:10px 0 0" id="wxsay"></p>
   <div class="controls first"><button class="main" id="again">New weather</button><div class="seg" id="kinds" role="group" aria-label="Unusual years"></div></div>
 <div data-pg="year">
   <div class="controls" style="margin-top:0"><div class="seg" id="layers" role="group" aria-label="What to show"></div><div class="seg" id="which" role="group" aria-label="Which year to show"></div></div>
@@ -195,7 +197,6 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <div class="in">
 <div data-pg="numbers">
 <h2 >The whole year</h2>
-  <p style="margin-top:12px">This is made-up weather that behaves like the real place. It is not a forecast.</p>
   <p style="margin:12px 0 4px" id="spells"></p><p class="note" id="spellnote"></p>
   <div class="figs" id="figs"></div>
   <p class="note" id="figsnote"></p>
@@ -204,7 +205,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <div data-pg="download">
 <h2 >Take it with you</h2>
   <div class="controls"><label>Length<select id="years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label><button id="save" hidden>Download CSV</button></div>
-  <p class="note">Half-hourly temperature, feels like, humidity, wet bulb, rain, thunder, wind, gusts, wind direction, sunlight, cloud and snow.</p>
+  <p class="note">Half-hourly temperature, feels like, humidity, wet bulb, rain, thunder, wind, gusts, wind direction, sunlight, cloud and snow. The file is named “made-up”, and every row says so, because none of it was measured.</p>
 </div>
 </div></section>
 <section class="pane" id="p-climate" role="tabpanel" hidden><div class="in">
@@ -316,6 +317,21 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <h2>Mix your own weather</h2>
   <p style="margin-top:10px">Tap anything below, as often as you like, and stack them up. This is for fun: the mixes are imaginary, not projections.</p>
 </div>
+<div data-pg="guess">
+<h2>The best guess for <span class="gy"></span></h2>
+  <p class="big" style="margin-top:12px">A very strong El Niño is under way in the Pacific. Forecasters expect it to fade by about May, and the world to have its warmest year on record.</p>
+  <p id="guesshere"></p>
+  <div class="controls"><button id="guessgo"></button></div>
+  <div id="guessout" hidden aria-live="polite"><p class="big" id="guesstext"></p><div class="figs" id="guessfigs"></div>
+  <p class="note">Averages over 20 made-up years that all lean the way the outlooks do. “Usual” is today’s climate without the lean.</p>
+  <div class="controls"><button class="main" id="guesssee">See one possible <span class="gy"></span></button></div></div>
+  <details><summary>What goes into it?</summary><div><ul>
+  <li><b>El Niño:</b> the Bureau of Meteorology’s <a href="https://www.bom.gov.au/climate/enso/">22 December update</a> puts the central Pacific 2.9 °C above normal, compared with the rest of the tropics. After that the guess follows the middle of <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/">NOAA’s chances</a>: near neutral by June, then leaning slightly towards La Niña. After August it is our guess, held steady.</li>
+  <li><b>Indian Ocean dipole:</b> back near neutral, so it adds nothing.</li>
+  <li><b>World temperature:</b> the UK Met Office <a href="https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2027-heading-for-a-global-temperature-record">expects 1.70 °C</a> above 1850–1900 (1.58 to 1.82). About 0.27 °C of that is El Niño’s own share. The page takes that out, and adds El Niño place by place instead, as each place’s records show.</li></ul>
+  <p>The outlooks were read on <span id="guessmade"></span> and don’t update by themselves.</p></div></details>
+  <details><summary>How good is a guess like this?</summary><div><p>It leans the odds. It can’t say what any day or week will bring. We tried the same idea on 2024, the year after the last strong El Niño, which the links had not seen. Where El Niño matters most, it cut the typical miss in a month’s temperature only from 2.3 to 2.1 °C, and it leaned the right way 63% of the time.</p></div></details>
+</div>
 <div data-pg="mix dials"><div class="mix">
     <h3 id="mixname" aria-live="polite"></h3>
     <p id="mixtext"></p>
@@ -398,6 +414,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <h3 style="margin-top:18px">Climate change</h3><ul>
 <li><b>World warming to 2100:</b> <a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/">IPCC Sixth Assessment Report, Table SPM.1</a>. After 2100 the page uses a two-layer energy-balance model, as studied by <a href="https://ui.adsabs.harvard.edu/abs/2013JCli...26.1859G">Geoffroy and others, 2013</a>, driven by the <a href="https://eprints.whiterose.ac.uk/id/eprint/167582/">RCMIP</a> forcing data of Nicholls and others, 2020, and checked against the few climate models that ran on to 2150.</li>
 <li><b>Local warming, rain and day-to-day spread:</b> 11 to 13 models from <a href="https://pcmdi.llnl.gov/CMIP6/Guide/dataUsers.html">CMIP6</a>, run by climate centres around the world and coordinated by the World Climate Research Programme. Scaling a local pattern by world warming is a long-used method, reviewed by <a href="https://link.springer.com/doi/10.1007/s10584-013-1032-9">Tebaldi and Arblaster, 2014</a>.</li>
+<li><b>Outlooks behind the best guess for 2027:</b> El Niño and the dipole from the <a href="https://www.bom.gov.au/climate/enso/">Bureau of Meteorology</a> and <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/">NOAA’s Climate Prediction Center</a>, and world temperature from the <a href="https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2027-heading-for-a-global-temperature-record">UK Met Office</a>. How they are turned into weather here is this page’s own work.</li>
 <li><b>Temperature fingerprints:</b> the idea of colouring every hour of the usual year, and setting cities side by side, comes from <a href="https://weatherspark.com/compare">WeatherSpark</a> by Cedar Lake Ventures. This page draws its own version from its own data, so the two will differ. They are not connected.</li>
 <li><b>Warming since 1950:</b> <a href="https://essd.copernicus.org/articles/12/3469/2020/">Berkeley Earth’s land temperature record</a>, Rohde and Hausfather, 2020, shared under a Creative Commons Attribution licence. The page takes yearly averages at each place. The idea of following one city since 1950 comes from <a href="https://www.climatevisualizer.org/">Climate Visualizer</a>, by Lutz von der Burchard, and the colours nod to Ed Hawkins’ <a href="https://www.climate-lab-book.ac.uk/">warming stripes</a>. Neither is connected with this page.</li>
 <li><b>Climate twins:</b> the idea comes from the <a href="https://www.climatechangeinaustralia.gov.au/en/projections-tools/climate-analogues/">climate analogues tool</a> of CSIRO and the Bureau of Meteorology, on their Climate Change in Australia website. The matching here is the page’s own and uses different data, so its answers will differ from theirs.</li>
@@ -458,8 +475,8 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </main>
 <footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, not a forecast. <a href="#/about.credits" id="tocredits">Credits</a>.</footer>
 <div class="in"><div id="msg" role="status">Loading…</div></div>
-<script src="engine.js?v=23"></script>
-<script src="station.js?v=23"></script>
-<script src="expert.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="engine.js?v=24"></script>
+<script src="station.js?v=24"></script>
+<script src="expert.js?v=24"></script>
+<script src="app.js?v=24"></script>
 </body></html>

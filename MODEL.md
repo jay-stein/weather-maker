@@ -170,6 +170,21 @@ Results can change when the model or its data is updated. For work that must be 
 - **El Niño, the Indian Ocean dipole and the North Atlantic Oscillation** shift monthly temperature and rain by amounts fitted on 1959 to 2022. A link is kept only if it beats 95% of the same fits with the years shifted.
 - **The mixer** on the What if tab is imaginary. It bends the same inputs and is not a projection.
 
+### The best guess for 2027
+
+The What if tab has one setting that follows official outlooks, read on 24 December 2026. They are typed into `OUTLOOK` in `app.js` and do not update by themselves. The setting disappears once 2027 is over.
+
+| Part | What is used | Source |
+|---|---|---|
+| El Niño, Jan to Dec | 2.6, 2.2, 1.5, 0.9, 0.4, 0, -0.3, then -0.5 °C, compared with the rest of the tropics | [Bureau of Meteorology](https://www.bom.gov.au/climate/enso/), 22 December (2.9 °C now), then our reading of the middle of [NOAA's chances](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/). After August is our assumption. |
+| Indian Ocean dipole | 0 | Bureau of Meteorology: near neutral |
+| North Atlantic Oscillation | 0 | Cannot be forecast this far ahead |
+| World temperature | 1.43 °C above 1850 to 1900 | [Met Office](https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2027-heading-for-a-global-temperature-record): 1.70 °C (1.58 to 1.82), less about 0.1 °C for each degree of El Niño, because El Niño is added place by place |
+
+Forecast centres differ. The [IRI at Columbia](https://forecast.ccsr.columbia.edu/forecasts/enso/forecast) expects a warmer Pacific later in 2027 than NOAA does.
+
+**How much it helps.** `build/after_elnino.py` tried the El Niño part on 2024, the year after the last strong El Niño and later than the years used for the fit (1959 to 2022). It used what the Pacific really did in 2024, so a true forecast would do a little worse. Across the airports with enough data for 2024, the correlation with each month's real temperature was only 0.22. Where the push was above 0.3 °C, the typical miss fell from 2.27 to 2.14 °C and the direction was right 63% of the time. So it leans the odds a little. It is not a forecast of any day, week or month.
+
 ## Expert mode
 
 Expert mode runs the same model many times and hands over numbers (`expert.js`, and `many` and `whole` in `worker.js`).
