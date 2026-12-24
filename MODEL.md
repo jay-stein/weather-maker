@@ -288,6 +288,19 @@ We hid everything but the monthly highs and lows of 121 airports (odd years) and
 - A typed record is treated as the once-in-20-years extreme.
 - Wind direction and warming come from the nearest place.
 
+**Twenty Australian towns.** `build/towns.py` picked 20 at random from Bureau of Meteorology stations with full daily records, 25 km or more from every place on the page (through GHCN-Daily, 1995 to 2024). Odd years gave the monthly averages, and even years were the truth. Typical miss:
+
+| | Page | Nearest airport as it is | Odd against even |
+|---|---|---|---|
+| Days above 35 °C a year | 2.6 | 11.2 | 0.8 |
+| Hottest day of a usual year | 1.5 °C | 2.0 | 0.8 |
+| Coldest night of a usual year | 0.8 °C | 1.6 | 0.3 |
+| Frosty nights a year | 1.2 | 2.0 | 0.3 |
+| Yearly rain, total not typed | 23% | 26% | 2.9% |
+| Yearly rain, total typed | 5.6% | | 2.9% |
+
+It does worst where the sea holds most days mild but inland air sometimes breaks through (Esperance: 2 days above 35 °C against 10 real), and on Montague Island and Cape Otway, where nights came out too cold. At Lake Victoria the highest temperature in 30 years was 53 °C, about 6 °C beyond the real record. Making the rare extremes follow the lenders more closely was tried and dropped, because it made records worse at 121 airports worldwide.
+
 ## Limits
 
 - **Each place stands alone.** A front crossing Adelaide does not reach Melbourne the next day.
