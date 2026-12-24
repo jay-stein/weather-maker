@@ -1,5 +1,5 @@
 // Peak gust of each simulated day, with wind numbers from odd years only. usage: node gustrun.js SITE KEYS.json YEARS EXTRA.json OUT part parts [all]. LEVELS=1 keeps only the levels that 50, 90, 98 and 99.73% of days stay under, and the usual yearly peak.
-const fs=require('fs'),path=require('path'),[,,SITE,KF,Y,X,O,I,P,ALL]=process.argv,S=path.resolve(SITE)+'/data/',E=require(process.env.ENGINE||path.resolve(SITE,'engine.js')),J=f=>JSON.parse(fs.readFileSync(f)),shape=J(S+'shape.json'),T=J(X),W={},cache=new Map();
+const fs=require('fs'),path=require('path'),[,,SITE,KF,Y,X,O,I,P,ALL]=process.argv,S=path.resolve(SITE)+'/data/',E=require(process.env.ENGINE||path.resolve(SITE,'engine.js')),J=f=>JSON.parse(String(fs.readFileSync(f)).replace(/\bNaN\b/g,"null")),shape=J(S+'shape.json'),T=J(X),W={},cache=new Map();
 const day=i=>{if(!cache.has(i)){const q=fs.readFileSync(S+'days/'+i+'.bin');cache.set(i,q.buffer.slice(q.byteOffset,q.byteOffset+q.length))}return cache.get(i)};
 J(KF).filter((_,i)=>i%P==I).forEach(k=>{const f=[S+'air/'+k+'.json',S+'city/'+k+'.json'].find(fs.existsSync),c=J(f),n=c.numbers,ids=[...new Set(n.near.flat().map(x=>x[0]))],lib=E.gather(Object.fromEntries(ids.map(i=>[i,day(i)])),shape);
  Object.assign(n,T[k]||{});const nf='air/n/'+k+'.json';if(!ALL&&fs.existsSync(nf)){const o=J(nf).odd;for(const q of['windlow','windhigh','windk'])n[q]=o[q]}

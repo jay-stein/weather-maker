@@ -184,31 +184,46 @@ Expert mode runs the same model many times and hands over numbers (`expert.js`, 
 
 | July-to-June year | Miss | Luck |
 |---|---|---|
-| Heating degree days, 18 °C | 18 | 17 |
-| Cooling degree days, 18 °C | 20 | 19 |
+| Heating degree days, 18 °C | 26 (2.0%) | 20 (1.6%) |
+| Cooling degree days, 18 °C | 21 (2.2%) | 17 (1.7%) |
 | Hottest day | 0.4 °C | 0.3 °C |
-| Coldest night | 0.5 °C | 0.3 °C |
+| Coldest night | 0.5 °C | 0.2 °C |
 
-The spread of yearly totals is about 12% too small once each place's warming trend is taken out of the real years. The 10% and 90% POE values therefore sit slightly too close to the middle.
+Degree days leave out places with fewer than 50 a year. The spread of yearly totals is 7% too small for heating and 4% for cooling, once each place's warming trend is taken out of the real years. It was 12% before the year-to-year drift was widened by a tenth everywhere (`YEARLY` in `engine.js`). The 10% and 90% POE values therefore sit very slightly too close to the middle.
 
 ## Tests
 
 The honest yardstick is how much **real odd years differ from real even years** at the same place. No model fitted to one half can be expected to beat that by much on the other. "Hidden" means the model never saw those years, or never saw that airport.
 
-| What | Model's typical miss | Real odd against even years | Test |
-|---|---|---|---|
-| Average monthly highs | 0.6 °C | 0.5 °C | 100 airports kept out of the library |
-| Shape of the usual day | 0.3 °C | 0.2 °C | the same |
-| Once-in-20-years hot day | 0.65 °C | 0.66 °C | hidden years |
-| Once-in-20-years cold night | 1.0 °C | 1.07 °C | hidden years |
-| Usual yearly wettest day | 6% | 6% | hidden years |
-| Yearly peak gust | 5% | 5% | 235 airports, hidden years |
-| Days that cool 5 °C within an hour | 4.1 a year | 1.9 | 180 airports, hidden years |
-| Days that warm 5 °C within an hour | 4.4 a year | 2.0 | the same |
-| Wind direction | 10% of the time | 6% | 99 places, hidden years |
-| Thunder days | 4 a year | 3 | hidden years |
+**The full test** (`retest.sh`, 24 December 2026). One run of the finished model, all parts together: 242 airports that lend no days to the library, every number taken from odd years only, 28 simulated years beside the real even years. Rain uses the 172 with a gauge nearby.
 
-These were measured as each part was built, not all at once on the final version. After each change the 190 main cities were simulated again and compared with their records.
+| What | Usual value | Typical miss | Real odd against even years | Miss in the worst tenth |
+|---|---|---|---|---|
+| Average monthly highs | 22.6 °C | 0.68 °C | 0.60 | 0.98 |
+| Average monthly lows | 12.7 °C | 0.54 °C | 0.49 | 0.91 |
+| Usual day, each half-hour | | 0.23 °C | 0.17 | 0.32 |
+| Day-to-day spread of highs | 3.6 °C | 0.34 °C | 0.32 | 0.50 |
+| Hottest 1% of days | 35.4 °C | 0.56 °C | 0.50 | 1.27 |
+| Coldest 1% of nights | −1.4 °C | 0.55 °C | 0.69 | 1.69 |
+| Days above 30 °C | 105 | 4.1 | 4.0 | 11.9 |
+| Days above 35 °C | 30 | 2.6 | 2.1 | 9.4 |
+| Nights above 20 °C | 118 | 3.7 | 2.8 | 10.7 |
+| Frosts | 50 | 4.3 | 4.0 | 10.8 |
+| Heatwaves a year | 2.2 | 0.64 | 0.63 | 1.63 |
+| Days that cool 5 °C within an hour | 20.7 | 2.5 | 1.4 | 9.6 |
+| Days that warm 5 °C within an hour | 18.5 | 2.1 | 1.4 | 7.1 |
+| Rain in a year | | 6.5% | 4.7% | 17.7% |
+| Rain in a month | 92 mm | 17.5 mm | 13.9 | 36.2 |
+| Wet days in a month | 7.9 | 1.0 | 0.85 | 1.6 |
+| Average wind | | 1.9% | 1.7% | 5.1% |
+| Windiest 1% of days | | 5.5% | 2.8% | 20.0% |
+| Strongest 1% of gusts | | 5.5% | 2.9% | 21.5% |
+| Thunder days | 39 | 1.9 | 2.4 | 6.9 |
+| Wind direction, share of the time | | 13.5% | 5.2% | 18.7% |
+
+Some parts beat the odd-against-even mark because their numbers are pooled with neighbours or long records. The weak spots are wind direction, the strongest winds and gusts, and sudden changes, which come out about 12% too rare.
+
+**Earlier tests of single parts**, on hidden years: once-in-20-years hot day 0.65 °C (real odd against even years 0.66), once-in-20-years cold night 1.0 °C (1.07), wettest day of the year 6% (6%).
 
 ### Future hot days
 
@@ -216,11 +231,11 @@ These were measured as each part was built, not all at once on the final version
 
 | Days above | Cities | Climate models, middle | This model | Typical gap |
 |---|---|---|---|---|
-| 30 °C | 151 | 136 a year | 136 | 2.7 days |
-| 35 °C | 155 | 90 | 89 | 2.8 days |
-| 40 °C | 74 | 48 | 47 | 2.3 days |
+| 30 °C | 151 | 136 a year | 136 | 2.9 days |
+| 35 °C | 155 | 90 | 89 | 2.7 days |
+| 40 °C | 74 | 49 | 47 | 2.3 days |
 
-The model's own warming comes from many of the same climate models, so this tests the method, not the climate models. As an outside check, [CSIRO and the Bureau of Meteorology](https://www.climatechangeinaustralia.gov.au/media/ccia/2.2/cms_page_media/176/CCIA_Australian_cities_1.pdf) give Perth 63 days above 35 °C (50 to 72) around 2090 on RCP8.5, and this model gives 62.
+The model's own warming comes from many of the same climate models, so this tests the method, not the climate models. As an outside check, [CSIRO and the Bureau of Meteorology](https://www.climatechangeinaustralia.gov.au/media/ccia/2.2/cms_page_media/176/CCIA_Australian_cities_1.pdf) give Perth 63 days above 35 °C (50 to 72) around 2090 on RCP8.5, and this model gives 63.
 
 ### Fine trim
 

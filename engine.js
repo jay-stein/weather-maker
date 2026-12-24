@@ -32,6 +32,7 @@
   const TURNS = 13;        // bytes in each remembered wind day: 8 directions, then how warm, change from yesterday, change to evening, wind, wetness
   const MONTHLY = ["max", "min", "sdmax", "sdmin", "skmax", "skmin", "lag", "drop"];
 
+  const YEARLY = 1.1;   // how much to widen the drift that makes one year or season warmer than another
   // ---- random numbers with a seed ----
   function random(seed) {
     let a = seed >>> 0;
@@ -266,7 +267,8 @@
     const out = new Float32Array(total * 48), base = new Float32Array(total * 48), chosenRow = new Int32Array(total), odd = ready.loud && new Float32Array(total * 48), when = []; let wetness = 0.5;
     const rho = Math.exp(-1 / 180), lagAvg = city.lag.reduce((a, b) => a + b, 0) / 12;
     const v = city.sdmax.reduce((s, x, m) => s + ((x + city.sdmin[m]) / 2.4) ** 2, 0) / 12 * (1 + lagAvg) / (1 - lagAvg) / 365;
-    const slowSd = Math.sqrt(Math.max(0, city.yearsd ** 2 - v) / 0.564); let slow = slowSd * u.normal();
+    // Measured without the boost, seasons and years varied about 6% too little at 58 cities. One worldwide factor closes most of that.
+    const slowSd = Math.sqrt(Math.max(0, (city.yearsd * YEARLY) ** 2 - v) / 0.564); let slow = slowSd * u.normal();
     const mood = [new Float32Array(total), new Float32Array(total)];   // each day's average and its change from night to evening, in units of "how unusual"
     let s = new Float64Array(6), hist = [0, 0, 0, 0, 0, 0, 0];
     const best = new Float64Array(NEIGHBOURS), who = new Int32Array(NEIGHBOURS), slot = new Int32Array(NEIGHBOURS), odds = new Float64Array(NEIGHBOURS), pred = new Float64Array(48), day = new Float64Array(48);
