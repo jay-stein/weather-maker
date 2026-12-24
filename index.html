@@ -491,6 +491,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <li><b>Long daily records and rain gauges:</b> <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA GHCN-Daily</a>, described by <a href="https://ncei.noaa.gov/pub/data/ushcn/papers/menne-etal2012.pdf">Menne and others, 2012</a>. Station moves and city growth affect them, and they are shown as measured.</li>
 <li><b>Real past weather on the Past tab:</b> daily highs, lows, rain and snow depth from GHCN-Daily, including records of the Bureau of Meteorology, the Met Office, Environment Canada, the US National Weather Service and the European Climate Assessment. Gaps are filled from airport reports in NOAA’s <a href="https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ncdc:C00516/html">Global Surface Summary of the Day</a>.</li>
 <li><b>Gaps in rain, cloud and climate cycles:</b> the ERA5 reanalysis, <a href="https://ui.adsabs.harvard.edu/abs/2020QJRMS.146.1999H/abstract">Hersbach and others, 2020</a>, read through <a href="https://weatherbench2.readthedocs.io/">WeatherBench 2</a>. Contains modified Copernicus Climate Change Service information. Neither the European Commission nor ECMWF is responsible for any use made of it here.</li>
+<li><b>Drought page:</b> rain gauges from NOAA’s <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">GHCN-Daily</a>, <a href="https://www.ncei.noaa.gov/products/climate-data-records/precipitation-gpcp-monthly">GPCP</a> (NOAA and the University of Maryland), <a href="https://www.chc.ucsb.edu/data/chirps">CHIRPS</a> (Climate Hazards Center, UC Santa Barbara, copied by Digital Earth Africa) and ERA5 (Copernicus and the European Centre). The drought levels follow the <a href="https://www.bom.gov.au/climate/drought/drought-definitions.html">Bureau of Meteorology</a>.</li>
 <li><b>Season-ahead report:</b> outlooks from NOAA, the World Meteorological Organization, the Bureau of Meteorology, the UK Met Office and Environment and Climate Change Canada, each linked in the report, with 360 runs of NOAA’s CFSv2 model and the European Centre’s SEAS5 runs since 1981. The SEAS5 part contains modified Copernicus Climate Change Service information, 2026, read from Planette’s <a href="https://registry.opendata.aws/planette_c3s_seasonal_forecast_data/">open copy</a>. Neither the European Commission nor ECMWF is responsible for how it is used here. Its daily-life pages use published thresholds from the US National Weather Service, Sports Medicine Australia, Dairy Australia, Australia’s Grains Research and Development Corporation, Western Australia’s agriculture department, the FAO, and the researchers named beside them. None of them has reviewed this page. The world maps use the Equal Earth projection by Bojan Šavrič, Tom Patterson and Bernhard Jenny. The ribbon of coloured stripes follows Ed Hawkins’s <a href="https://showyourstripes.info/">warming stripes</a>. Headings in the PDF are set in Archivo by Omnibus-Type. The PDF is made with <a href="https://github.com/MrRio/jsPDF">jsPDF</a>.</li>
 <li><b>Rain for about 50 cities and yearly sunshine hours:</b> national weather service averages, as listed on each city’s Wikipedia page and in <a href="https://en.wikipedia.org/wiki/List_of_cities_by_sunshine_duration">Wikipedia’s sunshine list</a>. Cairo’s rain: <a href="https://www.climatestotravel.com/climate/egypt/cairo">Climates to Travel</a>.</li>
 <li><b>Airport names and places:</b> <a href="https://pypi.org/project/airportsdata/">airportsdata</a> by Mike Borsetti. <b>Map outline:</b> <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</li></ul>
@@ -559,11 +560,11 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </main>
 <footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, except on the Past tab, and not a forecast. <a href="#/about.credits" id="tocredits">Credits</a>.</footer>
 <div class="in"><div id="msg" role="status">Loading…</div></div>
-<script src="engine.js?v=33"></script>
-<script src="freak.js?v=33"></script>
-<script src="season.js?v=33"></script><script src="lifepages.js?v=33"></script><script src="seasondraw.js?v=33"></script>
-<script src="station.js?v=33"></script>
-<script src="expert.js?v=33"></script>
-<script src="past.js?v=33"></script>
-<script src="app.js?v=33"></script>
+<script src="engine.js?v=34"></script>
+<script src="freak.js?v=34"></script>
+<script src="season.js?v=34"></script><script src="lifepages.js?v=34"></script><script src="droughtpage.js?v=34"></script><script src="seasondraw.js?v=34"></script>
+<script src="station.js?v=34"></script>
+<script src="expert.js?v=34"></script>
+<script src="past.js?v=34"></script>
+<script src="app.js?v=34"></script>
 </body></html>

@@ -223,6 +223,18 @@ Future tab, "Season ahead" (`season.js` writes it, `seasondraw.js` draws it). It
 
 So the blend is used from January to March near the equator only, fading out between 20 and 27 degrees, with the rain stretched by 1.2 to be careful. The best guess for 2027 uses it too. Over 45 years, SEAS5 leaned the right way on temperature 68% of the time near the equator, 64% in Australia and 55% beyond the tropics. The 45-year tests are against each place's own trend. SEAS5's runs are a month older than NOAA's, and still did a little better near the equator.
 
+**Drought.** `droughtpage.js` asks if the 12 months to the end of the season will rank in the driest tenth on the place's own record, the Bureau of Meteorology's [level for a serious shortage](https://www.bom.gov.au/climate/drought/drought-definitions.html) (the driest twentieth is severe). Nine of those months are already measured. The other three come from the report's 120 seasons, scaled to the same rain record. Rain comes from a gauge where one is recent and long enough (1,225 places), then CHIRPS in Africa (300), then GPCP, whose cells are about 250 km wide (1,884). ERA5 fills the newest weeks, scaled to each place's usual, and days not yet measured get the usual rain. Satellite cells can take in wet mountains beside a dry town, as at Lima, so a cell is used only if its usual year is 0.6 to 1.67 times the place's own. That leaves 194 places with no drought page.
+
+`build/drought_build.py` replayed 1991 to 2026 at 3,345 places, borrowing the last three months from other years:
+
+| Chance given | 0% | 5% | 17% | 36% | 61% | 85% | 98% |
+|---|---|---|---|---|---|---|---|
+| Drought followed | 0% | 6% | 17% | 38% | 65% | 86% | 97% |
+
+The skill score is 0.53 (0.51 to 0.55), where 0 is no better than always saying the average. That comes from rain already fallen, not from the forecast. GPCP and gauges typically differ by 12 places in 100 on how a year ranks, so places without a gauge are less certain. This is a shortage of rain only: it knows nothing of dams, rivers, groundwater or water restrictions, and it does not count the extra thirst of warmer air. Places with under 100 mm a year get no drought chance.
+
+**Snow.** The report mentions snow only where the place's own record since 1950 has at least one likely snow day every two years: 1 mm or more of rain or melted snow with a high of 3 °C or less, or snow lying on a day of 8 °C or less, counted as a fifth of a day because it lingers. Ski fields need three a year. Without a record, the coldest month's average low decides (−2 °C, and −4 °C for skiing).
+
 **What it means for people.** Two pages count the season in things people plan around. `life.js` reads 60 made-up seasons for today's climate and 60 for the season ahead, half hour by half hour with humidity, wind and sun, and `lifepages.js` picks what matters at the place and writes the words.
 
 | Count | Threshold | Source |

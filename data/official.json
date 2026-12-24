@@ -1,21 +1,99 @@
 {
  "read": "2026-12-24",
  "year": 2027,
- "months": [0, 1, 2],
+ "months": [
+  0,
+  1,
+  2
+ ],
  "ends": "2027-03-31",
  "runs": "14 to 23 December 2026",
  "outlook": {
   "made": "24 December 2026",
   "world": 1.43,
-  "nino": [2.6, 2.2, 1.5, 0.9, 0.4, 0, -0.3, -0.5, -0.5, -0.5, -0.5, -0.5],
-  "europe": { "months": [0, 1, 2], "share": 0.333, "rain": 0.5, "stretch": 1.2 },
+  "nino": [
+   2.6,
+   2.2,
+   1.5,
+   0.9,
+   0.4,
+   0,
+   -0.3,
+   -0.5,
+   -0.5,
+   -0.5,
+   -0.5,
+   -0.5
+  ],
+  "europe": {
+   "months": [
+    0,
+    1,
+    2
+   ],
+   "share": 0.333,
+   "rain": 0.5,
+   "stretch": 1.2
+  },
   "trust": {
-   "near": [0.65, 0.65, 0.65, 0.5, 0.5, 0.5, 0.35, 0.35, 0.35, 0, 0, 0],
-   "far": [0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 0.3, 0.3, 0.3, 0, 0, 0]
+   "near": [
+    0.65,
+    0.65,
+    0.65,
+    0.5,
+    0.5,
+    0.5,
+    0.35,
+    0.35,
+    0.35,
+    0,
+    0,
+    0
+   ],
+   "far": [
+    0.25,
+    0.25,
+    0.25,
+    0.5,
+    0.5,
+    0.5,
+    0.3,
+    0.3,
+    0.3,
+    0,
+    0,
+    0
+   ]
   },
   "keep": {
-   "near": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-   "far": [0.5, 0.5, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+   "near": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "far": [
+    0.5,
+    0.5,
+    0.5,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
   }
  },
  "tests": {
@@ -52,7 +130,9 @@
    "who": "Bureau of Meteorology",
    "date": "17 December 2026",
    "url": "https://www.bom.gov.au/climate/ahead/outlooks/",
-   "in": ["Australia"],
+   "in": [
+    "Australia"
+   ],
    "south": -20,
    "warm": 1,
    "wet": -1,
@@ -62,7 +142,9 @@
    "who": "Bureau of Meteorology",
    "date": "17 December 2026",
    "url": "https://www.bom.gov.au/climate/ahead/outlooks/",
-   "in": ["Australia"],
+   "in": [
+    "Australia"
+   ],
    "north": -20,
    "warm": 1,
    "say": "Days and nights are very likely (over 80%) to be warmer than average across almost all of Australia. Away from the north, most areas have roughly equal chances of more or less rain than usual. Scattered parts of the east, and eastern Tasmania, lean drier."
@@ -71,15 +153,22 @@
    "who": "NOAA Climate Prediction Center",
    "date": "17 December 2026",
    "url": "https://unofficialnetworks.com/noaa-cpc-outlook-wetter-conditions/",
-   "in": ["United States"],
-   "not": ["Alaska", "Hawaii"],
+   "in": [
+    "United States"
+   ],
+   "not": [
+    "Alaska",
+    "Hawaii"
+   ],
    "say": "Warmer than normal is favoured across the north, strongest around the upper Great Lakes and parts of the Northeast. Parts of the Southwest lean slightly cooler. More rain and snow than normal is favoured in much of California, the central and southern Plains, the Gulf Coast and much of the East Coast, and less in the northern Rockies. (As reported by Unofficial Networks.)"
   },
   {
    "who": "Environment and Climate Change Canada",
    "date": "8 December 2026",
    "url": "https://www.canada.ca/en/environment-climate-change/news/2026/12/environment-and-climate-change-canada-presents-winter-seasonal-outlook-very-strong-el-nino-likely-to-bring-milder-temperatures-and-more-climate-ext.html",
-   "in": ["Canada"],
+   "in": [
+    "Canada"
+   ],
    "warm": 1,
    "say": "A milder winter than usual, with less snow and more rain. The west is likely to be warmer and drier."
   },
@@ -87,7 +176,9 @@
    "who": "Met Office",
    "date": "21 December 2026",
    "url": "https://www.metoffice.gov.uk/services/government/contingency-planners",
-   "in": ["United Kingdom"],
+   "in": [
+    "United Kingdom"
+   ],
    "warm": -1,
    "say": "Cold spells in January to March are about twice as likely as usual, mostly in late winter and early spring. The three months lean dry and calm, though wet, windy or stormy spells are still possible.",
    "wet": -1
@@ -98,7 +189,27 @@
    "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
    "wet": -1,
    "say": "Less rain than normal, and warmer weather, for Southeast Asia and the southwest Pacific.",
-   "in": ["Indonesia", "Malaysia", "Singapore", "Philippines", "Thailand", "Vietnam", "Cambodia", "Laos", "Myanmar", "Brunei", "Papua New Guinea", "Solomon Islands", "Vanuatu", "New Caledonia", "Fiji", "Tonga", "Samoa (western)", "Samoa (American)", "Wallis & Futuna"]
+   "in": [
+    "Indonesia",
+    "Malaysia",
+    "Singapore",
+    "Philippines",
+    "Thailand",
+    "Vietnam",
+    "Cambodia",
+    "Laos",
+    "Myanmar",
+    "Brunei",
+    "Papua New Guinea",
+    "Solomon Islands",
+    "Vanuatu",
+    "New Caledonia",
+    "Fiji",
+    "Tonga",
+    "Samoa (western)",
+    "Samoa (American)",
+    "Wallis & Futuna"
+   ]
   },
   {
    "who": "World Meteorological Organization",
@@ -106,7 +217,14 @@
    "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
    "wet": -1,
    "say": "Less rain than normal, and warmer weather, for southern Africa.",
-   "in": ["South Africa", "Namibia", "Botswana", "Zimbabwe", "Zambia", "Mozambique"]
+   "in": [
+    "South Africa",
+    "Namibia",
+    "Botswana",
+    "Zimbabwe",
+    "Zambia",
+    "Mozambique"
+   ]
   },
   {
    "who": "World Meteorological Organization",
@@ -114,7 +232,10 @@
    "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
    "wet": -1,
    "say": "Less rain than normal is more likely in southern parts of Central America.",
-   "in": ["Panama", "Costa Rica"]
+   "in": [
+    "Panama",
+    "Costa Rica"
+   ]
   },
   {
    "who": "World Meteorological Organization",
@@ -122,7 +243,12 @@
    "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
    "wet": -1,
    "say": "Less rain than normal for northern South America, including the Amazon.",
-   "in": ["Venezuela", "Guyana", "Suriname", "French Guiana"]
+   "in": [
+    "Venezuela",
+    "Guyana",
+    "Suriname",
+    "French Guiana"
+   ]
   },
   {
    "who": "World Meteorological Organization",
@@ -130,7 +256,12 @@
    "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
    "wet": 1,
    "say": "More rain than normal in parts of East Africa.",
-   "in": ["Kenya", "Tanzania", "Uganda", "Rwanda"]
+   "in": [
+    "Kenya",
+    "Tanzania",
+    "Uganda",
+    "Rwanda"
+   ]
   },
   {
    "who": "World Meteorological Organization",
@@ -138,7 +269,14 @@
    "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
    "wet": 1,
    "say": "More rain than normal is more likely over the Arabian Peninsula, mostly near the coasts.",
-   "in": ["Saudi Arabia", "United Arab Emirates", "Qatar", "Kuwait", "Oman", "Bahrain"]
+   "in": [
+    "Saudi Arabia",
+    "United Arab Emirates",
+    "Qatar",
+    "Kuwait",
+    "Oman",
+    "Bahrain"
+   ]
   },
   {
    "who": "World Meteorological Organization",
@@ -146,7 +284,19 @@
    "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
    "wet": 1,
    "say": "More rain than normal is more likely over central, northern and eastern Asia, mostly near the coasts.",
-   "in": ["Kazakhstan", "Uzbekistan", "Turkmenistan", "Kyrgyzstan", "Tajikistan", "Mongolia", "China", "Japan", "South Korea", "Taiwan", "Macau"]
+   "in": [
+    "Kazakhstan",
+    "Uzbekistan",
+    "Turkmenistan",
+    "Kyrgyzstan",
+    "Tajikistan",
+    "Mongolia",
+    "China",
+    "Japan",
+    "South Korea",
+    "Taiwan",
+    "Macau"
+   ]
   },
   {
    "who": "World Meteorological Organization",
@@ -154,7 +304,30 @@
    "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
    "wet": 1,
    "say": "More rain than normal is more likely over northern and central Europe.",
-   "in": ["United Kingdom", "Ireland", "Norway", "Sweden", "Finland", "Denmark", "Germany", "Netherlands", "Belgium", "Luxembourg", "Poland", "Czechia", "Austria", "Switzerland", "Slovakia", "Hungary", "Estonia", "Latvia", "Lithuania", "Guernsey", "Jersey", "Isle of Man"]
+   "in": [
+    "United Kingdom",
+    "Ireland",
+    "Norway",
+    "Sweden",
+    "Finland",
+    "Denmark",
+    "Germany",
+    "Netherlands",
+    "Belgium",
+    "Luxembourg",
+    "Poland",
+    "Czechia",
+    "Austria",
+    "Switzerland",
+    "Slovakia",
+    "Hungary",
+    "Estonia",
+    "Latvia",
+    "Lithuania",
+    "Guernsey",
+    "Jersey",
+    "Isle of Man"
+   ]
   },
   {
    "who": "World Meteorological Organization",
@@ -162,7 +335,35 @@
    "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
    "wet": 1,
    "say": "More rain than normal in the northern Caribbean.",
-   "in": ["Cuba", "Bahamas"]
+   "in": [
+    "Cuba",
+    "Bahamas"
+   ]
+  }
+ ],
+ "drought": [
+  {
+   "in": [
+    "Australia"
+   ],
+   "who": "Bureau of Meteorology drought statement",
+   "date": "7 December 2026",
+   "url": "https://www.bom.gov.au/climate/drought/archive/20261207.archive.shtml",
+   "say": "Rain shortages over two and three years remain in parts of the south-west, South Australia, Victoria, New South Wales and Tasmania. Australia’s public storages were 70% full."
+  },
+  {
+   "in": [
+    "Australia"
+   ],
+   "near": [
+    -31.95,
+    115.86,
+    250
+   ],
+   "who": "Around Perth",
+   "date": "7 December 2026",
+   "url": "https://www.bom.gov.au/climate/drought/archive/20261207.archive.shtml",
+   "say": "The Bureau says rain shortages are very likely to continue in the south-west through February. Perth’s surface dams held 38% of what they can supply, 8 percentage points less than a year earlier."
   }
  ]
 }
