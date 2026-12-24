@@ -6,9 +6,9 @@ Live at https://jay-stein.github.io/weather-maker/
 
 **[How the weather is made](MODEL.md)** is the full description of the model: every step, the formulas and distributions, the tests, what is new and what is not, and the limits. **[Add your own station](https://jay-stein.github.io/weather-maker/guide.html)** is a guide for people with their own readings.
 
-Created by Jay Stein, built with Claude (Anthropic). Full credits for data, research and ideas are on the Credits page of the About tab.
+Created by Jay Stein, built with Claude (Anthropic). Full credits for data, research and ideas are on the Credits page, under About.
 
-Each of the seven tabs is split into short pages. Addresses look like `#perth/climate.since`, and the first page of a tab needs no page name.
+The site has three parts: **Season ahead**, which opens first, **Make weather data** and **Climate change**, with **About** in the corner. `PARTS` in `app.js` says which page sits where. Each page keeps its older address, such as `#perth/climate.since`, whose first word is its set in `PAGES` and not the part it is shown in. `build/preview.sh` makes a copy to try in `next/`.
 
 There is no build step or server. To try it on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000. Opening `index.html` directly does not work, because browsers block the data files.
 
@@ -19,7 +19,7 @@ There is no build step or server. To try it on your own computer, run `python3 -
 | `index.html`, `app.js` | The page |
 | `engine.js` | The model. It also runs in Node |
 | `worker.js` | Runs the model in the background |
-| `past.js`, `data/past.json`, `data/past/*.gz` | The Past tab: real daily weather, one small file a weather station |
+| `past.js`, `data/past.json`, `data/past/*.gz` | The real past weather pages: real daily weather, one small file a weather station |
 | `station.js`, `guide.html` | Turns a visitor’s file into a place, and the guide to doing it |
 | `MODEL.md` | How the model works, in detail |
 | `data/cities.json` | The list of main cities |
@@ -48,7 +48,7 @@ There is no build step or server. To try it on your own computer, run `python3 -
 
 `build/air_lib.py` picks 300 airports as different from each other as possible and cuts their days for the library. One airport in five is never picked, so it can be used for testing. `build/pack.js` chooses the months each place borrows and writes the page's files. `build/lib_test.py` tests libraries on 100 airports they never saw: profiles from odd years, compared with even years. Monthly highs are off by 0.6 °C, against 0.5 °C between the real odd and even years. The shape of the day (`build/dayshape.py`, four numbers a month when this was tested, ten now) is off by 0.3 °C, against 0.2 °C.
 
-The Future tab's days, worst week and days above a temperature come from 30 simulated years in three climates (now, the chosen path, and strong cuts), all with the same run of weather.
+The future days, worst week and days above a temperature come from 30 simulated years in three climates (now, the chosen path, and strong cuts), all with the same run of weather.
 
 **Rare extremes.** `build/longtails.py` reads long daily records near the airports, `build/tailpool.py` estimates once-in-20-years heat and cold for every place, and `build/tailfit.py` stores a small correction in each place's file (`tail`). `build/tailtest.py` learns from odd years and checks on even ones: the 1-in-20-year hot day misses by 0.65 °C (1.05 before) and the cold night by 1.0 °C (2.35 before). Real odd and even years differ by 0.66 and 1.07 °C.
 
@@ -58,7 +58,7 @@ The Future tab's days, worst week and days above a temperature come from 30 simu
 
 **Snow.** The engine splits rain and snow by wet-bulb temperature, then settles and melts the pack. `build/snow.py` and `build/snowcheck.js` compare days with 2.5 cm or more on the ground with station records: about 4 days a year too few on average, and 17 days out for a typical city (one city's record looks unreliable).
 
-**Weather twins.** `data/twins.json` holds 36 numbers for each place. The Place tab favours a twin that is far away or over the equator. The Future tab finds the nearest match to the projected climate.
+**Weather twins.** `data/twins.json` holds 36 numbers for each place. The weather twin, on the report and on its own page, favours one that is far away or over the equator. The climate twins page finds the nearest match to the projected climate.
 
 `build/waves.py` compares waves and extremes in the records and in the simulation. The page counts three or more days in a row past the limit that 1 day in 20 passes in this year's climate.
 
@@ -97,7 +97,7 @@ Wind directions get a final correction (added in v21): `build/roses.py` works ou
 
 **Add your own station.** `station.js` reads a CSV in the browser (headings, date order, units, UTC or local time), puts it on a half-hourly grid, measures the profile and picks lending months from `data/lenders.json` (made by `build/libfeatures.js`). `worker.js` runs it; the finished profile is kept in the browser's local storage. `build/stationcsv.py` and `build/stationtest.js` load 24 airports as if they were uploads and compare them with hidden years.
 
-**Fingerprints.** The hour-by-month colour charts on the Climate tab follow an idea by WeatherSpark.com, with our own data and colour bands. `build/prints.py` makes the thumbnails in `data/prints.json`.
+**Fingerprints.** The hour-by-month colour charts follow an idea by WeatherSpark.com, with our own data and colour bands. `build/prints.py` makes the thumbnails in `data/prints.json`.
 
 **Since 1950.** `build/since.py` adds yearly temperatures from Berkeley Earth’s 1 degree land grid to each place’s file (`since`, hundredths of a degree against 1951 to 1980). At 53 cities with long station records, the yearly ups and downs match with a correlation of 0.95. Stations warmed 0.2 °C more on average, partly because cities trap heat. The lines to 2100 add the page’s own projection to the average of 2015 to 2024.
 
@@ -105,15 +105,15 @@ Wind directions get a final correction (added in v21): `build/roses.py` works ou
 
 **Windiest days.** Borrowed days made each place's strongest winds too tame. `build/gustreal.py` finds the levels that recorded daily peaks stay under on 50, 90, 98 and 99.7% of days, `build/gustrun.js` finds the same for the model, and `build/peaks.py` stores the ratios (`numbers.peaks`, for wind and gusts) that `stretch()` in engine.js applies. Airports that rarely report gusts, or file them in the wrong unit, use their own wind record and their neighbours. Fitted on odd years and tested on even years at 235 airports, the yearly peak gust misses by 5% (11% before; 5% between real odd and even years).
 
-**Expert mode.** The switch at the top swaps the exploring pages for typed-in settings, 10 to 500 simulated years at once, 90/50/10% probabilities of exceedance, heating and cooling degree days with your own set points, reference years and CSV files. The page is `expert.js`; the years are made in `worker.js`. `build/realyears.py` writes real daily temperatures for the main cities and Australian airports to `data/real`, and `build/degcheck.js` compares simulated and real years. [MODEL.md](MODEL.md) has the definitions and the check.
+**Expert tools.** Under Make weather data, these pages offer typed-in settings, 10 to 500 simulated years at once, 90/50/10% probabilities of exceedance, heating and cooling degree days with your own set points, reference years and CSV files. The page is `expert.js`; the years are made in `worker.js`. `build/realyears.py` writes real daily temperatures for the main cities and Australian airports to `data/real`, and `build/degcheck.js` compares simulated and real years. [MODEL.md](MODEL.md) has the definitions and the check.
 
-**Weather mixer.** The What if tab stacks nudges, scenes and climate cycles onto the chosen year, using the same dials as its Every dial page. Scenes such as Heatwave year also pick the most extreme of 40 possible years. The place a mix “feels like” is the closest match on 12 months of highs, lows and rain. Mixes are imaginary and are not projections.
+**Weather mixer.** The Mix it page stacks nudges, scenes and climate cycles onto the chosen year, using the same dials as its Every dial page. Scenes such as Heatwave year also pick the most extreme of 40 possible years. The place a mix “feels like” is the closest match on 12 months of highs, lows and rain. Mixes are imaginary and are not projections.
 
 **Season ahead.** `season.js` writes an eight-page report, with two pages by `life.js` and `lifepages.js` on daily life, farming and snow, a drought page by `droughtpage.js` from `data/drought/`, and `seasondraw.js` draws its charts and maps, once for the page and once for the PDF. The forecast runs behind it are in `data/season/` (`build/cfs_runs.py`, then `build/season_data.py`). It covers January to March 2027 at any place, and saves it as a PDF with a copy of jsPDF (MIT licence) in `pdf/`. The report's font is a cut-down, renamed copy of Source Sans 3 (SIL Open Font License), with Archivo for headings (same licence). Official outlooks are typed into `data/official.json`. `build/season_check.py` tests the chances on 2019 to 2026, and `build/season_spread.js` with `build/season_spread.py` checks the spread between seasons.
 
 **Best guess for 2027.** A separate What if page follows the official El Niño and world temperature outlooks read on 24 December 2026, and NOAA’s CFSv2 seasonal temperature forecasts for each place (`data/outlook.json`). See MODEL.md for the numbers, sources and a check on 2024.
 
-**How freak was that?** On the Climate tab. Pick a hot spell, cold spell or big rain, and see its odds in the climate of 1951 to 1980, now and in 2050. MODEL.md has the method and the test.
+**How freak was that?** Under Climate change. Pick a hot spell, cold spell or big rain, and see its odds in the climate of 1951 to 1980, now and in 2050. MODEL.md has the method and the test.
 
 **Made-up weather is labelled.** A line under the tabs says on each page what is made up, modelled or measured. Downloaded files are named `made-up_…` and have a `made_up` column.
 

@@ -168,11 +168,11 @@ Results can change when the model or its data is updated. For work that must be 
 - **Downpours** grow by 7% for each degree, while smaller falls shrink or grow to keep the month's total.
 - **No double counting.** Profiles describe about 2010 to 2024, so only warming since then is added.
 - **El Niño, the Indian Ocean dipole and the North Atlantic Oscillation** shift monthly temperature and rain by amounts fitted on 1959 to 2022. A link is kept only if it beats 95% of the same fits with the years shifted.
-- **The mixer** on the What if tab is imaginary. It bends the same inputs and is not a projection.
+- **The mixer** is imaginary. It bends the same inputs and is not a projection.
 
 ### The best guess for 2027
 
-The What if tab has one setting that follows official outlooks, read on 24 December 2026. They are kept in `data/official.json` and refreshed about once a month (`build/REFRESH.md`). The setting disappears once 2027 is over.
+The best guess page has one setting that follows official outlooks, read on 24 December 2026. They are kept in `data/official.json` and refreshed about once a month (`build/REFRESH.md`). The setting disappears once 2027 is over.
 
 | Part | What is used | Source |
 |---|---|---|
@@ -203,7 +203,7 @@ The shares were chosen on these same eight years, so the true gain is probably a
 
 ### The season-ahead report
 
-Future tab, "Season ahead" (`season.js` writes it, `seasondraw.js` draws it). It covers January to March 2027 for any place, on the page and as a PDF made in the browser with [jsPDF](https://github.com/MrRio/jsPDF).
+The opening page (`season.js` writes it, `seasondraw.js` draws it). It covers January to March 2027 for any place, on the page and as a PDF made in the browser with [jsPDF](https://github.com/MrRio/jsPDF).
 
 **How it works.** The worker makes 120 seasons in three climates with the same run of weather: 1991 to 2020, today, and the season ahead, which uses the best guess above. The chance of a warmer season is how far the season ahead sits above the 1991 to 2020 average, measured against the usual spread from year to year, on a bell curve. Rain works the same way, on cube roots. Chances are rounded to 5% and never given as more than "over 90%". The three-month words from official forecasters are typed into `data/official.json`, with dates and links, and don't affect the numbers.
 
@@ -252,7 +252,7 @@ The skill score is 0.53 (0.51 to 0.55), where 0 is no better than always saying 
 
 **Error bands.** The fair range on each chance is the middle 8 of 10 results when the warming (by a quarter), the lean (by a half, plus 0.1 °C) and the usual spread (by a tenth) are nudged at random 600 times. The range on a hottest day adds the luck of having only 120 seasons to a shift of 0.4 °C. In the chart of where the uncertainty comes from, the luck of the weather and the 120 seasons are measured. The other sizes are our own estimates.
 
-**The real record.** The history chart uses the place's nearest long daily record within 40 km, the same files as the Past tab, favouring one that reaches today. A season counts with 55 days of temperature and at least 14 in each month. The bar for the coming season sits halfway between the warming the model works out and what that station measured in the last ten years, plus the lean. The chance of a record-warm season comes from the same bar. It has not been tested on past years.
+**The real record.** The history chart uses the place's nearest long daily record within 40 km, the same files as the real past weather pages, favouring one that reaches today. A season counts with 55 days of temperature and at least 14 in each month. The bar for the coming season sits halfway between the warming the model works out and what that station measured in the last ten years, plus the lean. The chance of a record-warm season comes from the same bar. It has not been tested on past years.
 
 **Spread.** At 152 places with long records, January to March averages vary 1.03 times as much in the made-up weather as in real years. Rain totals vary only 0.77 times as much, so the report spreads them out by 1.3 (`build/season_spread.py`).
 
@@ -481,9 +481,9 @@ To run it in Node: `const E = require("./engine.js")`, then see `build/jumprun.j
 
 Full credits for data and research are in the [credits page](https://jay-stein.github.io/weather-maker/#perth/about.credits). Created by Jay Stein, built with Claude (Anthropic).
 
-## Real past weather (the Past tab)
+## Real past weather 
 
-Nothing on this tab is simulated except the drawing. Each day's high, low, rain and snow depth come from a weather station in NOAA GHCN-Daily, within 40 km and 150 m of height where that is known. Where that record is thin, highs and lows come from the airport's own reports (NOAA Global Surface Summary of the Day). Readings that failed NOAA's checks are left out, except Sydney's 45.3 °C on 14 January 1939, which is a genuine record.
+Nothing on these pages is simulated except the drawing. Each day's high, low, rain and snow depth come from a weather station in NOAA GHCN-Daily, within 40 km and 150 m of height where that is known. Where that record is thin, highs and lows come from the airport's own reports (NOAA Global Surface Summary of the Day). Readings that failed NOAA's checks are left out, except Sydney's 45.3 °C on 14 January 1939, which is a genuine record.
 
 **Filing readings under the right day.** Sources differ over which date a reading belongs to. Highs and lows for 2010 to 2024 were compared with hourly airport reports, one day earlier and one day later. That led to these corrections:
 
