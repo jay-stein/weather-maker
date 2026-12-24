@@ -8,6 +8,7 @@
   "made": "24 December 2026",
   "world": 1.43,
   "nino": [2.6, 2.2, 1.5, 0.9, 0.4, 0, -0.3, -0.5, -0.5, -0.5, -0.5, -0.5],
+  "europe": { "months": [0, 1, 2], "share": 0.333, "rain": 0.5, "stretch": 1.2 },
   "trust": {
    "near": [0.65, 0.65, 0.65, 0.5, 0.5, 0.5, 0.35, 0.35, 0.35, 0, 0, 0],
    "far": [0.25, 0.25, 0.25, 0.5, 0.5, 0.5, 0.3, 0.3, 0.3, 0, 0, 0]
@@ -18,8 +19,9 @@
   }
  },
  "tests": {
-  "nearShort": "Chances of 60% to 70% came true about 7 times in 10",
+  "nearShort": "Over 45 years, chances of 60% to 70% came true 71% of the time",
   "farShort": "January to March forecasts showed little skill, so we halve them",
+  "rainNearShort": "Over 45 years, chances of 60% to 70% came true 69% of the time",
   "rainShort": "Only the rare strong leans did better than a coin toss",
   "near": "We tested the temperature chances on 2019 to 2026. Near the equator, January to March chances of 60% to 70% came true about 7 times in 10.",
   "far": "We tested the temperature chances on 2019 to 2026. This far from the equator, January to March forecasts showed almost no skill. We halve the lean for that reason, and most of what is left is long-term warming.",

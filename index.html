@@ -406,8 +406,8 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   <div class="controls"><button class="main" id="guesssee">See one possible <span class="gy"></span></button></div></div>
   <details><summary>What goes into it?</summary><div><ul>
   <li><b>El Niño:</b> the Bureau of Meteorology’s <a href="https://www.bom.gov.au/climate/enso/">22 December update</a> puts the central Pacific 2.9 °C above normal, compared with the rest of the tropics. After that the guess follows the middle of <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/">NOAA’s chances</a>: near neutral by June, then leaning slightly towards La Niña. After August it is our guess, held steady.</li>
-  <li><b>Regional seasonal forecasts:</b> 40 runs of <a href="https://registry.opendata.aws/noaa-cfs/">NOAA’s CFSv2 model</a>, started from 14 to 23 December, give each place its own temperature lean from January to September. We trust them more near the equator, where they did best in past years. Far from it, we halve the lean for January to March.</li>
-  <li><b>Rain, and October to December:</b> these follow what past El Niños did in each place. The seasonal forecasts didn’t help with rain in our test, and they stop at September.</li>
+  <li><b>Regional seasonal forecasts:</b> 40 runs of <a href="https://registry.opendata.aws/noaa-cfs/">NOAA’s CFSv2 model</a>, started from 14 to 23 December, give each place its own temperature lean from January to September. We trust them more near the equator, where they did best in past years. Far from it, we halve the lean for January to March. Near the equator, 51 runs of the European Centre’s SEAS5 model, started on 1 November, share the work from January to March.</li>
+  <li><b>Rain, and October to December:</b> these follow what past El Niños did in each place. NOAA’s forecasts didn’t help with rain in our test, and they stop at September. Near the equator, Europe’s model did help, so it shares the January to March rain.</li>
   <li><b>Indian Ocean dipole:</b> back near neutral, so it adds nothing.</li>
   <li><b>World temperature:</b> the UK Met Office <a href="https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2027-heading-for-a-global-temperature-record">expects 1.70 °C</a> above 1850–1900 (1.58 to 1.82). About 0.27 °C of that is El Niño’s own share. The page takes that out, and adds El Niño place by place instead, as each place’s records show.</li></ul>
   <p>The outlooks were read on <span id="guessmade"></span>. They are refreshed about once a month.</p></div></details>
@@ -491,7 +491,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <li><b>Long daily records and rain gauges:</b> <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA GHCN-Daily</a>, described by <a href="https://ncei.noaa.gov/pub/data/ushcn/papers/menne-etal2012.pdf">Menne and others, 2012</a>. Station moves and city growth affect them, and they are shown as measured.</li>
 <li><b>Real past weather on the Past tab:</b> daily highs, lows, rain and snow depth from GHCN-Daily, including records of the Bureau of Meteorology, the Met Office, Environment Canada, the US National Weather Service and the European Climate Assessment. Gaps are filled from airport reports in NOAA’s <a href="https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ncdc:C00516/html">Global Surface Summary of the Day</a>.</li>
 <li><b>Gaps in rain, cloud and climate cycles:</b> the ERA5 reanalysis, <a href="https://ui.adsabs.harvard.edu/abs/2020QJRMS.146.1999H/abstract">Hersbach and others, 2020</a>, read through <a href="https://weatherbench2.readthedocs.io/">WeatherBench 2</a>. Contains modified Copernicus Climate Change Service information. Neither the European Commission nor ECMWF is responsible for any use made of it here.</li>
-<li><b>Season-ahead report:</b> outlooks from NOAA, the World Meteorological Organization, the Bureau of Meteorology, the UK Met Office and Environment and Climate Change Canada, each linked in the report, with 360 runs of NOAA’s CFSv2 model. The world maps use the Equal Earth projection by Bojan Šavrič, Tom Patterson and Bernhard Jenny. The ribbon of coloured stripes follows Ed Hawkins’s <a href="https://showyourstripes.info/">warming stripes</a>. Headings in the PDF are set in Archivo by Omnibus-Type. The PDF is made with <a href="https://github.com/MrRio/jsPDF">jsPDF</a>.</li>
+<li><b>Season-ahead report:</b> outlooks from NOAA, the World Meteorological Organization, the Bureau of Meteorology, the UK Met Office and Environment and Climate Change Canada, each linked in the report, with 360 runs of NOAA’s CFSv2 model and the European Centre’s SEAS5 runs since 1981. The SEAS5 part contains modified Copernicus Climate Change Service information, 2026, read from Planette’s <a href="https://registry.opendata.aws/planette_c3s_seasonal_forecast_data/">open copy</a>. Neither the European Commission nor ECMWF is responsible for how it is used here. The world maps use the Equal Earth projection by Bojan Šavrič, Tom Patterson and Bernhard Jenny. The ribbon of coloured stripes follows Ed Hawkins’s <a href="https://showyourstripes.info/">warming stripes</a>. Headings in the PDF are set in Archivo by Omnibus-Type. The PDF is made with <a href="https://github.com/MrRio/jsPDF">jsPDF</a>.</li>
 <li><b>Rain for about 50 cities and yearly sunshine hours:</b> national weather service averages, as listed on each city’s Wikipedia page and in <a href="https://en.wikipedia.org/wiki/List_of_cities_by_sunshine_duration">Wikipedia’s sunshine list</a>. Cairo’s rain: <a href="https://www.climatestotravel.com/climate/egypt/cairo">Climates to Travel</a>.</li>
 <li><b>Airport names and places:</b> <a href="https://pypi.org/project/airportsdata/">airportsdata</a> by Mike Borsetti. <b>Map outline:</b> <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</li></ul>
 <h3 style="margin-top:18px">Climate change</h3><ul>
@@ -559,11 +559,11 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </main>
 <footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, except on the Past tab, and not a forecast. <a href="#/about.credits" id="tocredits">Credits</a>.</footer>
 <div class="in"><div id="msg" role="status">Loading…</div></div>
-<script src="engine.js?v=31"></script>
-<script src="freak.js?v=31"></script>
-<script src="season.js?v=31"></script><script src="seasondraw.js?v=31"></script>
-<script src="station.js?v=31"></script>
-<script src="expert.js?v=31"></script>
-<script src="past.js?v=31"></script>
-<script src="app.js?v=31"></script>
+<script src="engine.js?v=32"></script>
+<script src="freak.js?v=32"></script>
+<script src="season.js?v=32"></script><script src="seasondraw.js?v=32"></script>
+<script src="station.js?v=32"></script>
+<script src="expert.js?v=32"></script>
+<script src="past.js?v=32"></script>
+<script src="app.js?v=32"></script>
 </body></html>
