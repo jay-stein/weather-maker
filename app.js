@@ -767,7 +767,7 @@ const PARTS = {
   season: ["Season ahead", { "The report": ["future.season"], "What’s usual here": ["place.map", "climate.colours", "climate.rain", "climate.wind", "climate.type", "climate.records"] }],
   make: ["Make weather data", { "A made-up year": ["weather.year", "weather.watch", "weather.numbers", "weather.download"], "Change the weather": ["whatif.mix", "whatif.guess", "whatif.does", "whatif.outside", "whatif.dials"], "Your own place": ["place.station"], "Expert tools": ["setup.all", "spread.all", "degree.all", "refs.all", "files.all", "method.all"] }],
   climate: ["Climate change", { "Years ahead": ["future.ahead", "climate.since"], "Then and now": ["climate.freak", "future.day"], "Around the world": ["future.twins", "future.world", "future.where"] }],
-  fun: ["For fun", { "Weather twin": ["place.twin"], "Relive a day": ["past.birthday", "past.day", "past.season"] }],
+  fun: ["Fun", { "Weather twin": ["place.twin"], "Relive a day": ["past.birthday", "past.day", "past.season"] }],
   about: ["About", { "About": ["place.proof", "about.how", "about.trust", "about.questions", "about.credits"] }]
 };
 const TABBED = ["season", "make", "climate", "fun"];
