@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add your own station: a guide</title><meta name="description" content="How to turn your own weather readings into a place on Weather maker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap"><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17161b);--ink:light-dark(#1c1a1f,#f2eff0);--soft:light-dark(#605b66,#aaa4b0);--line:light-dark(#dedae0,#3a3741);--band:light-dark(#fbeae3,#2a1d1d);--hot:light-dark(#c2331c,#ff8468)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif}main{max-width:680px;margin:0 auto;padding:28px 16px 72px}
+h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:600;line-height:1.2;text-wrap:balance}h1{font-size:32px;margin:18px 0 12px}h2{font-size:22px;margin:42px 0 10px}h3{font-size:18px;margin:24px 0 6px}
+a{color:var(--hot)}p{margin:0 0 12px}ul,ol{padding-left:22px;margin:0 0 14px}li{margin:6px 0}.note{color:var(--soft);font-size:16px}
+pre{background:var(--band);border-radius:8px;padding:14px 16px;overflow-x:auto;font:15px/1.5 ui-monospace,monospace}code{font:15px ui-monospace,monospace}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+.go{display:inline-block;background:light-dark(#c2331c,#ff8468);color:light-dark(#fff,#1c1a1f);text-decoration:none;font-weight:600;border-radius:6px;padding:11px 16px}
+</style></head><body><main>
+<p><a href="./#perth/place">Back to Weather maker</a></p>
+<h1>Add your own station</h1>
+<p>If you have weather readings from a school, farm, backyard or research site, the page can turn them into a place of its own. You can then make new years of its weather, look at its climate, and see how it might change.</p>
+<p>The file stays on your device. It is never sent anywhere.</p>
+<h2>Try it first</h2>
+<p>On the main page, choose <b>Make weather data</b>, then <b>Your own place</b>, then <b>Load a file</b>, and press <b>Try it with a sample</b>. It uses five years of readings from Geraldton Airport. You can also <a href="../data/sample-station.csv" download>download the sample file</a> to see how one looks. The readings come from NOAA’s Integrated Surface Database.</p>
+<h2>What you need</h2><ul>
+<li><b>Temperature, at least every 3 hours.</b> Every hour or half hour is better. Daily highs and lows alone are not enough.</li>
+<li><b>At least one full year.</b> That means 330 complete days or more. Five years gives a much better picture.</li>
+<li><b>Where the station is.</b> On Google Maps, press and hold on the spot (or right-click on a computer) to see its latitude and longitude. South and west are negative, so Perth is −31.95, 115.86.</li></ul>
+<h2>Step by step</h2><ol>
+<li><b>Get your readings as a CSV file.</b> Most weather station apps and websites have an Export or Download button. See the tips below.</li>
+<li><b>Check the first few lines.</b> There should be one row of headings, then one row for each reading, oldest to newest.</li>
+<li><b>On the <a href="./#perth/place.station">main page</a>, choose Make weather data, then Your own place, then Load a file</b>, and choose the file. If your readings are in several files, such as one for each month, choose them all at once.</li>
+<li><b>Type a name, latitude and longitude,</b> then press <b>Make this station</b>. It usually takes about 10 seconds.</li>
+<li><b>Read the summary.</b> The page says which columns it used, how it read the times, and what it borrowed from elsewhere. Check that the warmest part of the day looks right. It is usually mid-afternoon.</li>
+<li><b>Save it.</b> Your station stays in that browser until you remove it. Press <b>Save as a file</b> to keep a copy, open it on another device, or share it.</li></ol>
+<h2>What the file should look like</h2>
+<pre>time,temp_c,humidity_pct,wind_kmh,rain_mm
+2024-01-31 14:00,33.8,31,18,0
+2024-01-31 14:30,34.1,30,20,0
+2024-01-31 15:00,33.6,33,24,0</pre>
+<p>Only the time and temperature are required. The headings can be in other words, and extra columns are ignored.</p>
+<div class="scroll"><table><tr><th>Reading</th><th>Headings that work</th><th>Units</th></tr>
+<tr><td>Time</td><td><code>time</code>, <code>Date</code> and <code>Time</code>, <code>Date &amp; Time</code>, or year, month, day and hour in columns of their own</td><td>Most common styles, such as 2024-01-31 14:30 or 31/01/2024 2:30 PM</td></tr>
+<tr><td>Temperature</td><td><code>temp_c</code>, <code>Air Temperature</code>, <code>Outdoor Temperature (°C)</code></td><td>°C, °F or kelvin</td></tr>
+<tr><td>Humidity or dew point</td><td><code>humidity</code>, <code>rh</code>, <code>dew_point_c</code></td><td>%, or as for temperature</td></tr>
+<tr><td>Wind speed</td><td><code>wind_kmh</code>, <code>Wind Speed (m/s)</code></td><td>km/h, m/s, knots or mph. The heading must say which</td></tr>
+<tr><td>Rain</td><td><code>rain_mm</code>, <code>Precipitation (in)</code></td><td>mm or inches, for each reading or as a running total</td></tr></table></div>
+<h2>Getting the file</h2>
+<h3>Home weather stations</h3><ul>
+<li><b>Ambient Weather:</b> on a computer, open Graphs &amp; Tables on your dashboard, switch to Tables, choose the dates and press the download icon. Choose All Data. <a href="https://ambientweather.com/faqs/question/view/id/2486/">Their instructions</a>.</li>
+<li><b>Davis WeatherLink:</b> download a CSV from the Data tab on weatherlink.com. Davis says this needs a Pro plan or higher. <a href="https://www.manula.com/manuals/pws/davis-kb/1/en/topic/wl-com-2-0-data-handling">About WeatherLink data</a>.</li>
+<li><b>Ecowitt:</b> on ecowitt.net, choose the dates and press Export. Detailed readings are only kept for a while, about 3 months at the finest, so download them regularly. <a href="https://ecowitt-subgqs9hhsx.gorgias.help/en-US/can-i-download-the-data-from-the-ecowitt-server-564814">Their instructions</a>.</li>
+<li><b>Anything else:</b> look for Export, Download or History. If you can choose how far apart the readings are, pick 30 minutes or an hour.</li></ul>
+<p class="note">These steps come from the makers’ help pages, which may change. We have tested the page on files laid out in several of these styles, but not on a real export from every brand.</p>
+<h3>From Excel or Google Sheets</h3><ul><li><b>Excel:</b> File, Save As, then choose CSV UTF-8.</li><li><b>Google Sheets:</b> File, Download, then Comma-separated values.</li></ul>
+<h3>Official stations</h3><p>Weather services often have hourly records. In Australia, ask the Bureau of Meteorology, which may charge a fee. NOAA’s <a href="https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database">Integrated Surface Database</a> is free and covers the world. Check first whether your station is already here by searching for it on the Place tab, as 3,603 places are.</p>
+<h2>Times and daylight saving</h2>
+<p>Use standard time all year if you can. If your station moves its clock for summer, the afternoon peak will come out up to an hour late in those months. The year will still work, with the shape of the day slightly smeared.</p>
+<p>If times are in UTC, the page usually notices and moves them. If the summary puts the warmest part of the day at an odd hour, open <b>If the page reads it wrongly</b>, choose how the times are written, and make it again.</p>
+<h2>If something goes wrong</h2>
+<div class="scroll"><table><tr><th>What the page says</th><th>What to do</th></tr>
+<tr><td>No dates were found</td><td>Write them like 2024-01-31 14:30, in one column or two.</td></tr>
+<tr><td>No temperature column was found</td><td>Rename its heading to <code>temp_c</code> or <code>temp_f</code>.</td></tr>
+<tr><td>That looks like an Excel workbook</td><td>Save it as CSV first.</td></tr>
+<tr><td>Something is off with the times</td><td>Check that the longitude has the right sign. Then choose local time or UTC.</td></tr>
+<tr><td>Only some complete days were found</td><td>There are too many gaps, or less than a year. Add more files if you have them.</td></tr>
+<tr><td>Those files have different headings</td><td>Export them all in the same way, or join them into one file.</td></tr>
+<tr><td>The wind column doesn’t say its unit</td><td>Rename it, for example to <code>wind_kmh</code>, or choose the unit on the page.</td></tr></table></div>
+<h2>How good is the result?</h2>
+<p>We tested it by loading 24 airports as if they were visitors’ files. Usual highs were within 0.2 °C of years left out of the file, or 0.3 °C with only two years. Quick changes, such as a 5 °C drop within an hour, come out too rarely.</p>
+<p>These always come from the nearest place already on the page: sunshine, gusts, thunder, wind direction, rare extremes and future warming. Humidity, wind and rain do too if your file doesn’t have them. If the nearest place is far away, or very different, treat those as rough.</p>
+<p>A sensor in the sun or against a wall reads too warm. The page can’t tell, so it will copy that.</p>
+<p>For the details, see <a href="https://github.com/jay-stein/weather-maker/blob/main/MODEL.md">how the weather is made</a>.</p>
+<p style="margin-top:28px"><a class="go" href="./#perth/place.station">Add your station</a></p>
+</main></body></html>
