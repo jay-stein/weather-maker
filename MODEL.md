@@ -500,3 +500,9 @@ NOAA's station list also has the wrong sign on the longitude of about 40 station
 **Checks.** Sixteen well-known days were looked up through the page, such as Melbourne on 13 January 1939 (45.6 °C) and 7 February 2009 (46.4 °C), Heathrow on 19 July 2022 (40.2 °C) and Darwin on Cyclone Tracy's Christmas Day in 1974. All matched on the day.
 
 **Limits.** Records are shown as measured. Station moves, older thermometers and growing cities affect comparisons between distant years. Day labels before 2010 follow the same rules but could not be checked against hourly reports. Rain and snow are missing at many places outside Australia, North America and Europe. A few errors will remain.
+
+### The "Real or made up?" game
+
+`game.js` puts 14 real days from the last 20 years on record beside 14 made-up days for the same dates. The made-up days are moved so that their usual high and low match the station's, because the station can be some way from the airport the model uses. Both are shown in whole degrees, with rain from 1 mm. Up to two days can be missing from a real fortnight, and they are left out of both.
+
+How fair is it? A simple statistical rule taught to tell them apart at 12 cities picked the real one 61% of the time at a thirteenth (48% to 73%, 400 rounds each). Taught on the city itself, it managed about 73%, though its practice and test rounds could overlap. Chance is 50%. People were not tested.

@@ -183,6 +183,7 @@ worker.onmessage = e => {
   else if (m.type === "stats") { busy = false; stats = m; $("msg").textContent = ""; drawFigs(); drawSpells(); drawRecord(); }
   else if (m.type === "future") gotFuture(m);
   else if (m.type === "season") gotSeason(m);
+  else if (m.type === "game") past.game.hear(m);
   else if (m.type === "rank") { busy = false; if (picked === JSON.stringify([dials, cycles, +$("year").value, city.key, guess])) { seed = m.seed; kind = m.kind; } request(); }
   else if (m.type === "error") { busy = false; fwant = null; $("msg").textContent = "Something went wrong: " + m.message; }
 };
@@ -593,6 +594,8 @@ function drawGuess() {
 // ---- the season ahead: the report itself is written by season.js ----
 let season = { ask: 0, key: "", report: null, official: null };
 const placeName = () => city.name.replace(/ \(.*/, "");
+/* Twenty made-up years in the climate of the last twenty, day by day, for "Real or made up?" */
+function askGame() { worker.postMessage({ type: "game", key: city.key, numbers: city.numbers, trim: city.trim, year: NOW - 20, years: 20, change: Freak.climate(Engine, city, city.numbers, Freak.past(city, NOW - 20, NOW - 1)) }); }
 async function drawSeason() {   // asks the worker for the season, unless this place's report is already there
   if (!city || !PAGES.future.season) return; const key = city.key + (edited ? JSON.stringify(numbers) : ""); if (season.key === key) { if (season.report && season.shown !== seasonLook()) showSeason(); return; }
   season.key = key; season.report = null; const id = ++season.ask; clearSeason(); const M = season.official.months.map(m => LONGMON[m]); $("seasonhero").innerHTML = `<section class="sky wait"><div><h1>The season ahead in ${esc(placeName())}</h1><p class="when">${M[0]} to ${M[2]} ${season.official.year}</p></div></section>`; $("seasonhero").querySelector("div").append($("seasonacts")); $("seasonwhen").textContent = "Working out 120 possible seasons…"; $("seasonpdf").disabled = true; $("seasonnote").textContent = "";
@@ -753,7 +756,7 @@ const PAGES = {
   place: { map: "Meet the place", twin: "Weather twin", proof: "How accurate?", station: "Your own place" },
   weather: { year: "The year", watch: "Watch it", numbers: "In numbers", download: "Download" },
   climate: { colours: "In colour", freak: "How freak was that?", since: "Since 1950", type: "Climate type", rain: "Rain and the day", wind: "Wind", records: "Records" },
-  past: { birthday: "Your birthdays", season: "A whole season", day: "Any day" },
+  past: { birthday: "Your birthdays", season: "A whole season", day: "Any day", game: "Real or made up?" },
   future: { day: "Meet a day", season: "Season ahead", ahead: "Years ahead", twins: "Climate twins", world: "The world", where: "Who warms fastest" },
   whatif: { mix: "Mix it", guess: `Best guess for ${OUTLOOK.year}`, does: "What changed", outside: "Step outside", dials: "Every dial" },
   about: { how: "How it works", trust: "How far to trust it", questions: "Questions", credits: "Credits" },
@@ -761,13 +764,13 @@ const PAGES = {
 };
 if (NOW > OUTLOOK.year) delete PAGES.whatif.guess;
 /* What is made up and what was measured, said in a line that stays in view. Every page is made up unless it is listed here. */
-const MODEL = "Usual patterns, modelled from past measurements", REAL = { "climate.colours": MODEL, "climate.type": MODEL, "climate.rain": MODEL, "climate.wind": MODEL, "climate.freak": "Odds worked out from real records. Not a forecast", "climate.since": "Measured years, then projections", "climate.records": "Real records beside made-up weather", "place.proof": "Real records beside made-up weather", "place.twin": "Made-up weather and real extremes. Not a forecast", "place.station": "", past: "Real weather, measured at the time. Only the pictures are drawn", "future.ahead": "Climate projections, not measurements", "place.map": MODEL, "future.season": "An outlook with chances, not an official forecast", "future.world": "Climate projections, not measurements", "future.where": "Climate projections, not measurements", "refs.all": "Real years are labelled. The rest is made up", "method.all": "", about: "" };
+const MODEL = "Usual patterns, modelled from past measurements", REAL = { "climate.colours": MODEL, "climate.type": MODEL, "climate.rain": MODEL, "climate.wind": MODEL, "climate.freak": "Odds worked out from real records. Not a forecast", "climate.since": "Measured years, then projections", "climate.records": "Real records beside made-up weather", "place.proof": "Real records beside made-up weather", "place.twin": "Made-up weather and real extremes. Not a forecast", "place.station": "", "past.game": "One real, one made up. You decide", past: "Real weather, measured at the time. Only the pictures are drawn", "future.ahead": "Climate projections, not measurements", "place.map": MODEL, "future.season": "An outlook with chances, not an official forecast", "future.world": "Climate projections, not measurements", "future.where": "Climate projections, not measurements", "refs.all": "Real years are labelled. The rest is made up", "method.all": "", about: "" };
 /* What visitors see: four parts and About. Each part holds groups, and each group holds pages from the list above. The pages keep their old addresses. */
 const PARTS = {
   season: ["Season ahead", { "The report": ["future.season"], "What’s usual here": ["place.map", "climate.rain", "climate.wind", "climate.type", "climate.records"] }],
   make: ["Make weather data", { "A made-up year": ["weather.year", "weather.watch", "weather.numbers", "weather.download"], "Change the weather": ["whatif.mix", "whatif.guess", "whatif.does", "whatif.outside", "whatif.dials"], "Your own place": ["place.station"], "Expert tools": ["setup.all", "spread.all", "degree.all", "refs.all", "files.all", "method.all"] }],
   climate: ["Climate change", { "Years ahead": ["future.ahead", "climate.since"], "Then and now": ["climate.freak", "future.day"], "Around the world": ["future.twins", "future.world", "future.where"] }],
-  fun: ["Fun", { "Weather twin": ["place.twin"], "Relive a day": ["past.birthday", "past.day", "past.season"], "In colour": ["climate.colours"] }],
+  fun: ["Fun", { "Weather twin": ["place.twin"], "Real or made up?": ["past.game"], "Relive a day": ["past.birthday", "past.day", "past.season"], "In colour": ["climate.colours"] }],
   about: ["About", { "About": ["place.proof", "about.how", "about.trust", "about.questions", "about.credits"] }]
 };
 const TABBED = ["season", "make", "climate", "fun"];
@@ -1116,7 +1119,7 @@ async function start() {
   $("mixmonths").innerHTML = $("months").innerHTML = MON.map(m => `<span>${innerWidth < 480 ? m[0] : m}</span>`).join("");
   let kept = "singapore"; try { kept = localStorage.getItem("city") || kept; } catch (e) {}
   $("year").min = NOW; const A = readAddress(); if (A.c) kept = A.c; $("year").value = A.y; $("path").value = A.p; seed = A.w; guess = A.o;
-  startExpert(); past = makePast({ $, esc, frame, hand, now: NOW, version: 37, city: () => city, page: () => page, address: () => address(), go: p => show("past", true, p) }); past.fromAddress(); const boot = s => {
+  startExpert(); past = makePast({ $, esc, frame, hand, now: NOW, version: 37, city: () => city, page: () => page, address: () => address(), ask: askGame, go: p => show("past", true, p) }); past.fromAddress(); const boot = s => {
     if (s && s.city) { $("year").value = s.year; $("path").value = s.path; seed = s.seed; $("from").value = s.from; $("years").value = s.years || 1; dials = s.dials || {}; cycles = s.cycles || {}; layer = LAYERS[s.layer] ? s.layer : "values"; }
     drawLayers(); drawDials(); drawMixer(); clock = (+$("from").value + 7) * 48 + 28;
     named(); show(A.t, false, A.g); setCity(s && s.city || kept, s && s.numbers);

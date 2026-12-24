@@ -140,6 +140,13 @@ async function season(q) {
   const life = [parts.slice(4, 7), parts.slice(7, 10)]; return { climates, daily: { len: LEN, sets }, life: life.flat().every(Boolean) ? life.map(L => Life.join(L)) : null };
 }
 
+/* Each day's high, low and rain over some years, for "Real or made up?" */
+function game(q) {
+  const r = Engine.simulate(ready, Object.assign({ year: q.year, years: q.years, seed: 1 + Math.floor(Math.random() * 1e6) }, q.change)), hi = new Float32Array(r.days).fill(-99), lo = new Float32Array(r.days).fill(99), rain = new Float32Array(r.days);
+  for (let i = 0; i < r.values.length; i++) { const d = i / 48 | 0, v = r.values[i]; if (v > hi[d]) hi[d] = v; if (v < lo[d]) lo[d] = v; rain[d] += r.rain[i]; }
+  return { hi, lo, rain };
+}
+
 /* Turn an uploaded file into a place. Nothing is sent anywhere: only the lenders' days are fetched. */
 let lenders = null;
 async function station(q) {
@@ -236,6 +243,7 @@ async function answer(q) {
     if (q.type === "many") { const days = await many(q); if (days) postMessage({ type: "many", id: q.id, key: q.key, days }, Object.values(days).map(v => v.buffer)); return; }
     if (q.type === "whole") { postMessage({ type: "whole", id: q.id, key: q.key, year: whole(q) }); return; }
     if (q.type === "season") { postMessage({ type: "season", id: q.id, key: q.key, ...(await season(q)) }); return; }
+    if (q.type === "game") { postMessage({ type: "game", key: q.key, year: q.year, ...game(q) }); return; }
     if (q.type === "future") { postMessage(Object.assign({ type: "future", id: q.id, key: q.key }, future(q))); return; }
     const early = q.change.lean ? longRun(q.change) : null, run = change => Engine.simulate(ready, Object.assign({ year: q.year, years: q.years, seed: q.seed }, change));
     const year = run(q.change), now = run(q.today);
