@@ -467,12 +467,12 @@ const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Ma
 
   /* Turn a projection and the what-if dials into options for simulate().
    * place: a city's entry in cities.json. g: world warming since the city's records, deg C.
-   * dial: {warm, rain, swings, seasons, sun, wind, humid}; missing dials change nothing.
+   * dial: {warm, months (twelve numbers, deg C, added to each month), rain, swings, seasons, sun, wind, humid}; missing dials change nothing.
    * cycles: {nino, iod, nao}, each in units of its usual size in its strongest season: one number, or twelve, January to December.
    */
   function changes(place, numbers, g, dial = {}, cycles = {}) {
     const d = Object.assign({ warm: 0, rain: 1, swings: 1, seasons: 1, sun: 1, wind: 1, humid: 0 }, dial), avg = v => v.reduce((a, b) => a + b, 0) / 12;
-    const heat = (w, usual) => { const a = avg(usual); return w.map((v, m) => v * g + d.warm + (d.seasons - 1) * (usual[m] - a)); };
+    const heat = (w, usual) => { const a = avg(usual); return w.map((v, m) => v * g + d.warm + (d.months ? d.months[m] : 0) + (d.seasons - 1) * (usual[m] - a)); };
     const swell = v => v.map(x => Math.max(0.5, Math.min(1.6, Math.exp(x * g))) * d.swings), wetter = place.rain.month.map(x => Math.max(0.3, Math.min(2.5, Math.exp(x * g))));
     const cycle = (q, m) => Object.keys(cycles).reduce((s, k) => s + (place.cycles ? (Array.isArray(cycles[k]) ? cycles[k][m] : cycles[k]) * place.cycles[k][q][m] : 0), 0);
     wetter.forEach((v, m) => (wetter[m] = v * Math.max(0.15, Math.min(3, 1 + cycle("rain", m)))));

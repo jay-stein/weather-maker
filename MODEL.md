@@ -177,13 +177,29 @@ The What if tab has one setting that follows official outlooks, read on 24 Decem
 | Part | What is used | Source |
 |---|---|---|
 | El Niño, Jan to Dec | 2.6, 2.2, 1.5, 0.9, 0.4, 0, -0.3, then -0.5 °C, compared with the rest of the tropics | [Bureau of Meteorology](https://www.bom.gov.au/climate/enso/), 22 December (2.9 °C now), then our reading of the middle of [NOAA's chances](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/). After August is our assumption. |
+| Temperature lean of each place, Jan to Sep | 40 runs, compared with the same model's December forecasts of 2018 to 2025 | [NOAA CFSv2](https://registry.opendata.aws/noaa-cfs/), started 14 to 23 December 2026 (`build/cfs_get.py`, `build/seas_apply.py`, `data/outlook.json`) |
 | Indian Ocean dipole | 0 | Bureau of Meteorology: near neutral |
 | North Atlantic Oscillation | 0 | Cannot be forecast this far ahead |
 | World temperature | 1.43 °C above 1850 to 1900 | [Met Office](https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2027-heading-for-a-global-temperature-record): 1.70 °C (1.58 to 1.82), less about 0.1 °C for each degree of El Niño, because El Niño is added place by place |
 
 Forecast centres differ. The [IRI at Columbia](https://forecast.ccsr.columbia.edu/forecasts/enso/forecast) expects a warmer Pacific later in 2027 than NOAA does.
 
-**How much it helps.** `build/after_elnino.py` tried the El Niño part on 2024, the year after the last strong El Niño and later than the years used for the fit (1959 to 2022). It used what the Pacific really did in 2024, so a true forecast would do a little worse. Across the airports with enough data for 2024, the correlation with each month's real temperature was only 0.22. Where the push was above 0.3 °C, the typical miss fell from 2.27 to 2.14 °C and the direction was right 63% of the time. So it leans the odds a little. It is not a forecast of any day, week or month.
+**Mixing the two.** A month's temperature lean is part seasonal forecast and part what past El Niños did there. The forecast's share is 65% for January to March, 50% for April to June and 35% for July to September near the equator (within 20° of latitude). It is 25%, 50% and 30% beyond 27°, with a smooth change between. Usual warming is taken off the forecast first, so it is not counted twice. Rain, and October to December, use past El Niños only.
+
+**Test of the seasonal forecasts.** `build/seas_check.py` compared December forecasts for 2019 to 2026 with real monthly averages from GHCN-Daily stations, one station for each 2.5° box so that crowded countries do not dominate. Each year was compared with the other seven. Typical miss (root mean square) in a month's average temperature, °C:
+
+| Places | Months | Ordinary year | El Niño links only | With seasonal forecasts |
+|---|---|---|---|---|
+| Within 23.5° of the equator (68) | Jan to Mar | 0.92 | 0.89 | 0.84 |
+| | Apr to Jun | 0.98 | 0.97 | 0.95 |
+| | Jul to Sep | 0.76 | 0.75 | 0.74 |
+| Elsewhere (643) | Jan to Mar | 2.74 | 2.75 | 2.73 |
+| | Apr to Jun | 1.61 | 1.61 | 1.57 |
+| | Jul to Sep | 1.34 | 1.34 | 1.33 |
+
+The shares were chosen on these same eight years, so the true gain is probably a little smaller. For rain (518 boxes) the forecasts gave no clear gain, so they are not used. Eight years is a short test, and one model is weaker than the many-model averages that forecast centres use.
+
+**The El Niño links alone.** `build/after_elnino.py` tried the El Niño part on 2024, the year after the last strong El Niño and later than the years used for the fit (1959 to 2022). It used what the Pacific really did in 2024, so a true forecast would do a little worse. Across the airports with enough data for 2024, the correlation with each month's real temperature was only 0.22. Where the push was above 0.3 °C, the typical miss fell from 2.27 to 2.14 °C and the direction was right 63% of the time. So it leans the odds a little. It is not a forecast of any day, week or month.
 
 ## Expert mode
 

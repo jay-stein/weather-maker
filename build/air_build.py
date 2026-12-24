@@ -32,7 +32,7 @@ def one(k):
     n8['windlow']=[max(0,v) for v in n8['windlow']];n8['windhigh']=[max(.1,v) for v in n8['windhigh']];n8['lag']=[min(.95,max(0,v)) for v in n8['lag']]
     if not all(np.isfinite(v).all() for v in n8.values()): return k,'gaps'
     if j['jump'] is not None and j['jump']>3.5: return k,'jumps between years'
-    s,ss=sun(k,n,la,lo,j['cloudcover'] or 0);n8.update(rain=RA[k]['rain'],wet=RA[k]['wet'],sun=r3(s),lat=round(la,3),peak=round(n['peak'],3),yearsd=round(n['yearsd'] if np.isfinite(n['yearsd']) else .4,3),noon=n['noon'])
+    s,ss=sun(k,n,la,lo,j['cloudcover'] or 0);n8.update(rain=RA[k]['rain'],wet=RA[k]['wet'],sun=r3(s),lat=round(la,3),peak=round(n['peak'],3),yearsd=round(n['yearsd'] if np.isfinite(n['yearsd']) else .4,3),noon=n['noon']%24)
     w=w[np.isfinite(w)];q=fit(w);h=bars(w);nb=max(4,int(np.flatnonzero(h>.002)[-1])+1)
     a=X[:,:,:,PI[k]];yv=a.mean((1,2));m=a.mean(0);P=SP[k];cy=CY[k]
     return k,dict(key=k,lat=round(la,3),lon=round(lo,3),period=j['years'],cover=j['cover'],wind=dict(real=[round(float(v),4) for v in h[:nb]],k=round(float(q['k']),2),a=round(float(q['a']),2)),

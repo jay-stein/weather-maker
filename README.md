@@ -108,6 +108,6 @@ Wind directions get a final correction (added in v21): `build/roses.py` works ou
 
 **Weather mixer.** The What if tab stacks nudges, scenes and climate cycles onto the chosen year, using the same dials as its Every dial page. Scenes such as Heatwave year also pick the most extreme of 40 possible years. The place a mix “feels like” is the closest match on 12 months of highs, lows and rain. Mixes are imaginary and are not projections.
 
-**Best guess for 2027.** A separate What if page follows the official El Niño and world temperature outlooks read on 24 December 2026. See MODEL.md for the numbers, sources and a check on 2024.
+**Best guess for 2027.** A separate What if page follows the official El Niño and world temperature outlooks read on 24 December 2026, and NOAA’s CFSv2 seasonal temperature forecasts for each place (`data/outlook.json`). See MODEL.md for the numbers, sources and a check on 2024.
 
 **Made-up weather is labelled.** A line under the tabs says on each page what is made up, modelled or measured. Downloaded files are named `made-up_…` and have a `made_up` column.
