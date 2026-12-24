@@ -286,6 +286,7 @@ We hid everything but the monthly highs and lows of 121 airports (odd years) and
 - With every place inside 300 km taken away, yearly rain is out by 17%. Monthly highs and lows barely change, because they were typed.
 - A clue picks the lowest, middle or highest third of the world's places. Each was given correctly here. With 3 in 10 wrong, wind gained almost nothing and the afternoon wind got worse, so "Not sure" is the default.
 - A typed record is treated as the once-in-20-years extreme.
+- A typed count of hot days stretches or shrinks the warm side of the year until that many days pass the mark, then shifts each month so its average stays as typed (`matchHotDays`). At the 121 airports, days above 35 °C went from 2.7 out to 2.0, the same as luck. The hottest day of a year did not improve in a typical place, but the worst misses got smaller. A count above about 60 says little about the hottest days, so a hotter mark works better.
 - Wind direction and warming come from the nearest place.
 
 **Twenty Australian towns.** `build/towns.py` picked 20 at random from Bureau of Meteorology stations with full daily records, 25 km or more from every place on the page (through GHCN-Daily, 1995 to 2024). Odd years gave the monthly averages, and even years were the truth. Typical miss:
@@ -299,7 +300,9 @@ We hid everything but the monthly highs and lows of 121 airports (odd years) and
 | Yearly rain, total not typed | 23% | 26% | 2.9% |
 | Yearly rain, total typed | 5.6% | | 2.9% |
 
-It does worst where the sea holds most days mild but inland air sometimes breaks through (Esperance: 2 days above 35 °C against 10 real), and on Montague Island and Cape Otway, where nights came out too cold. At Lake Victoria the highest temperature in 30 years was 53 °C, about 6 °C beyond the real record. Making the rare extremes follow the lenders more closely was tried and dropped, because it made records worse at 121 airports worldwide.
+Typing the number of days above 35 °C cut that miss from 2.6 to 2.1 days, and the hottest day's from 1.5 to 1.1 °C. Esperance went from 2 days to 12 (10 real, 11 typed) and its hottest day from 36.6 to about 42 °C (42.4 real). Days above 30 °C got slightly worse, 3.7 out against 2.8.
+
+Without that clue, it does worst where the sea holds most days mild but inland air sometimes breaks through (Esperance: 2 days above 35 °C against 10 real), and on Montague Island and Cape Otway, where nights came out too cold. At Lake Victoria the highest temperature in 30 years was 53 °C, about 6 °C beyond the real record. Making the rare extremes follow the lenders more closely was tried and dropped, because it made records worse at 121 airports worldwide.
 
 ## Limits
 

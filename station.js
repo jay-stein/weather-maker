@@ -249,7 +249,23 @@
       // a typed record is taken as the once-in-20-years extreme
       const pin = (t, v) => { const f = Math.max(0.4, Math.min(2.5, (v - t[0]) / t[2])); t[3] *= Math.sqrt(f / t[4]); t[4] = f; }; if (Number.isFinite(want.hottest)) pin(n.tail.hot, want.hottest); if (Number.isFinite(want.coldest)) pin(n.tail.cold, -want.coldest); n.tail = { hot: r3(n.tail.hot), cold: r3(n.tail.cold) };
     }
-    tell && tell(1); return { numbers: n, trim };
+    if (want.hotdays && n.tail) matchHotDays(n, trim, lib, want.hotdays, Number.isFinite(want.hottest)); tell && tell(1); return { numbers: n, trim };
+  }
+  /* A typed count of hot days, {over, days}. Stretches or shrinks the warm side of the year until that many days a year pass the mark,
+   * then lowers or raises every day of each month a little, so the monthly averages stay as typed. A count of more than about 40 days says
+   * little about the very hottest ones, so those then stay where the helpers put them. */
+  function matchHotDays(n, trim, lib, { over, days }, pinned) {
+    const run = E.simulate(Object.assign(E.prepare(lib, Object.assign({}, n, { tail: undefined }), null, trim), { wet: null }), { year: 2001, years: 30, seed: 5 }), H = [], M = [], Y = []; for (let d = 0; d < run.days; d++) { let a = -99; for (let h = d * 48; h < d * 48 + 48; h++) if (run.values[h] > a) a = run.values[h]; const t = new Date(Date.UTC(2001, 0, 1) + d * DAY); H.push(a); M.push(t.getUTCMonth()); Y.push(t.getUTCFullYear() - 2001); }
+    const bend = (v, [u, a, b, fa, fb]) => { const e = v - u; return e <= 0 ? v : u + e * (e < a ? 1 + (fa - 1) * e / a : fa + (fb - fa) * Math.min(1, (e - a) / (b - a))); }, old = n.tail.hot.slice(), want = Math.max(0.3, days), at = (v, d) => { const s = v.slice().sort((a, b) => b - a); return s[Math.min(s.length - 1, Math.round(d * 30))]; }, monthly = v => { const t = Array(12).fill(0), k = Array(12).fill(0); v.forEach((x, i) => { t[M[i]] += x; k[M[i]]++; }); return t.map((x, m) => x / k[m]); };
+    const now = H.map(v => bend(v, old)); if (days < 0.3 && at(now, 0.3) <= over) return; const aim = monthly(now), shift = Array(12).fill(0); let tail = old;
+    for (let round = 0; round < 12; round++) {
+      const raw = H.map((v, i) => v + shift[M[i]]), x = at(raw, want), top = []; raw.forEach((v, i) => (top[Y[i]] = Math.max(top[Y[i]] ?? -99, v))); top.sort((a, b) => a - b); const rare = top[Math.floor(0.95 * (top.length - 1))];
+      // the stretch starts well below the mark, so the count can move without a jump
+      const u = at(raw, Math.min(270, 4 * want + 25)), a = Math.max(0.5, x - u), fa = Math.max(0.6, Math.min(2.5, (over - u) / a)), b = Math.max(a + 0.5, rare - u);
+      let end = pinned ? bend(rare, old) : over + (rare - x) * Math.sqrt(fa) * Math.max(0.5, Math.min(1.5, (bend(rare, old) - bend(x, old)) / Math.max(0.5, rare - x))); const far = Math.max(0, Math.min(1, (80 - want) / 40)); end = Math.max(over + 0.3, far * end + (1 - far) * bend(rare, old)); tail = [u, a, b, fa, Math.max(0.4, Math.min(3, (end - u) / b))];
+      const got = monthly(raw.map(v => bend(v, tail))); for (let m = 0; m < 12; m++) shift[m] += (aim[m] - got[m]) * 0.9;
+    }
+    n.tail.hot = tail.map(v => +v.toFixed(3)); trim.max = trim.max.map((v, m) => +(v + shift[m]).toFixed(3));
   }
   const api = { join, read, clock, grid, measure, build, clueOf, helpers, fromMeans, typed, fromMonths }; if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Station = api;
 })(typeof self !== "undefined" ? self : this);

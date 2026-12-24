@@ -128,9 +128,9 @@ function drawDegree() {
 // ---- real years ----
 /* Daily records from 2010 to 2024 for the main cities and Australian airports. */
 async function loadReal() {
-  const key = app.city().key; real = null; realRows = null; realKeys ||= fetch("data/real.json?v=21").then(r => r.json()).then(a => new Set(a)).catch(() => { realKeys = null; return new Set(); });
+  const key = app.city().key; real = null; realRows = null; realKeys ||= fetch("data/real.json?v=22").then(r => r.json()).then(a => new Set(a)).catch(() => { realKeys = null; return new Set(); });
   if (!(await realKeys).has(key)) { if (key === app.city().key) { real = { key, none: true }; draw(); } return; }
-  try { const b = new Int16Array(await (await fetch(`data/real/${key}.bin?v=21`)).arrayBuffer()), n = b.length / 4; if (key !== app.city().key) return; real = { key, n }; ["hi", "lo", "three", "mean"].forEach((k, i) => { real[k] = Float32Array.from(b.subarray(i * n, i * n + n), v => (v < -9000 ? NaN : v / 10)); }); } catch (e) { real = { key, none: true }; }
+  try { const b = new Int16Array(await (await fetch(`data/real/${key}.bin?v=22`)).arrayBuffer()), n = b.length / 4; if (key !== app.city().key) return; real = { key, n }; ["hi", "lo", "three", "mean"].forEach((k, i) => { real[k] = Float32Array.from(b.subarray(i * n, i * n + n), v => (v < -9000 ? NaN : v / 10)); }); } catch (e) { real = { key, none: true }; }
   realRows = null; draw();
 }
 let realRows = null;
