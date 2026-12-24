@@ -764,10 +764,10 @@ if (NOW > OUTLOOK.year) delete PAGES.whatif.guess;
 const MODEL = "Usual patterns, modelled from past measurements", REAL = { "climate.colours": MODEL, "climate.type": MODEL, "climate.rain": MODEL, "climate.wind": MODEL, "climate.freak": "Odds worked out from real records. Not a forecast", "climate.since": "Measured years, then projections", "climate.records": "Real records beside made-up weather", "place.proof": "Real records beside made-up weather", "place.twin": "Made-up weather and real extremes. Not a forecast", "place.station": "", past: "Real weather, measured at the time. Only the pictures are drawn", "future.ahead": "Climate projections, not measurements", "place.map": MODEL, "future.season": "An outlook with chances, not an official forecast", "future.world": "Climate projections, not measurements", "future.where": "Climate projections, not measurements", "refs.all": "Real years are labelled. The rest is made up", "method.all": "", about: "" };
 /* What visitors see: four parts and About. Each part holds groups, and each group holds pages from the list above. The pages keep their old addresses. */
 const PARTS = {
-  season: ["Season ahead", { "The report": ["future.season"], "What’s usual here": ["place.map", "climate.colours", "climate.rain", "climate.wind", "climate.type", "climate.records"] }],
+  season: ["Season ahead", { "The report": ["future.season"], "What’s usual here": ["place.map", "climate.rain", "climate.wind", "climate.type", "climate.records"] }],
   make: ["Make weather data", { "A made-up year": ["weather.year", "weather.watch", "weather.numbers", "weather.download"], "Change the weather": ["whatif.mix", "whatif.guess", "whatif.does", "whatif.outside", "whatif.dials"], "Your own place": ["place.station"], "Expert tools": ["setup.all", "spread.all", "degree.all", "refs.all", "files.all", "method.all"] }],
   climate: ["Climate change", { "Years ahead": ["future.ahead", "climate.since"], "Then and now": ["climate.freak", "future.day"], "Around the world": ["future.twins", "future.world", "future.where"] }],
-  fun: ["Fun", { "Weather twin": ["place.twin"], "Relive a day": ["past.birthday", "past.day", "past.season"] }],
+  fun: ["Fun", { "Weather twin": ["place.twin"], "Relive a day": ["past.birthday", "past.day", "past.season"], "In colour": ["climate.colours"] }],
   about: ["About", { "About": ["place.proof", "about.how", "about.trust", "about.questions", "about.credits"] }]
 };
 const TABBED = ["season", "make", "climate", "fun"];
