@@ -1,11 +1,11 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js?v=28", "station.js?v=28");
+importScripts("engine.js?v=29", "station.js?v=29");
 let shape = null, ready = null, readyFor = "";
 
 /* Each place borrows from about 96 real months elsewhere. Fetch only those, and keep them for the next place that needs them. */
 const months = new Map();
 /* The place's own remembered wind days, for directions. A place without any still runs, with no direction shown. */
-async function turns(key) { if (key.startsWith("my-")) key = key.split("-")[1];   /* an uploaded station uses the nearest place's */ try { const r = await fetch("data/wind/" + key + ".bin?v=28"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
+async function turns(key) { if (key.startsWith("my-")) key = key.split("-")[1];   /* an uploaded station uses the nearest place's */ try { const r = await fetch("data/wind/" + key + ".bin?v=29"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
 async function borrow(numbers, key) {
   const ids = [...new Set(numbers.near.flat().map(x => x[0]))], missing = ids.filter(id => !months.has(id)); let done = 0;
   await Promise.all(missing.map(async id => {
@@ -111,7 +111,7 @@ async function station(q) {
   const F = Station.read(Station.join(q.texts), { unit: q.unit, windUnit: q.windUnit }), due = q.base.numbers.peak + q.noon - 12, C = Station.clock(F, q.zone, due, q.clock), hm = h => { const m = Math.round(h * 2) * 30 % 1440; return `${(m / 60 | 0) % 12 || 12}${m % 60 ? ":30" : ""} ${m < 720 ? "am" : "pm"}`; };
   if (C.odd) throw new Error(`Something is off with the times. The warmest part of the day comes out at about ${hm(C.at)}, but it should be near ${hm(due)}. Check the longitude, or choose whether the times are local or UTC.`);
   say("Filling small gaps…", 0.05); const G = Station.grid(F, C.offset); say("Measuring the climate…", 0.08); const M = Station.measure(G, q.lat, q.noon, shape); if (M.years < 0.9) throw new Error(`The file has only ${M.full} complete days. At least 330 are needed, spread over the whole year.`);
-  lenders ||= await fetch("data/lenders.json?v=28").then(r => r.json()); const B = await Station.build(M, q.base, lenders, n => borrow(n, q.key), s => say(s < 0.3 ? "Finding places that lend it days…" : s < 0.85 ? "Learning how suddenly its weather changes…" : "Doing a practice run…", s));
+  lenders ||= await fetch("data/lenders.json?v=29").then(r => r.json()); const B = await Station.build(M, q.base, lenders, n => borrow(n, q.key), s => say(s < 0.3 ? "Finding places that lend it days…" : s < 0.85 ? "Learning how suddenly its weather changes…" : "Doing a practice run…", s));
   let bars = q.base.wind.real; if (B.got.includes("windk")) { bars = bars.map(() => 0); for (const v of M.wind) { const k = v / 0.5144, i = k < 1.5 ? 0 : Math.floor((k - 1.5) / 2) + 1; if (i < bars.length) bars[i]++; } bars = bars.map(v => +(v / M.wind.length).toFixed(4)); }
   const made = Engine.simulate(Engine.prepare(await borrow(B.numbers, q.key), B.numbers, null, B.trim), { year: 2001, years: 5, seed: 3 }).wind, bins = bars.map(() => 0); for (const v of made) { const k = v / 0.5144, i = k < 1.5 ? 0 : Math.floor((k - 1.5) / 2) + 1; if (i < bins.length) bins[i]++; }
   // the Weibull curve closest to those bars
@@ -122,7 +122,7 @@ async function station(q) {
 
 /* Makes a place from typed monthly temperatures. The rest is borrowed from the four places that suit it best. */
 async function describe(q) {
-  const say = (text, share) => postMessage({ type: "making", text, share }), want = q.want, get = async f => { const r = await fetch(f + "?v=28"); if (!r.ok) throw new Error("The page could not load what it needs. Check the connection and try again."); return r.json(); };
+  const say = (text, share) => postMessage({ type: "making", text, share }), want = q.want, get = async f => { const r = await fetch(f + "?v=29"); if (!r.ok) throw new Error("The page could not load what it needs. Check the connection and try again."); return r.json(); };
   say("Looking for places like it…", 0.05); const places = (await get("data/borrow.json")).map(([key, lat, lon, cover, clue, ...t]) => ({ key, lat, lon, cover, clue: { wind: +clue[0], breeze: +clue[1], sudden: +clue[2] }, max: t.slice(0, 12).map(v => v / 10), min: t.slice(12).map(v => v / 10) }));
   const list = want.mean ? Station.fromMeans(want, places) : Station.helpers(want, places), files = await Promise.all(list.map(h => get(`data/${q.cities.includes(h.key) ? "city" : "air"}/${h.key}.json`)));
   if (want.yearly) { const r = Array.from({ length: 12 }, (_, m) => files.reduce((t, f, i) => t + f.numbers.rain[m] * list[i].share, 0)), all = r.reduce((a, b) => a + b, 0); want.rain = r.map(v => (all > 1 ? v * want.yearly / all : want.yearly / 12)); }
@@ -187,7 +187,7 @@ let queue = Promise.resolve();
 onmessage = e => { if (e.data.type === "many") newest = e.data.id; queue = queue.then(() => answer(e.data)); };   // one job at a time
 async function answer(q) {
   try {
-    if (q.type === "load") { shape = await fetch("data/shape.json?v=28").then(r => r.json()); postMessage({ type: "loaded" }); return; }
+    if (q.type === "load") { shape = await fetch("data/shape.json?v=29").then(r => r.json()); postMessage({ type: "loaded" }); return; }
     if (q.type === "describe") { try { await describe(q); } catch (e) { postMessage({ type: "unmade", message: String(e.message || e) }); } return; }
     if (q.type === "station") { try { await station(q); } catch (e) { postMessage({ type: "unmade", message: String(e.message || e) }); } return; }
     const id = JSON.stringify([q.key, q.numbers]);

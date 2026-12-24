@@ -39,7 +39,7 @@
     row("Average daily high", "hi", " °C", v => minus(v.toFixed(1))); row("Average nightly low", "lo", " °C", v => minus(v.toFixed(1)));
 
     const words = (t, r) => { const a = Math.abs(t) < 0.15 ? "No clear lean in temperature" : `About ${Math.abs(t).toFixed(1)} °C ${t > 0 ? "warmer" : "cooler"} than recent years`, b = Math.abs(r) < 0.05 ? "no clear lean in rain" : `about ${Math.round(Math.abs(r) * 100)}% ${r > 0 ? "more" : "less"} rain`; return `${a}, ${b}.`; };
-    const later = [[3, 4, 5], [6, 7, 8]].map(q => { const total = q.reduce((s, k) => s + city.numbers.rain[k], 0); return { when: `${LONG[q[0]]} to ${LONG[q[2]]}`, say: words(mean(q.map(k => lean.temp[k])), total < 15 ? 0 : q.reduce((s, k) => s + lean.rain[k] * city.numbers.rain[k], 0) / total) }; });
+    const later = [1, 4].map(n => [n, n + 1, n + 2].map(k => months[2] + k)).filter(q => q[2] < 12).map(q => { const total = q.reduce((s, k) => s + city.numbers.rain[k], 0); return { when: `${LONG[q[0]]} to ${LONG[q[2]]}`, say: words(mean(q.map(k => lean.temp[k])), total < 15 ? 0 : q.reduce((s, k) => s + lean.rain[k] * city.numbers.rain[k], 0) / total) }; });
 
     const here = official.here.filter(o => covers(o, city)), side = p => (p >= 0.575 ? 1 : p <= 0.425 ? -1 : 0), t = side(warm), r = wet === null ? null : side(wet), said = k => { const s = here.map(o => o[k]).filter(Boolean); return s.length ? s[0] : 0; }, ow = said("warm") || (city.country === "Antarctica" || city.country === "United States" ? 0 : 1), or = said("wet");
     const compare = []; if (ow) compare.push(t === ow ? "This page leans the same way on temperature." : t === -ow ? "This page leans the other way on temperature, so be extra careful with it." : "This page sees no clear lean in temperature."); if (or && r !== null) compare.push(r === or ? "It leans the same way on rain." : r === -or ? "It leans the other way on rain, so treat the rain as undecided." : "It sees no clear lean in rain."); 
@@ -58,8 +58,8 @@
       ],
       limits: [
         "It shifts the odds. It can’t say what any day, week or storm will bring, and an unlikely season still happens.",
-        tropic ? "We tested the temperature chances on 2019 to 2026. Near the equator, January to March chances of 60% to 70% came true about 7 times in 10." : "We tested the temperature chances on 2019 to 2026. This far from the equator, January to March forecasts showed almost no skill. We halve the lean for that reason, and most of what is left is long-term warming.",
-        "Rain is harder. Over 2019 to 2026 the few strong rain leans did come true more often than not, but that is a short test with only one strong El Niño in it.",
+        tropic ? official.tests.near : official.tests.far,
+        official.tests.rain,
         "This El Niño is among the strongest on record, so past ones may be a poor guide.",
         "One seasonal model is used. Forecast centres blend many, so trust them first where they disagree with this page.",
         "Temperatures follow airport reports. Official highs average about 0.5 °C more in summer, and cities can be warmer at night.",

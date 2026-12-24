@@ -172,7 +172,7 @@ Results can change when the model or its data is updated. For work that must be 
 
 ### The best guess for 2027
 
-The What if tab has one setting that follows official outlooks, read on 24 December 2026. They are typed into `OUTLOOK` in `app.js` and do not update by themselves. The setting disappears once 2027 is over.
+The What if tab has one setting that follows official outlooks, read on 24 December 2026. They are kept in `data/official.json` and refreshed about once a month (`build/REFRESH.md`). The setting disappears once 2027 is over.
 
 | Part | What is used | Source |
 |---|---|---|
@@ -212,12 +212,12 @@ Future tab, "Season ahead" (`season.js`). It covers January to March 2027 for an
 **Do the chances come true?**
 
 - *Warming alone.* For 2016 to 2024 the model gives a 65% average chance of beating the 1991 to 2020 average at 130 of those places. It really happened 71% of the time.
-- *Seasonal lean, near the equator.* In 2019 to 2026, January to March chances averaging 65% came true 72% of the time, and those averaging 74% came true 75% of the time (`build/season_check.py`, using December forecasts, each year against the others).
-- *Seasonal lean, elsewhere.* Chances averaging 64% came true only 55% of the time. The best scaling was 0.43, so the lean is halved.
-- *April to June.* Fair everywhere: chances averaging 64% came true 61% of the time beyond the tropics.
-- *Rain, January to March.* Strong leans were rare. Outside the tropics, 54 chances averaging 63% came true 76% of the time. In the tropics, 51 chances averaging 64% came true 71% of the time. Neighbouring places share the same weather, so these are fewer independent tests than they look.
+- *Seasonal lean, near the equator.* In 2019 to 2026, January to March chances averaging 65% came true 72% of the time, and those averaging 74% came true 79% of the time (`build/season_check.py`, using December forecasts, each year against the others).
+- *Seasonal lean, elsewhere.* Chances averaging 64% came true only 55% of the time. The whole lean was two to five times too big, depending on how the parts are weighted, so it is halved for January to March.
+- *April to June.* Fair everywhere: chances averaging 64% came true 62% of the time beyond the tropics.
+- *Rain, January to March.* Strong leans were rare. Outside the tropics, 55 chances averaging 63% came true 80% of the time. In the tropics, 64 chances averaging 63% came true 66% of the time. Neighbouring places share the same weather, so these are fewer independent tests than they look.
 
-**Limits.** One forecast model, eight test years, and only one strong El Niño among them. The check of the seasonal lean used recent years as its yardstick, not 1991 to 2020. The report disappears from the page after 31 March 2027 unless `data/official.json`, `data/outlook.json` and the date in `app.js` are refreshed.
+**Limits.** One forecast model, eight test years, and only one strong El Niño among them. The check of the seasonal lean used recent years as its yardstick, not 1991 to 2020. The report disappears from the page after 31 March 2027 unless it is refreshed (`build/REFRESH.md`).
 
 ## How freak was that?
 

@@ -1,70 +1,63 @@
-"""How well did December forecasts from CFSv2 do in 2019 to 2026, at real weather stations? usage: seas_check.py SITE SEAS"""
-import sys,json,glob,os,numpy as np,warnings;warnings.filterwarnings('ignore')
-S,D=sys.argv[1:3];YR=range(2019,2027);C=[np.load(f'{D}/c{y-1}.npz') for y in YR];lat,lon=C[0]['lat'],C[0]['lon']
-st={l[:11]:(float(l[12:20]),float(l[21:30])) for l in open('raw/g/ghcnd-stations.txt')}
-ob={}
-for i,y in enumerate(YR):
-    for l in open(f'{D}/g{y}.txt'):
-        a,m,e,n,s=l.split()
-        if int(m)<9: ob.setdefault(a,np.full((4,8,9),np.nan))[int(e),i,int(m)]=float(s)/int(n)
-def full(z): return np.isfinite(z).sum(0).min()>=7
+"""Do the season-ahead report's leans and chances come true? Tried on NOAA's CFSv2 forecasts started in one month of the last eight or so years, against real monthly averages from GHCN-Daily stations.
+usage: season_check.py SITE FORECASTS MONTH OBSERVED   MONTH is when the forecasts started (12 for December). FORECASTS holds cYEAR.npz from cfs_get.py, OBSERVED holds gYEAR.txt from yearmonths.c.
+For each of the next three seasons it finds the best share to give the forecast (trust) and how much of the whole lean to keep, then shows how often chances of each size came true."""
+import sys,json,glob,os,numpy as np,pandas as pd,warnings;warnings.filterwarnings('ignore')
+from math import erf,radians
+S,D,M0,O=sys.argv[1],sys.argv[2],int(sys.argv[3]),sys.argv[4];Y0=2019;SHIFT=M0//12
+YR=[y for y in range(2019,2027) if os.path.exists(f'{D}/c{y-SHIFT}.npz')];C=[np.load(f'{D}/c{y-SHIFT}.npz') for y in YR];lat,lon=C[0]['lat'],C[0]['lon'];n=len(YR);NAME='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+cal=[(M0+i)%12 for i in range(9)];slot=[[(y-Y0)*12+(M0%12)+i for i in range(9)] for y in YR]   # calendar month of each forecast month, and its place in the record
+st={l[:11]:(float(l[12:20]),float(l[21:30])) for l in open(os.path.dirname(os.path.abspath(O))+'/raw/g/ghcnd-stations.txt')} if os.path.exists(os.path.dirname(os.path.abspath(O))+'/raw/g/ghcnd-stations.txt') else {l[:11]:(float(l[12:20]),float(l[21:30])) for l in open(O+'/ghcnd-stations.txt')}
+ob={};last=0
+for f in sorted(glob.glob(O+'/g20*.txt')):
+    y=int(os.path.basename(f)[1:5]);
+    for l in open(f):
+        a,m,e,k,s=l.split()
+        if int(k)>=20: ob.setdefault(a,np.full((4,120),np.nan))[int(e),(y-Y0)*12+int(m)]=float(s)/int(k)
+def runs(z): z=z[np.array(slot)];return z if (np.isfinite(z).sum(0)>=min(6,n-1)).all() else None
 T,P={},{}
 for a,z in ob.items():
     if a not in st: continue
-    t=(z[0]+z[1])/2;t=t if full(t) else z[3]
-    if full(t): T[a]=t
-    if full(z[2]): P[a]=z[2]
-def pick(d):   # one station for each 2.5 degree box, the fullest, so crowded countries do not count more
+    for src,k,to in(((z[0]+z[1])/2,'t',T),(z[2],'r',P)):
+        v=runs(src);
+        if v is None and k=='t': v=runs(z[3])
+        if v is not None: to[a]=v
+def pick(d):   # one station for each 2.5 degree box, so crowded countries do not count more
     b={}
-    for a,z in d.items(): k=(int(st[a][0]//2.5),int(st[a][1]//2.5));n=np.isfinite(z).sum();b.setdefault(k,[]).append((n,a))
+    for a,z in d.items(): b.setdefault((int(st[a][0]//2.5),int(st[a][1]//2.5)),[]).append((np.isfinite(z).sum(),a))
     return [max(v)[1] for v in b.values()]
-def cell(f,a): return f[...,abs(lat-st[a][0]).argmin(),abs((lon-st[a][1]+180)%360-180).argmin()]
-F=np.stack([c['t'] for c in C]);R=np.stack([c['p'] for c in C])
-box=lambda la,lo:F[:,:,(abs(lat)<=la)][...,(lon>=lo[0])&(lon<=lo[1])].mean((2,3))
-N=box(5,(190,240))-box(20,(0,360));N-=N.mean(0);0 and print('Nino index in the forecasts',np.round(N[:,[0,4,8]],1).tolist())
-loo=lambda z:np.stack([z[i]-np.nanmean(np.delete(z,i,0),0) for i in range(8)])
-
-# the page's own El Nino links, from the nearest of its places, driven by the El Nino these forecasts expected
-from concurrent.futures import ThreadPoolExecutor
-from math import radians
-W=[(k,json.load(open(k))) for k in glob.glob(f'{S}/data/air/*.json')+glob.glob(f'{S}/data/cities/*.json')]
-W=[(c['lat'],c['lon'],c['cycles']['nino']) for k,c in W if c.get('cycles') and c['cycles'].get('nino') and 'lat' in c];print(len(W),'places')
-wla,wlo=np.array([w[0] for w in W]),np.array([w[1] for w in W])
-def push(a,q):
+F=np.stack([c['t'] for c in C]);box=lambda la,lo:F[:,:,(abs(lat)<=la)][...,(lon>=lo[0])&(lon<=lo[1])].mean((2,3));N=box(5,(190,240))-box(20,(0,360))
+loo=lambda z:np.stack([z[i]-np.nanmean(np.delete(z,i,0),0) for i in range(n)])
+W=[json.load(open(k)) for k in glob.glob(f'{S}/data/air/*.json')+glob.glob(f'{S}/data/city/*.json')];W=[c for c in W if c.get('cycles') and c['cycles'].get('nino')];wla,wlo=np.array([c['lat'] for c in W]),np.array([c['lon'] for c in W])
+def push(a,q):   # the page's own link to El Nino, from the nearest of its places
     d=np.hypot(wla-st[a][0],((wlo-st[a][1]+180)%360-180)*np.cos(radians(st[a][0])));i=d.argmin()
     if d[i]>1.5: return None
-    n=W[i][2];return (np.array(n['max'])+np.array(n['min']))[:9]/2 if q=='t' else np.array(n['rain'])[:9]
-WT=[{'Jan-Mar':.65,'Apr-Jun':.5,'Jul-Sep':.35},{'Jan-Mar':.25,'Apr-Jun':.5,'Jul-Sep':.3}]   # how much of each forecast to believe: tropics, elsewhere
-
-from math import erf
-Phi=np.vectorize(lambda z:.5*(1+erf(z/2**.5)))
-
-import pandas as pd
-def season(d,G,q):
-    """One row for each place, season and year: the lean the report would give, and what happened, both against the other years. The usual spread is steadied by mixing in that of places at like latitudes."""
-    out=[];
+    c=W[i]['cycles']['nino'];return ((np.array(c['max'])+np.array(c['min']))/2 if q=='t' else np.array(c['rain']))[cal]
+def rows(d,q):
+    out=[]
     for a in pick(d):
         p=push(a,q)
         if p is None: continue
-        o=d[a];g=cell(G,a);L=abs(st[a][0]);e=max(0,min(1,(L-20)/7));u=loo(N/1.086)*p;x=loo(g)
-        for s,mm in (('Jan-Mar',slice(0,3)),('Apr-Jun',slice(3,6))):
-            usual=np.nanmean(o,0)[mm]
-            if q=='t': W0=WT[0][s]*(1-e)+WT[1][s]*e;f=(W0*x+(1-W0)*u)[:,mm].mean(1);y=o[:,mm].mean(1)
-            else:
-                if not usual.sum()>1: continue   # mm a day, added over three months
-                f=(u[:,mm]*usual).sum(1)/usual.sum();y=o[:,mm].sum(1)/usual.sum()
-            ok=np.isfinite(y)
+        o,L=d[a],abs(st[a][0]);u=loo(N/1.086)*p;x=loo(F[...,abs(lat-st[a][0]).argmin(),abs((lon-st[a][1]+180)%360-180).argmin()])
+        for b in range(3):
+            mm=slice(b*3,b*3+3);usual=np.nanmean(o,0)[mm]
+            if q=='r' and not usual.sum()>1: continue   # mm a day, added over three months
+            f,g=(x[:,mm].mean(1),u[:,mm].mean(1)) if q=='t' else (np.zeros(n),(u[:,mm]*usual).sum(1)/usual.sum());y=o[:,mm].mean(1) if q=='t' else o[:,mm].sum(1)/usual.sum();ok=np.isfinite(y)
             if ok.sum()<6: continue
             for i in np.flatnonzero(ok):
-                r=np.delete(np.where(ok,y,np.nan),i);r=r[np.isfinite(r)];out.append((a,s,L,f[i],y[i]-(r.mean() if q=='t' else np.median(r)),r.std(ddof=1),i+2019))
-    z=pd.DataFrame(out,columns='a s L f o sd y'.split());b=(z.L//10).astype(int);z['sd']=np.sqrt((z.sd**2+(z.sd**2).groupby([z.s,b]).transform('mean'))/2);return z
+                r=np.delete(y,i);r=r[np.isfinite(r)];out.append((b,L,f[i],g[i],y[i]-(r.mean() if q=='t' else np.median(r)),r.std(ddof=1),YR[i]))
+    z=pd.DataFrame(out,columns='b L x u o sd y'.split());z['sd']=np.sqrt((z.sd**2+(z.sd**2).groupby([z.b,(z.L//10).astype(int)]).transform('mean'))/2);return z   # the usual spread is steadied by places at like latitudes
+Phi=np.vectorize(lambda z:.5*(1+erf(z/2**.5)));rms=lambda v:round(float(np.sqrt((v**2).mean())),3)
+def came(f,v):
+    p=Phi((f/v.sd).to_numpy());c=np.maximum(p,1-p);hit=(p>=.5)==(v.o>0).to_numpy();e=[.5,.55,.6,.7,.8,1.01];return ' '.join(f'{c[k].mean():.2f}->{hit[k].mean():.2f} ({k.sum()})' for a,b in zip(e,e[1:]) if (k:=(c>=a)&(c<b)).sum()>20)
 if __name__=='__main__':
-    for q,d,G in(('temperature',T,F),('rain',P,R)):
-        z=season(d,G,q[0])
-        for s,k in z.groupby('s'):
-            for nm,m in(('tropics',k.L<23.5),('elsewhere',k.L>=23.5)):
-                v=k[m]
-                for how in ((1,.5) if q=="temperature" else (1,)):
-                    p=Phi(how*v.f/v.sd);c=np.maximum(p,1-p);hit=(p>=.5)==(v.o>0);b=pd.cut(c,[.5,.55,.6,.7,.8,1.01],include_lowest=True)
-                    print(q,s,nm,len(v),'lean x',how,'slope',round((v.f*v.o).sum()/(v.f**2).sum(),2),'corr',round(np.corrcoef(v.f,v.o)[0,1],2),'claimed/came/n',[(round(c[b==i].mean(),2),round(hit[b==i].mean(),2),int((b==i).sum())) for i in b.categories if (b==i).sum()>20])
-                w=v[v.y==2024];print('   after the 2023-24 El Nino: right way',((w.f>0)==(w.o>0))[abs(w.f)>.3*w.sd].mean(),(abs(w.f)>.3*w.sd).sum(),'by year corr',{int(y):round(np.corrcoef(x.f,x.o)[0,1],2) for y,x in v.groupby('y')})
+    print(n,'years of forecasts started in month',M0,YR)
+    for q,d in(('t',T),('r',P)):
+        z=rows(d,q)
+        for b in range(3):
+            s='-'.join(NAME[cal[b*3+i]] for i in(0,2))
+            for nm,m in(('near the equator',z.L<23.5),('elsewhere',z.L>=23.5)):
+                v=z[m&(z.b==b)]
+                if len(v)<50: continue
+                if q=='r': print('rain       ',s,nm,'n',len(v),'slope',round((v.u*v.o).sum()/(v.u**2).sum(),2),'chance claimed->came',came(v.u,v));continue
+                best=min(np.arange(0,1.01,.05),key=lambda w:min(((v.o-k*(w*v.x+(1-w)*v.u))**2).mean() for k in np.arange(0,1.01,.05)));f=best*v.x+(1-best)*v.u;keep=min(1,max(0,(f*v.o).sum()/(f**2).sum()))
+                print('temperature',s,nm,'n',len(v),'| trust',round(best,2),'keep',round(keep,2),'| miss: nothing',rms(v.o),'with lean',rms(v.o-keep*f),'| claimed->came, all of the lean:',came(f,v),'| with keep:',came(keep*f,v))

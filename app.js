@@ -92,7 +92,7 @@ function colour(t) {
 }
 let kind = "", tab = "place", layer = "values", view = 0, clock = 9000, playing = 0, dials = {}, cycles = {}, land = "", wanted = "";
 let D, G, city, numbers, edited = false, seed = 1, last = null, stats = null, ask = 0, busy = false, timer = 0, downloads = null, libraryReady = false;
-const worker = new Worker("worker.js?v=28");
+const worker = new Worker("worker.js?v=29");
 const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, cycles, layer, numbers: edited ? numbers : null });
 
 // ---- climate ----
@@ -104,18 +104,18 @@ const dialled = () => Object.fromEntries(Object.entries(DIALS).map(([k, d]) => [
  * made: when the outlooks were read. world: warming since 1850-1900 without El Nino's own share, deg C: the Met Office's 1.70 for 2027, less 0.1 for each degree of El Nino.
  * nino: the tropical Pacific, January to December, deg C above the rest of the tropics. January is from the Bureau of Meteorology's latest weeks (+2.9 at the peak). To August it is
  * the middle of NOAA's chances for each season, and after that it stays where August leaves it. The Indian Ocean dipole is forecast to be near neutral, and nobody can forecast the NAO that far, so both are 0. */
-const OUTLOOK = { year: 2027, made: "24 December 2026", world: 1.43, nino: [2.6, 2.2, 1.5, 0.9, 0.4, 0, -0.3, -0.5, -0.5, -0.5, -0.5, -0.5], unit: 1.086 };   // unit: build/cycles.py measures El Nino in steps of 1.086 deg C
+const OUTLOOK = { year: 2027, unit: 1.086 };   // the rest comes from data/official.json when the page starts. unit: build/cycles.py measures El Nino in steps of 1.086 deg C
 let guess = false;
-/* NOAA's seasonal forecasts, place by place, January to September (data/outlook.json, build/cfs_get.py). TRUST is how much of a forecast to believe in each quarter, from a test on 2019 to 2026 (build/seas_check.py):
+/* NOAA's seasonal forecasts, place by place, January to September (data/outlook.json, build/cfs_get.py). OUTLOOK.trust is how much of a forecast to believe in each month, from a test on 2019 to 2026 (build/season_check.py):
  * near the equator, then everywhere else. What is left over follows the place's own past El Ninos. The forecasts did not help with rain, so rain follows past El Ninos alone.
- * Away from the equator, January to March leans came out twice too big in a test on whole seasons (build/season_check.py), so they are halved.
+ * OUTLOOK.keep is how much of the whole lean to keep. Away from the equator, January to March leans came out twice too big in a test on whole seasons, so they are halved.
  * SINCE is the usual warming from the middle of the forecasts' own average years to 2027, deg C of world warming, taken off because the page adds warming itself. */
-const TRUST = [[0.65, 0.5, 0.35, 0], [0.25, 0.5, 0.3, 0]], SINCE = 0.11;
+const SINCE = 0.11;
 let seasonal = null, seasonalReady = null;
-const loadSeasonal = () => (seasonalReady ||= fetch("data/outlook.json?v=28").then(r => r.json()).catch(() => ({})).then(j => { seasonal = j; }));
+const loadSeasonal = () => (seasonalReady ||= fetch("data/outlook.json?v=29").then(r => r.json()).catch(() => ({})).then(j => { seasonal = j; }));
 function leans() {   // how far the outlooks push each month's temperature here, deg C
   const c = city.cycles && city.cycles.nino, past = OUTLOOK.nino.map((v, m) => (c ? v / OUTLOOK.unit * (c.max[m] + c.min[m]) / 2 : 0)), ready = seasonal || {}, f = ready[city.key] || ready[(D.cities.concat(AIR).reduce((a, p) => (kmBetween(p, city) < kmBetween(a, city) ? p : a))).key];
-  const edge = Math.max(0, Math.min(1, (Math.abs(city.lat) - 20) / 7)), months = past.map((p, m) => { const q = Math.floor(m / 3), w = f && m < f.length ? TRUST[0][q] * (1 - edge) + TRUST[1][q] * edge : 0; const lean = p + (w ? w * (f[m] / 100 - SINCE * (city.warm.max[m] + city.warm.min[m]) / 2 - p) : 0); return lean * (q ? 1 : 1 - edge / 2) - p; });
+  const edge = Math.max(0, Math.min(1, (Math.abs(city.lat) - 20) / 7)), months = past.map((p, m) => { const at = k => OUTLOOK[k].near[m] * (1 - edge) + OUTLOOK[k].far[m] * edge, w = f && f[m] != null ? at("trust") : 0; const lean = p + (w ? w * (f[m] / 100 - SINCE * (city.warm.max[m] + city.warm.min[m]) / 2 - p) : 0); return lean * at("keep") - p; });
   return { months, total: past.map((p, m) => p + months[m]) };
 }
 const changed = y => (guess ? Engine.changes(city, numbers, OUTLOOK.world - baseWorld(city, "ssp245"), { months: leans().months }, { nino: OUTLOOK.nino.map(v => v / OUTLOOK.unit) }) : Engine.changes(city, numbers, growth(city, y), dialled(), cycles));
@@ -380,7 +380,7 @@ function search(from = "find", to = "hits") {
 const BANDS = [["Freezing", 0, [58, 60, 140]], ["Very cold", 7, [66, 112, 190]], ["Cold", 13, [104, 165, 214]], ["Cool", 18, [160, 211, 205]], ["Comfortable", 24, [122, 186, 98]], ["Warm", 29, [247, 208, 84]], ["Hot", 35, [238, 128, 50]], ["Sweltering", 99, [172, 30, 46]]];   // each up to this many degrees
 const bandOf = t => BANDS.findIndex(b => t < b[1]);
 let PRINTS = null, SHAPE = null, rivals = null, rivalsFor = "", wall = "like";
-const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=28").then(r => r.json()), SHAPE || fetch("data/shape.json?v=28").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
+const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=29").then(r => r.json()), SHAPE || fetch("data/shape.json?v=29").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
 /* The usual temperature at each half hour, by the clock, for the middle of each month in year y. */
 function usual(c, y) {
   const n = c.numbers, g = growth(c, y), late = Math.round((n.noon - 12) * 2);
@@ -591,7 +591,7 @@ const placeName = () => city.name.replace(/ \(.*/, "");
 async function drawSeason() {   // asks the worker for the season, unless this place's report is already there
   if (!city || !PAGES.future.season) return; const key = city.key + (edited ? JSON.stringify(numbers) : ""); if (season.key === key) return;
   season.key = key; season.report = null; const id = ++season.ask; $("seasonhead").textContent = `Season ahead in ${placeName()}`; $("seasonwhen").textContent = "Working out 120 possible seasons…"; $("seasonout").innerHTML = ""; $("seasonpdf").disabled = true; $("seasonnote").textContent = "";
-  try { const [o] = await Promise.all([season.official || fetch("data/official.json?v=28").then(r => r.json()), loadSeasonal()]); season.official = o; } catch (e) { if (id === season.ask) { season.key = ""; $("seasonwhen").textContent = "The outlooks did not load. Check the connection and open this page again."; } return; }
+  try { await loadSeasonal(); } catch (e) { if (id === season.ask) { season.key = ""; $("seasonwhen").textContent = "The outlooks did not load. Check the connection and open this page again."; } return; }
   if (id !== season.ask) return; const base = baseWorld(city, "ssp245"), nino = OUTLOOK.nino.map(v => v / OUTLOOK.unit);
   worker.postMessage({ type: "season", id, key: city.key, numbers, trim: edited ? null : city.trim, year: season.official.year, months: season.official.months, changes: [Freak.climate(Engine, city, numbers, Freak.past(city, 1991, 2020)), Engine.changes(city, numbers, world(NOW, "ssp245") - base), Engine.changes(city, numbers, OUTLOOK.world - base, { months: leans().months }, { nino })] });
 }
@@ -747,7 +747,6 @@ const PAGES = {
   setup: { all: "Set up" }, spread: { all: "Results" }, degree: { all: "Degree days" }, refs: { all: "Reference years" }, files: { all: "Files" }, method: { all: "Method" }
 };
 if (NOW > OUTLOOK.year) delete PAGES.whatif.guess;
-if (Date.now() > Date.UTC(2027, 3, 1)) delete PAGES.future.season;   // the season in data/official.json is over: refresh that file and this date together
 /* What is made up and what was measured, said in a line that stays in view. Every page is made up unless it is listed here. */
 const MODEL = "Usual patterns, modelled from past measurements", REAL = { "climate.colours": MODEL, "climate.type": MODEL, "climate.rain": MODEL, "climate.wind": MODEL, "climate.freak": "Odds worked out from real records. Not a forecast", "climate.since": "Measured years, then projections", "climate.records": "Real records beside made-up weather", "place.proof": "Real records beside made-up weather", "place.twin": "Made-up weather and real extremes. Not a forecast", "place.station": "", past: "Real weather, measured at the time. Only the pictures are drawn", "future.season": "An outlook with chances, not an official forecast", "future.world": "Climate projections, not measurements", "future.where": "Climate projections, not measurements", "refs.all": "Real years are labelled. The rest is made up", "method.all": "", about: "" };
 let page = "map"; const lastPage = {};
@@ -756,7 +755,7 @@ const TABS = { place: "Place", weather: "Weather", climate: "Climate", past: "Pa
 const EXPERT = ["setup", "spread", "degree", "refs", "files", "method"], isExpert = t => EXPERT.includes(t), sameMode = t => Object.keys(TABS).filter(k => isExpert(k) === isExpert(t)); let expert = null, past = null; const lastTab = { regular: "place", expert: "setup" };
 let TW = null;
 let TW2 = null;
-const loadTwins = () => (TW ||= fetch("data/twins.json?v=28").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v, hot: j.hot, cold: j.cold, rec: j.rec }; }).catch(() => (TW = null)));
+const loadTwins = () => (TW ||= fetch("data/twins.json?v=29").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v, hot: j.hot, cold: j.cold, rec: j.rec }; }).catch(() => (TW = null)));
 /* Climate twins: the places whose months of highs, lows and rain today are closest to what is projected here. Months are counted from midwinter, so hemispheres can match. */
 const kmBetween = (a, b) => { const q = Math.PI / 180, c = Math.sin(a.lat * q) * Math.sin(b.lat * q) + Math.cos(a.lat * q) * Math.cos(b.lat * q) * Math.cos((a.lon - b.lon) * q); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); };
 const fullName = c => [c.name.replace(/ \(.*/, ""), c.state, c.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
@@ -923,7 +922,7 @@ function named() {   // keeps the year box, the slider and the reminder bar in s
 }
 function setYear(y, wait = 0) { kind = ""; if (guess) { guess = false; drawGuess(); drawMixer(); } $("year").value = y; named(); address(); drawWorld(); drawClimate(); drawTwins(); request(wait); }
 let AIR = [], PLACES = {}, ALL = [];                             // airports, and every place on the page
-const airReady = fetch("data/airports.json?v=28").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
+const airReady = fetch("data/airports.json?v=29").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
 /* Which places lend this one their days, most used first. */
 async function drawBorrow() {
   await airReady; const c = city, sum = {}; numbers.near.flat().forEach(([id, w]) => { const k = id.split("-")[0]; sum[k] = (sum[k] || 0) + w; });
@@ -955,7 +954,7 @@ function drawReport() { const m = city && MINE.find(x => x.row.key === city.key)
 const opened = f => (/\.gz$/i.test(f.name) ? new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text() : f.text());
 /* A real file to try: five years of hourly readings from Geraldton Airport. */
 async function trySample() {
-  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=28"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
+  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=29"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
   $("stname").value = "Geraldton sample"; $("stlat").value = "-28.80"; $("stlon").value = "114.70"; for (const k of ["stclock", "stunit", "stwind"]) $(k).value = ""; makeStation(text);
 }
 async function makeStation(sample) {
@@ -1037,7 +1036,7 @@ async function hand(name, text, type) {
     else { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   } catch (e) { $("msg").textContent = "The file was not saved."; }
 }
-const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=28` : `data/city/${key}.json?v=28`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
+const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=29` : `data/city/${key}.json?v=29`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
 async function setCity(key, keep) {
   if (!rowOf(key)) await airReady; if (!rowOf(key)) { key = "singapore"; keep = null; }
   wanted = key; $("city").value = rowOf(key).air ? "" : key; let next;
@@ -1072,7 +1071,8 @@ function startExpert() {
 }
 
 async function start() {
-  [D, G] = await Promise.all(["data/cities.json?v=28", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  [D, G, season.official] = await Promise.all(["data/cities.json?v=29", "data/gmst.json", "data/official.json?v=29"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  Object.assign(OUTLOOK, season.official.outlook); if (Date.now() > Date.parse(season.official.ends) + 864e5) delete PAGES.future.season;   // that season is over
   const regions = [...new Set(D.cities.map(c => c.region))].sort();
   $("city").innerHTML = regions.map(g => `<optgroup label="${esc(g)}">${D.cities.filter(c => c.region === g).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}, ${esc(c.country)}</option>`).join("")}</optgroup>`).join("").replaceAll(">Singapore, Singapore<", ">Singapore<").replaceAll(">Kuwait City, Kuwait<", ">Kuwait City<");
   ALL = D.cities.slice(); try { for (const s of JSON.parse(localStorage.getItem("stations") || "[]")) try { addMine(checked(s)); } catch (e) {} } catch (e) {} $("stgo").onclick = () => makeStation(); $("sttry").onclick = trySample; $("way-tell").onclick = () => ownWay("tell"); $("way-file").onclick = () => ownWay("file"); $("tego").onclick = makeTold; $("tetry").onclick = tryTold; monthBoxes("tehigh", "Average high"); monthBoxes("telow", "Average low"); for (const k of ["tewhat", "teunit"]) $(k).oninput = showTold; $("minesave").onclick = saveMine; $("minedrop").onclick = dropMine; $("mine").onclick = e => { const b = e.target.closest("button"); if (b) setCity(b.dataset.c); };
