@@ -128,7 +128,7 @@ All of it comes from the *same borrowed day* as the temperature. That is what ma
 - **Rain: when?** In the borrowed day's wettest 3-hour blocks, broken into uneven bursts.
 - **Wind.** The borrowed day only says how unusual the wind is. That position is then read off the place's own Weibull curve. Each place's windiest days get a further stretch, so that yearly peaks match its records.
 - **Gusts.** $G = V + 0.415\ g\ V\ e^{0.33\ \eta}$, with $g$ the place's own number and $\eta$ a normal variable that lingers from one half hour to the next. Thunder makes gusts stronger.
-- **Wind direction.** A sea breeze can't be borrowed from another coast. So each place remembers 48 of its own real days a month, and takes directions from one that was about as warm, windy and wet.
+- **Wind direction.** A sea breeze can't be borrowed from another coast. So each place remembers 48 of its own real days a month, and takes directions from one that was about as warm, windy and wet. Which days get picked leans on temperature, so the mix of directions came out skewed. A correction fixes that: for each season and three-hour block, `build/turnmap.js` compares 20 simulated years with the airport's reports and finds the smallest turns that make the two mixes match (optimal transport on a circle). The page applies those turns, blending between seasons and blocks.
 - **Thunder.** A logistic regression gives each day a chance of thunder, from its wetness, dew point, warmth, evening change and wind. One rule is shared by the world, with a starting level for each place and month.
 - **Cloud and sun.** Borrowed cloud is bent to match the place's sunshine. Clear-sky sunlight follows Haurwitz (1945).
 - **Snow.** Rain turns to snow around a wet-bulb temperature of 1 °C. The pack settles, and melts by 3 mm of water a day for each degree above freezing.
@@ -219,9 +219,9 @@ The honest yardstick is how much **real odd years differ from real even years** 
 | Windiest 1% of days | | 5.5% | 2.8% | 20.0% |
 | Strongest 1% of gusts | | 5.5% | 2.9% | 21.5% |
 | Thunder days | 39 | 1.9 | 2.4 | 6.9 |
-| Wind direction, share of the time | | 13.5% | 5.2% | 18.7% |
+| Wind direction, share of the time | | 7.5% | 5.2% | 11.1% |
 
-Some parts beat the odd-against-even mark because their numbers are pooled with neighbours or long records. The weak spots are wind direction, the strongest winds and gusts, and sudden changes, which come out about 12% too rare.
+Some parts beat the odd-against-even mark because their numbers are pooled with neighbours or long records. The wind direction row was tested again after the correction described above was added; it was 12.7% without it. The weak spots are the strongest winds and gusts, and sudden changes, which come out about 12% too rare.
 
 **Earlier tests of single parts**, on hidden years: once-in-20-years hot day 0.65 °C (real odd against even years 0.66), once-in-20-years cold night 1.0 °C (1.07), wettest day of the year 6% (6%).
 
@@ -265,6 +265,29 @@ Weather generators are a mature field, more than 40 years old. Most parts here a
 
 A fair summary is a new arrangement of well-known parts, tested with some care, and not a scientific breakthrough.
 
+## A place from monthly temperatures alone
+
+"Describe a place" needs only 12 average highs and 12 average lows. `helpers` in `station.js` scores every place as the typical gap in its monthly temperatures (°C), plus its distance divided by 200 km, plus a penalty for patchy records. The best four lend everything else, weighted by $1/(\text{score}+0.3)$. Then the typed months go in, the lending months are chosen as for any other place, and a 30-year practice run trims the result.
+
+We hid everything but the monthly highs and lows of 121 airports (odd years) and compared 28 simulated years with the even years. Typical miss:
+
+| | Highs and lows | Plus wind clues | Plus record high and low | Averages only | Odd against even |
+|---|---|---|---|---|---|
+| Monthly highs | 0.69 °C | 0.69 | 0.69 | 0.80 | 0.58 |
+| Monthly lows | 0.58 °C | 0.60 | 0.58 | 0.77 | 0.48 |
+| Days above 35 °C | 2.7 | 2.0 | 2.4 | 3.7 | 2.0 |
+| Hottest day of a year | 0.74 °C | 0.66 | 0.68 | 0.82 | 0.61 |
+| Coldest night of a year | 1.14 °C | 1.22 | 0.87 | 1.32 | 1.00 |
+| Yearly rain | 11% | 10% | 11% | 11% | 4.8% |
+| Average wind | 13% | 9% | 13% | 14% | 1.9% |
+| 5 °C drops in an hour, days a year | 4.5 | 3.3 | 4.6 | 5.3 | 1.3 |
+
+- Four places near and alike did better than the nearest one alone, or the most alike anywhere, at every distance tested.
+- With every place inside 300 km taken away, yearly rain is out by 17%. Monthly highs and lows barely change, because they were typed.
+- A clue picks the lowest, middle or highest third of the world's places. Each was given correctly here. With 3 in 10 wrong, wind gained almost nothing and the afternoon wind got worse, so "Not sure" is the default.
+- A typed record is treated as the once-in-20-years extreme.
+- Wind direction and warming come from the nearest place.
+
 ## Limits
 
 - **Each place stands alone.** A front crossing Adelaide does not reach Melbourne the next day.
@@ -288,11 +311,11 @@ A fair summary is a new arrangement of well-known parts, tested with some care, 
 | Rare heat and cold | `bend` | `build/longtails.py`, `tailpool.py`, `tailfit.py` |
 | Rain, humidity, sun | `weather` | `build/air_rain.py`, `rainpool.py` |
 | Wind and gusts | `windy`, `stretch`, `gusts` | `build/weibull.py`, `gustfit.py`, `peaks.py` |
-| Direction | `directions` | `build/windbank.py` |
+| Direction | `directions`, `bent` | `build/windbank.py`, `roses.py`, `turnmap.js` |
 | Thunder | `stormy` | `build/thunderfit.py`, `stormpool.py`, `stormlevel.js` |
 | Snow | `snowpack` | `build/snow.py` |
 | Climate change | `changes` | `build/gmst.py`, `pattern.py`, `spread.py`, `cycles.py` |
-| A visitor's own file | `station.js` | worked out in the browser |
+| A visitor's own file, or typed monthly temperatures | `station.js` | worked out in the browser |
 
 To run it in Node: `const E = require("./engine.js")`, then see `build/jumprun.js` for a short working example.
 

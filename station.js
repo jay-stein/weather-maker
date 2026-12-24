@@ -210,5 +210,46 @@
     return { numbers: n, trim: { max: r3(z.trimMax), min: r3(z.trimMin), wet: z.wet }, got: Object.keys(M.extra).filter(k => got[k]), notes };
   }
   const r3deep = v => (Array.isArray(v) ? v.map(r3deep) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, r3deep(x)])) : typeof v === "number" ? +v.toFixed(3) : v);
-  const api = { join, read, clock, grid, measure, build }; if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Station = api;
+  // ---- a place from monthly temperatures alone ----
+  /* Which places to borrow the rest from: close by, with a similar year. One degree of difference counts like 200 km. Tested at 488 airports: see MODEL.md.
+   * want: {lat, lon, max, min}; places: [{key, lat, lon, max, min, cover}]. Returns the best four with shares. */
+  /* Plain clues: 0, 1 or 2 for the lowest, middle or highest third of the world's places. CUTS are the marks between the thirds:
+   * average wind in m/s, how much it rises from its calmest to its windiest hour, and the leaning towards sudden cool changes. */
+  const CUTS = { wind: [3.11, 4.05], breeze: [1.43, 1.87], sudden: [-0.31, 0.19] };
+  const third = (k, v) => (v < CUTS[k][0] ? 0 : v < CUTS[k][1] ? 1 : 2), clueOf = n => ({ wind: third("wind", (mean(n.windlow) + mean(n.windhigh)) / 2), breeze: third("breeze", mean(n.windhigh) - mean(n.windlow)), sudden: third("sudden", n.sudden ? mean(n.sudden[0]) : 0) });
+  /* Moves a value into the third that was picked, then halfway to the middle of that third. */
+  const MIDS = { wind: [2.48, 3.56, 4.85], breeze: [1.01, 1.64, 2.4], sudden: [-0.78, -0.06, 0.56] }, into = (k, v, t) => (Math.max(t > 0 ? CUTS[k][t - 1] : -99, Math.min(t < 2 ? CUTS[k][t] : 99, v)) + MIDS[k][t]) / 2;
+  function helpers(want, places, count = 4) {
+    const q = Math.PI / 180, far = p => 6371 * Math.acos(Math.min(1, Math.sin(want.lat * q) * Math.sin(p.lat * q) + Math.cos(want.lat * q) * Math.cos(p.lat * q) * Math.cos((want.lon - p.lon) * q)));
+    const list = places.filter(p => Math.abs(want.lat) < 15 || want.lat * p.lat > 0).map(p => { let e = 0; for (let m = 0; m < 12; m++) e += ((p.max[m] - want.max[m]) ** 2 + (p.min[m] - want.min[m]) ** 2) / 24; const km = far(p), gap = Math.sqrt(e); let odd = 0; if (p.clue) for (const k in want.clue || {}) odd += Math.abs(p.clue[k] - want.clue[k]); return { key: p.key, km, gap, score: gap + km / 200 + 3 * (1 - (p.cover ?? 1)) + 0.3 * odd }; }).sort((a, b) => a.score - b.score).slice(0, count);
+    const all = list.reduce((t, p) => t + 1 / (p.score + 0.3), 0); list.forEach(p => { p.share = 1 / (p.score + 0.3) / all; }); return list;
+  }
+  /* With only monthly averages, the gap between day and night is borrowed too. Fills in want.max and want.min. */
+  function fromMeans(want, places) {
+    const mid = p => p.max.map((v, m) => (v + p.min[m]) / 2), list = helpers({ ...want, max: want.mean, min: want.mean }, places.map(p => ({ ...p, max: mid(p), min: mid(p) }))), at = new Map(places.map(p => [p.key, p]));
+    const half = want.mean.map((_, m) => list.reduce((t, h) => t + h.share * (at.get(h.key).max[m] - at.get(h.key).min[m]) / 2, 0)); want.max = want.mean.map((v, m) => v + half[m]); want.min = want.mean.map((v, m) => v - half[m]); return list;
+  }
+  /* The numbers in typed or pasted text, such as "30.0, 29.8" or "Jan 30.0° Feb 29,8°". */
+  const typed = t => (String(t).replace(/[−–](?=\d)/g, "-").replace(/(^|[^\d])(\d+),(\d)(?!\d)(?=\s|;|$|°)/g, "$1$2.$3").match(/(?<![\d.])-?\d+(?:\.\d+)?/g) || []).map(Number);
+  /* Mixes the helpers' numbers, puts the typed months in, and does the practice run. files: the helpers' files, in the same order. */
+  async function fromMonths(want, helpers, files, lenders, borrow, tell) {
+    const mix = get => { const v = files.map(get); const go = a => (Array.isArray(a[0]) ? a[0].map((_, i) => go(a.map(x => x[i]))) : a[0] && typeof a[0] === "object" ? Object.fromEntries(Object.keys(a[0]).map(k => [k, go(a.map(x => x[k]))])) : a.reduce((t, x, i) => t + x * helpers[i].share, 0)); return go(v); }, r3 = v => (Array.isArray(v) ? v.map(r3) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, r3(x)])) : +(+v).toFixed(3)), n = {}, first = files[0].numbers;
+    for (const k in first) if (!["near", "tail", "lat", "dew", "noon", "max", "min"].includes(k)) { const has = files.filter(f => f.numbers[k] !== undefined && f.numbers[k] !== null); if (has.length === files.length) n[k] = mix(f => f.numbers[k]); else if (has.length) n[k] = JSON.parse(JSON.stringify(has[0].numbers[k])); }
+    n.max = want.max.map((v, m) => Math.max(v, want.min[m] + 1)); n.min = want.min.slice(); n.lat = want.lat; n.noon = first.noon + (files[0].lon - want.lon) / 15; n.dew = mix(f => f.numbers.dew.map((v, m) => v - f.numbers.min[m])).map((v, m) => v + n.min[m]); if (want.rain) { const old = n.rain; n.rain = want.rain.slice(); n.wet = n.wet.map((v, m) => Math.min(30, v * Math.sqrt(Math.max(0.05, Math.min(9, want.rain[m] / Math.max(1, old[m])))))); }
+    const c = want.clue || {};
+    if (c.breeze !== undefined) { const is = mean(n.windhigh) - mean(n.windlow), by = (into("breeze", is, c.breeze) - is) / 2; n.windhigh = n.windhigh.map(v => v + by); n.windlow = n.windlow.map(v => Math.max(0.3, v - by)); }
+    if (c.wind !== undefined) { const is = (mean(n.windlow) + mean(n.windhigh)) / 2, by = into("wind", is, c.wind) / is; n.windlow = n.windlow.map(v => v * by); n.windhigh = n.windhigh.map(v => v * by); if (n.peaks) for (const k of ["wind", "gust"]) n.peaks[k][0] = n.peaks[k][0].map(v => v * by); }
+    if (c.sudden !== undefined && n.sudden) { const is = mean(n.sudden[0]), by = into("sudden", is, c.sudden) - is; n.sudden[0] = n.sudden[0].map(v => v + by); }
+    const L = { months: lenders.months.map(([id, ...f]) => ({ key: id.slice(0, id.lastIndexOf("-")), m: +id.slice(id.lastIndexOf("-") + 1) - 1, id, f })), sd: lenders.sd }; n.near = Array.from({ length: 12 }, (_, m) => { const q = E.search(L, n, m, want.not || (() => false)); return q.near.map((x, i) => [x.s.id, +(q.w[i] / q.total).toFixed(3)]); }); for (const k in n) if (k !== "near") n[k] = r3(n[k]);
+    tell && tell(0.1); const lib = await borrow(n); tell && tell(0.5); const loud = files.every(f => f.trim && f.trim.loud) ? r3(mix(f => f.trim.loud)) : undefined, z = E.prepare(lib, n, null, null, 30), trim = { max: r3(z.trimMax), min: r3(z.trimMin), wet: z.wet }; if (loud) trim.loud = loud; tell && tell(0.7);
+    // rare heat and cold: how far this place's own practice run reaches, bent by what long records show at the helpers
+    if (files.every(f => f.numbers.tail && f.numbers.tail.hot && f.numbers.tail.cold)) {
+      const run = E.simulate(Object.assign(E.prepare(lib, n, null, trim), { wet: null }), { year: 2001, years: 30, seed: 5 }), top = [], low = [], H = [], C = []; for (let d = 0; d < run.days; d++) { let a = -99, b = 99; for (let h = d * 48; h < d * 48 + 48; h++) { const v = run.values[h]; if (v > a) a = v; if (v < b) b = v; } H.push(a); C.push(-b); const y = new Date(Date.UTC(2001, 0, 1) + d * DAY).getUTCFullYear() - 2001; top[y] = Math.max(top[y] ?? -99, a); low[y] = Math.max(low[y] ?? -99, -b); }
+      const mark = (v, t, k) => { v.sort((a, b) => a - b); t.sort((a, b) => a - b); const u = v[Math.floor(0.95 * (v.length - 1))], a = Math.max(0.3, mean(t) - u), b = Math.max(a + 0.3, t[Math.floor(0.95 * (t.length - 1))] - u); return r3([u, a, b, mix(f => f.numbers.tail[k][3]), mix(f => f.numbers.tail[k][4])]); }; n.tail = { hot: mark(H, top, "hot"), cold: mark(C, low, "cold") };
+      // a typed record is taken as the once-in-20-years extreme
+      const pin = (t, v) => { const f = Math.max(0.4, Math.min(2.5, (v - t[0]) / t[2])); t[3] *= Math.sqrt(f / t[4]); t[4] = f; }; if (Number.isFinite(want.hottest)) pin(n.tail.hot, want.hottest); if (Number.isFinite(want.coldest)) pin(n.tail.cold, -want.coldest); n.tail = { hot: r3(n.tail.hot), cold: r3(n.tail.cold) };
+    }
+    tell && tell(1); return { numbers: n, trim };
+  }
+  const api = { join, read, clock, grid, measure, build, clueOf, helpers, fromMeans, typed, fromMonths }; if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Station = api;
 })(typeof self !== "undefined" ? self : this);

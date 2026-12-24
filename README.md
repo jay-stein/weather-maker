@@ -90,6 +90,10 @@ NOAA Integrated Surface Database, NOAA GHCN-Daily, CMIP6, RCMIP forcing, IPCC AR
 
 **Wind direction, gusts and thunder.** `build/windgrab.py` reads 15 years of airport reports again. `build/windbank.py` keeps 48 real days of directions for each place and month (`data/wind/KEY.bin`), and `build/gustfit.py` fits one gust number a place, allowing for airports that only report strong gusts. `build/thunderfit.py` fits one shared rule for which days bring thunder, `build/stormpool.py` fills in airports that under-report it, and `build/stormlevel.js` turns storm days into starting levels. `build/windrun.js` and `build/windscore.py` test all of it on years left out: the wind rose is off 10% of the time (6% between real odd and even years), and thunder days 4 a year (3). `build/hourrain.py` checks how rain bunches within a day.
 
+Wind directions get a final correction (added in v21): `build/roses.py` works out how often the wind comes from each direction, by season and time of day, and `build/turnmap.js` adds the turns that match it to `data/wind/KEY.bin`. Run both again after refitting a place.
+
+**Describe a place.** `station.js` (`helpers`, `fromMeans`, `fromMonths`) builds a place from 12 monthly highs and lows, borrowing the rest from four places that are near and alike. `build/borrow.js` makes the list it searches (`data/borrow.json`); run it again after refitting. `build/monthtest.js` and `build/monthscore.py` test it on hidden airports.
+
 **Add your own station.** `station.js` reads a CSV in the browser (headings, date order, units, UTC or local time), puts it on a half-hourly grid, measures the profile and picks lending months from `data/lenders.json` (made by `build/libfeatures.js`). `worker.js` runs it; the finished profile is kept in the browser's local storage. `build/stationcsv.py` and `build/stationtest.js` load 24 airports as if they were uploads and compare them with hidden years.
 
 **Fingerprints.** The hour-by-month colour charts on the Climate tab follow an idea by WeatherSpark.com, with our own data and colour bands. `build/prints.py` makes the thumbnails in `data/prints.json`.

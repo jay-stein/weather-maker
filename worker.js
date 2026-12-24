@@ -1,11 +1,11 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js?v=20", "station.js?v=20");
+importScripts("engine.js?v=21", "station.js?v=21");
 let shape = null, ready = null, readyFor = "";
 
 /* Each place borrows from about 96 real months elsewhere. Fetch only those, and keep them for the next place that needs them. */
 const months = new Map();
 /* The place's own remembered wind days, for directions. A place without any still runs, with no direction shown. */
-async function turns(key) { if (key.startsWith("my-")) key = key.split("-")[1];   /* an uploaded station uses the nearest place's */ try { const r = await fetch("data/wind/" + key + ".bin?v=20"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
+async function turns(key) { if (key.startsWith("my-")) key = key.split("-")[1];   /* an uploaded station uses the nearest place's */ try { const r = await fetch("data/wind/" + key + ".bin?v=21"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
 async function borrow(numbers, key) {
   const ids = [...new Set(numbers.near.flat().map(x => x[0]))], missing = ids.filter(id => !months.has(id)); let done = 0;
   await Promise.all(missing.map(async id => {
@@ -98,13 +98,27 @@ async function station(q) {
   const F = Station.read(Station.join(q.texts), { unit: q.unit, windUnit: q.windUnit }), due = q.base.numbers.peak + q.noon - 12, C = Station.clock(F, q.zone, due, q.clock), hm = h => { const m = Math.round(h * 2) * 30 % 1440; return `${(m / 60 | 0) % 12 || 12}${m % 60 ? ":30" : ""} ${m < 720 ? "am" : "pm"}`; };
   if (C.odd) throw new Error(`Something is off with the times. The warmest part of the day comes out at about ${hm(C.at)}, but it should be near ${hm(due)}. Check the longitude, or choose whether the times are local or UTC.`);
   say("Filling small gaps…", 0.05); const G = Station.grid(F, C.offset); say("Measuring the climate…", 0.08); const M = Station.measure(G, q.lat, q.noon, shape); if (M.years < 0.9) throw new Error(`The file has only ${M.full} complete days. At least 330 are needed, spread over the whole year.`);
-  lenders ||= await fetch("data/lenders.json?v=20").then(r => r.json()); const B = await Station.build(M, q.base, lenders, n => borrow(n, q.key), s => say(s < 0.3 ? "Finding places that lend it days…" : s < 0.85 ? "Learning how suddenly its weather changes…" : "Doing a practice run…", s));
+  lenders ||= await fetch("data/lenders.json?v=21").then(r => r.json()); const B = await Station.build(M, q.base, lenders, n => borrow(n, q.key), s => say(s < 0.3 ? "Finding places that lend it days…" : s < 0.85 ? "Learning how suddenly its weather changes…" : "Doing a practice run…", s));
   let bars = q.base.wind.real; if (B.got.includes("windk")) { bars = bars.map(() => 0); for (const v of M.wind) { const k = v / 0.5144, i = k < 1.5 ? 0 : Math.floor((k - 1.5) / 2) + 1; if (i < bars.length) bars[i]++; } bars = bars.map(v => +(v / M.wind.length).toFixed(4)); }
   const made = Engine.simulate(Engine.prepare(await borrow(B.numbers, q.key), B.numbers, null, B.trim), { year: 2001, years: 5, seed: 3 }).wind, bins = bars.map(() => 0); for (const v of made) { const k = v / 0.5144, i = k < 1.5 ? 0 : Math.floor((k - 1.5) / 2) + 1; if (i < bins.length) bins[i]++; }
   // the Weibull curve closest to those bars
   const edge = i => (i ? (2 * i - 0.5) * 0.5144 : 0), fit = { k: q.base.wind.k, a: q.base.wind.a }; if (B.got.includes("windk")) { let least = Infinity; for (let k = 0.8; k < 5; k += 0.05) for (let a = 0.5; a < 16; a += 0.1) { const F = v => 1 - Math.exp(-((v / a) ** k)), miss = bars.reduce((t, v, i) => t + (v - F(edge(i + 1)) + F(edge(i))) ** 2, 0); if (miss < least) { least = miss; fit.k = +k.toFixed(2); fit.a = +a.toFixed(2); } } }
   postMessage({ type: "made", key: q.key, file: Object.assign({}, q.base, { key: q.key, lat: q.lat, lon: q.lon, period: M.period, cover: +M.share.toFixed(2), top: M.top, wind: { real: bars, made: bins.map(v => +(v / made.length).toFixed(4)), k: fit.k, a: fit.a }, numbers: B.numbers, trim: B.trim }),
     report: { found: F.found, notes: F.notes.concat(B.notes), full: M.full, share: M.share, years: M.years, period: M.period, every: G.every, wild: G.wild, use: C.use, at: hm(C.at), unit: F.unit, running: G.running, got: B.got } });
+}
+
+/* Makes a place from typed monthly temperatures. The rest is borrowed from the four places that suit it best. */
+async function describe(q) {
+  const say = (text, share) => postMessage({ type: "making", text, share }), want = q.want, get = async f => { const r = await fetch(f + "?v=21"); if (!r.ok) throw new Error("The page could not load what it needs. Check the connection and try again."); return r.json(); };
+  say("Looking for places like it…", 0.05); const places = (await get("data/borrow.json")).map(([key, lat, lon, cover, clue, ...t]) => ({ key, lat, lon, cover, clue: { wind: +clue[0], breeze: +clue[1], sudden: +clue[2] }, max: t.slice(0, 12).map(v => v / 10), min: t.slice(12).map(v => v / 10) }));
+  const list = want.mean ? Station.fromMeans(want, places) : Station.helpers(want, places), files = await Promise.all(list.map(h => get(`data/${q.cities.includes(h.key) ? "city" : "air"}/${h.key}.json`)));
+  if (want.yearly) { const r = Array.from({ length: 12 }, (_, m) => files.reduce((t, f, i) => t + f.numbers.rain[m] * list[i].share, 0)), all = r.reduce((a, b) => a + b, 0); want.rain = r.map(v => (all > 1 ? v * want.yearly / all : want.yearly / 12)); }
+  lenders ||= await get("data/lenders.json"); const B = await Station.fromMonths(want, list, files, lenders, n => borrow(n, q.key), s => say(s < 0.4 ? "Borrowing days…" : "Doing a practice run…", 0.1 + 0.8 * s));
+  // the practice run gives the highest and lowest of each month, and the spread of wind speeds
+  const run = Engine.simulate(Engine.prepare(await borrow(B.numbers, q.key), B.numbers, null, B.trim), { year: 2001, years: 15, seed: 3 }), hi = Array(12).fill(-99), lo = Array(12).fill(99), bins = q.base.wind.real.map(() => 0);
+  for (let d = 0; d < run.days; d++) { const m = new Date(Date.UTC(2001, 0, 1) + d * 864e5).getUTCMonth(); for (let h = d * 48; h < d * 48 + 48; h++) { const v = run.values[h], k = run.wind[h] / 0.5144, i = k < 1.5 ? 0 : Math.floor((k - 1.5) / 2) + 1; if (v > hi[m]) hi[m] = v; if (v < lo[m]) lo[m] = v; if (i < bins.length) bins[i]++; } }
+  const made = bins.map(v => +(v / run.wind.length).toFixed(4)), edge = i => (i ? (2 * i - 0.5) * 0.5144 : 0), fit = {}; let least = Infinity; for (let k = 0.8; k < 5; k += 0.05) for (let a = 0.5; a < 16; a += 0.1) { const F = v => 1 - Math.exp(-((v / a) ** k)), miss = made.reduce((t, v, i) => t + (v - F(edge(i + 1)) + F(edge(i))) ** 2, 0); if (miss < least) { least = miss; fit.k = +k.toFixed(2); fit.a = +a.toFixed(2); } }
+  const ten = v => v.map(x => +x.toFixed(1)); postMessage({ type: "made", described: true, key: q.key, helpers: list, file: Object.assign({}, q.base, { key: q.key, lat: want.lat, lon: want.lon, period: q.period, cover: 1, top: [ten(hi), ten(lo)], wind: { real: made, made, k: fit.k, a: fit.a }, numbers: B.numbers, trim: B.trim }) });
 }
 
 /* ---- expert mode: many possible years at once ----
@@ -160,7 +174,8 @@ let queue = Promise.resolve();
 onmessage = e => { if (e.data.type === "many") newest = e.data.id; queue = queue.then(() => answer(e.data)); };   // one job at a time
 async function answer(q) {
   try {
-    if (q.type === "load") { shape = await fetch("data/shape.json?v=20").then(r => r.json()); postMessage({ type: "loaded" }); return; }
+    if (q.type === "load") { shape = await fetch("data/shape.json?v=21").then(r => r.json()); postMessage({ type: "loaded" }); return; }
+    if (q.type === "describe") { try { await describe(q); } catch (e) { postMessage({ type: "unmade", message: String(e.message || e) }); } return; }
     if (q.type === "station") { try { await station(q); } catch (e) { postMessage({ type: "unmade", message: String(e.message || e) }); } return; }
     const id = JSON.stringify([q.key, q.numbers]);
     if (id !== readyFor) { const [lib, bank] = await Promise.all([borrow(q.numbers, q.key), turns(q.key)]); ready = Engine.prepare(lib, q.numbers, q.key, q.trim); ready.turns = bank; readyFor = id; }

@@ -426,8 +426,17 @@ const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Ma
 
   /* Where the wind blows from, in degrees. Directions cannot be borrowed from another coast, so each place remembers some of its own real days
    * (build/windbank.py). Each simulated day takes the directions of a remembered day of that month that was alike: as warm, as windy, as wet, with the same change from yesterday. */
+  /* How far to turn a direction so that, over the years, each season and time of day has the place's own mix of directions.
+   * bend: 4 seasons x 8 three-hour blocks x 36 directions, signed bytes of 360/256 degrees. Steps in between are blended. */
+  const BENDS = 4 * 8 * 36;
+  function bent(bend, season, half, v) {
+    const s = Math.floor(season), fs = season - s, x = (half - 2.5) / 6, b = Math.floor(x), fb = x - b, p = v / 10, i = Math.floor(p) % 36, f = p - Math.floor(p); let turn = 0;
+    for (let a = 0; a < 2; a++) for (let c = 0; c < 2; c++) { const r = ((s + a) % 4 * 8 + (b + c + 8) % 8) * 36; turn += (a ? fs : 1 - fs) * (c ? fb : 1 - fb) * ((bend[r + i] << 24 >> 24) * (1 - f) + (bend[r + (i + 1) % 36] << 24 >> 24) * f); }
+    return turn * 360 / 256;
+  }
   function directions(bank, city, rows, W, wind, mood, start, u) {
-    const total = rows.length, K = bank.length / 12 / TURNS, at = new Float32Array(total * 8), out = new Float32Array(total * 48), low = city.windlow, high = city.windhigh, TAU = 2 * Math.PI; let before = null, sway = 0;
+    // The file may end with a map of small corrections (see turnmap.js). It is there when the length is not a whole number of days.
+    const total = rows.length, tail = bank.length % (12 * TURNS) ? BENDS : 0, bend = tail && bank.subarray(bank.length - tail), K = (bank.length - tail) / 12 / TURNS, at = new Float32Array(total * 8), out = new Float32Array(total * 48), low = city.windlow, high = city.windhigh, TAU = 2 * Math.PI; let before = null, sway = 0, season = 0;
     const d = new Float64Array(K);
     for (let t = 0; t < total; t++) {
       const date = new Date(start + t * 864e5), doy = Math.round((date - Date.UTC(date.getUTCFullYear(), 0, 1)) / 864e5) + 1, [i, j, f] = blend(doy), m = u() < f ? j : i;
@@ -443,6 +452,7 @@ const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Ma
     for (let q = 0; q < out.length; q++) {
       const x = Math.max(0, Math.min(total * 8 - 1.001, (q - 2.5) / 6)), k = Math.floor(x), e = x - k; let turn = at[k + 1] - at[k]; turn -= TAU * Math.round(turn / TAU);
       sway = 0.75 * sway + 0.3 * u.normal(); const v = (at[k] + turn * e) * 360 / TAU + sway * Math.max(7, 28 - 5 * wind[q]); out[q] = ((v % 360) + 360) % 360;
+      if (bend) { const day = q / 48 | 0; if (q % 48 === 0) season = (((new Date(start + day * 864e5) - Date.UTC(new Date(start + day * 864e5).getUTCFullYear(), 0, 1)) / 864e5 - 15) / 91.3 + 4) % 4; out[q] = (out[q] + bent(bend, season, q % 48, out[q]) + 360) % 360; }
     }
     return out;
   }
@@ -487,6 +497,6 @@ const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Ma
     return (cold > 0 ? "C" : "D") + rains + (hot >= 22 ? "a" : t.filter(v => v >= 10).length >= 4 ? "b" : cold < -38 ? "d" : "c");
   }
 
-  const api = { MONTHLY, NEAR, openLibrary, gather, search, snowpack, prepare, simulate, random, daylight, blend, knots, BUMP, wetBulb, feels, changes, climateType };
+  const api = { MONTHLY, NEAR, openLibrary, gather, search, snowpack, prepare, simulate, random, daylight, blend, knots, BUMP, wetBulb, feels, changes, climateType, bent };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== "undefined" ? self : this);

@@ -48,7 +48,7 @@ def temps(x,m,th,tc):
     ok=np.isfinite(x).all(1);h=np.where(ok,x.max(1),np.nan);l=np.where(ok,x.min(1),np.nan);mm=lambda v:np.array([np.nanmean(v[m==i]) for i in range(12)]);A=mm(h);a=h-A[m];q=np.isfinite(a[1:])&np.isfinite(a[:-1])
     n=lambda b:sum(DAYS[i]*np.nanmean(np.where(ok,b,np.nan)[m==i]) for i in range(12));p=np.array([np.nanmean(x[m==i],0) for i in range(12)]);p=p-p.mean(1,keepdims=True)
     return dict(high=A,low=mm(l),shape=p.ravel(),spread=np.array([np.nanstd(h[m==i]) for i in range(12)]),memory=np.corrcoef(a[1:][q],a[:-1][q])[0,1],d30=n(h>30),d35=n(h>35),warm=n(l>20),frost=n(l<0),p99=np.nanpercentile(h,99),p01=np.nanpercentile(l,1),waves=spell(np.nan_to_num(h,nan=-99)>th)/ok.mean(),fall=fall(x,2,5),rise=fall(-x,2,5))
-def rose(d,v,m):
+def rose(d,v,m):      # reports come in steps of 10 degrees, so simulated directions are rounded the same way first
     x=np.where((v>1.5)&np.isfinite(d),d,np.nan);o=np.zeros((4,8,8))
     s=np.round(np.nan_to_num(x,nan=-90)/45);se=((m+1)%12)//3
     for a in range(4):
@@ -66,7 +66,7 @@ def one(k):
         di=di if np.isfinite(di).mean()>.05 else None
         for a,b in zip(o,t): a['thunder']=b
         if os.path.exists(f'{D}/data/wind/{k}.bin') and di is not None:
-            z=[rose(r('direction'),r('wind'),sm),rose(di,wi,np.where(ODD,MM,99)),rose(di,wi,np.where(ODD,99,MM))]
+            z=[rose(np.round(r('direction')/10)*10,r('wind'),sm),rose(di,wi,np.where(ODD,MM,99)),rose(di,wi,np.where(ODD,99,MM))]
             for a,b in zip(o,z): a['rose']=b
         rn=RAIN.get(k);rr=r('rain').sum(1)
         if rn:
