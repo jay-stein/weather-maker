@@ -97,6 +97,11 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 @media(max-width:600px){.scroll th,.scroll td{padding:7px 6px;font-size:14.5px}.scroll th:first-child,.scroll td:first-child{padding-left:0}#p-setup .cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #tellbox .four{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}#tellbox h3{margin:26px 0 12px}#tellbox .note{margin-top:8px}
 .twelve{border:0;padding:0;margin:20px 0 0;min-width:0}.twelve legend{padding:0;font-weight:600;margin-bottom:6px}.twelve>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.twelve label{font-size:14px;font-weight:400;color:var(--soft)}.twelve input{width:100%;font:16px "Source Sans 3",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:0 4px;text-align:center;font-variant-numeric:tabular-nums}.twelve input.bad{border:2px solid var(--hot)}@media(min-width:760px){.twelve>div{grid-template-columns:repeat(12,minmax(0,1fr))}}
+.snap{width:100%;max-width:440px;height:auto;margin:auto;overflow:visible;filter:drop-shadow(0 6px 16px #0003);transform:rotate(-1.2deg)}
+.snapbox{min-height:60px;padding:6px 4px 14px}.ages{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;max-width:640px;margin:18px 0}.ages button{min-width:48px;font-size:20px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:16px 0;max-width:560px}.wk button{display:grid;gap:3px;justify-items:center;padding:7px 0;border-color:var(--line);font-weight:400;font-size:13px;min-height:0}.wk b{font:600 17px/1.3 Archivo,sans-serif;border-bottom:4px solid var(--line);padding:0 3px}.wk small{color:var(--soft);font-size:12px}.wk [aria-current]{border:2px solid var(--ink)}.wk [disabled]{opacity:.5}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:18px 22px;margin:20px 0}.facts span,.facts small{display:block;color:var(--soft);font-size:15px}.facts b{display:block;font:600 27px/1.2 Archivo,sans-serif}.facts button{border:0;background:none;padding:0;min-height:32px;color:var(--hot);text-decoration:underline;font-weight:400;font-size:15px;text-align:left}
+#psdays,#psall,#pball{cursor:pointer}#psdays rect{transition:opacity .15s}#p-past .controls{gap:10px}
 </style></head><body>
 <header class="in top">
   <div class="brand"><b>Weather maker</b><div class="seg modes" role="group" aria-label="Mode"><button id="m-regular" aria-pressed="true">Regular</button><button id="m-expert" aria-pressed="false">Expert</button></div><div class="finder"><input type="search" id="find" placeholder="City, airport or code, like Broome" aria-label="Find a place" autocomplete="off" enterkeyhint="go"><div class="seg" id="hits"></div></div></div>
@@ -286,6 +291,48 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
   <div class="gap"><h3 id="obshead">Measured so far</h3><p class="note" id="obsnote"></p><svg id="obs" height="300"></svg></div>
 </div>
 </div></section>
+<section class="pane" id="p-past" role="tabpanel" hidden><div class="in">
+<p class="big" id="pastmsg"></p>
+<div id="pastbody" hidden>
+<div data-pg="birthday">
+<h2>Relive your birthdays</h2>
+  <p style="margin-top:10px">Pick the day you were born and see what the weather really did on every birthday since. Grew up somewhere else? Change the place at the top.</p>
+  <div class="controls"><label>Day<select id="pbd"></select></label><label>Month<select id="pbm"></select></label><label>Year<select id="pby"></select></label><button id="pbforget" hidden>Clear</button></div>
+  <p class="note" id="pbbad" role="alert"></p><p class="note">Your birth date stays in this browser. It is never sent anywhere.</p>
+  <div id="pbtease" class="two gap"><div class="snapbox" id="pbteasepic"></div><div id="pbteasetext"></div></div>
+  <div id="pbout" hidden>
+    <div class="ages"><button id="pbless" aria-label="One birthday earlier">‹</button><input type="range" id="pbage" min="0" step="1" aria-label="Age"><button id="pbmore" aria-label="One birthday later">›</button></div>
+    <div class="two"><div class="snapbox" id="pbpic"></div>
+      <div aria-live="polite"><h3 id="pbwhich" style="font-size:24px"></h3><p class="note" id="pbdate" style="margin:4px 0 10px"></p><p class="type" id="pbhead" style="margin:0 0 6px"></p><p id="pbtext"></p><p class="note" id="pbsource"></p>
+      <div class="seg"><button id="pbkeep">Save the picture</button><button id="pbshare">Copy a link to this day</button></div><h3 style="margin-top:22px">That week</h3><div class="wk" id="pbweek"></div></div></div>
+    <div id="pbsum"><h3 class="gap">All your birthdays</h3><p class="note" id="pbmiss"></p><svg id="pball" height="250" role="img" aria-label="The low and high on each birthday"></svg><div class="facts" id="pbfacts"></div></div>
+  </div>
+</div>
+<div data-pg="season">
+<h2>Relive a whole season</h2>
+  <p style="margin-top:10px">The summer of ’69? The winter you moved house? Pick one and play it back, day by day.</p>
+  <div class="seg" id="pskind" role="group" aria-label="Season" style="margin-top:12px"><button data-k="summer">Summer</button><button data-k="autumn">Autumn</button><button data-k="winter">Winter</button><button data-k="spring">Spring</button></div>
+  <p id="psnone" hidden>No season like that has a full enough record here. Try another season or place.</p>
+  <div id="psout"><div class="controls"><button id="psprev" aria-label="One year earlier">‹</button><label>Year<select id="psyear"></select></label><button id="psnext" aria-label="One year later">›</button><button class="main" id="psplay" style="scroll-margin-top:100px">▶ Relive it</button></div>
+    <h2 id="pshead" style="margin-top:22px"></h2><p class="note" id="pssub"></p>
+    <div class="two"><div><div class="snapbox" id="pspic"></div><div class="seg" style="justify-content:center"><button id="pskeep">Save the picture</button><button id="psday">More about this day</button></div></div>
+      <div><svg id="psdays" height="260" role="img" aria-label="The low and high on each day of the season"></svg><p class="note" style="margin-top:6px">Each bar runs from the night’s low to the day’s high, °C. Tap a day to see it.</p><p class="big" id="pssay" style="margin-top:14px"></p></div></div>
+    <div class="facts" id="psfacts"></div>
+    <h3 class="gap" id="psallhead"></h3><p class="note">Average daily high, °C. Tap a dot to go to that year.</p><svg id="psall" height="230" role="img" aria-label="Average high of every such season on record"></svg></div>
+</div>
+<div data-pg="day">
+<h2>Any day you remember</h2>
+  <p style="margin-top:10px">A wedding, a first day at school, the big storm. Pick the date.</p>
+  <div class="controls"><label>Day<select id="pdd"></select></label><label>Month<select id="pdm"></select></label><label>Year<select id="pdy"></select></label><button id="pdluck">Lucky dip</button></div>
+  <div class="two" style="scroll-margin-top:90px"><div class="snapbox" id="pdpic"></div>
+    <div aria-live="polite"><h3 id="pdwhich" style="font-size:24px"></h3><p class="note" id="pddate" style="margin:4px 0 10px"></p><p class="type" id="pdhead" style="margin:0 0 6px"></p><p id="pdtext"></p><p class="note" id="pdsource"></p>
+    <div class="seg"><button id="pdkeep">Save the picture</button><button id="pdshare">Copy a link to this day</button></div><h3 style="margin-top:22px">That week</h3><div class="wk" id="pdweek"></div></div></div>
+  <div id="pdmbox" class="gap"><h3>What was it like here when…</h3><div class="seg" id="pdmoments" style="margin:10px 0 16px"></div></div>
+  <h3>Record breakers</h3><div class="seg" id="pdrecords" style="margin:10px 0 22px"></div>
+</div>
+<details class="gap"><summary>Where does this come from, and can I trust it?</summary><div id="pastfrom"></div></details>
+</div>
+</div></section>
 <section class="pane" id="p-future" role="tabpanel" hidden><div class="in">
 <div data-pg="day">
 <h2>Meet a day in the future</h2>
@@ -442,6 +489,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 <h3>Weather and climate data</h3><ul>
 <li><b>Half-hourly airport weather:</b> <a href="https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database">NOAA Integrated Surface Database</a>, from the weather services and airports of the world, including the Bureau of Meteorology in Australia.</li>
 <li><b>Long daily records and rain gauges:</b> <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA GHCN-Daily</a>, described by <a href="https://ncei.noaa.gov/pub/data/ushcn/papers/menne-etal2012.pdf">Menne and others, 2012</a>. Station moves and city growth affect them, and they are shown as measured.</li>
+<li><b>Real past weather on the Past tab:</b> daily highs, lows, rain and snow depth from GHCN-Daily, including records of the Bureau of Meteorology, the Met Office, Environment Canada, the US National Weather Service and the European Climate Assessment. Gaps are filled from airport reports in NOAA’s <a href="https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ncdc:C00516/html">Global Surface Summary of the Day</a>.</li>
 <li><b>Gaps in rain, cloud and climate cycles:</b> the ERA5 reanalysis, <a href="https://ui.adsabs.harvard.edu/abs/2020QJRMS.146.1999H/abstract">Hersbach and others, 2020</a>, read through <a href="https://weatherbench2.readthedocs.io/">WeatherBench 2</a>. Contains modified Copernicus Climate Change Service information. Neither the European Commission nor ECMWF is responsible for any use made of it here.</li>
 <li><b>Season-ahead report:</b> outlooks from NOAA, the World Meteorological Organization, the Bureau of Meteorology, the UK Met Office and Environment and Climate Change Canada, each linked in the report, with NOAA’s CFSv2 forecasts. The PDF is made with <a href="https://github.com/MrRio/jsPDF">jsPDF</a>.</li>
 <li><b>Rain for about 50 cities and yearly sunshine hours:</b> national weather service averages, as listed on each city’s Wikipedia page and in <a href="https://en.wikipedia.org/wiki/List_of_cities_by_sunshine_duration">Wikipedia’s sunshine list</a>. Cairo’s rain: <a href="https://www.climatestotravel.com/climate/egypt/cairo">Climates to Travel</a>.</li>
@@ -509,12 +557,13 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 </div></div></section>
 <div class="in" id="onward"><button id="next"></button></div>
 </main>
-<footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, not a forecast. <a href="#/about.credits" id="tocredits">Credits</a>.</footer>
+<footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, except on the Past tab, and not a forecast. <a href="#/about.credits" id="tocredits">Credits</a>.</footer>
 <div class="in"><div id="msg" role="status">Loading…</div></div>
-<script src="engine.js?v=27"></script>
-<script src="freak.js?v=27"></script>
-<script src="season.js?v=27"></script>
-<script src="station.js?v=27"></script>
-<script src="expert.js?v=27"></script>
-<script src="app.js?v=27"></script>
+<script src="engine.js?v=28"></script>
+<script src="freak.js?v=28"></script>
+<script src="season.js?v=28"></script>
+<script src="station.js?v=28"></script>
+<script src="expert.js?v=28"></script>
+<script src="past.js?v=28"></script>
+<script src="app.js?v=28"></script>
 </body></html>

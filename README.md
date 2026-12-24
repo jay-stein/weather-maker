@@ -8,7 +8,7 @@ Live at https://jay-stein.github.io/weather-maker/
 
 Created by Jay Stein, built with Claude (Anthropic). Full credits for data, research and ideas are on the Credits page of the About tab.
 
-Each of the six tabs is split into short pages. Addresses look like `#perth/climate.since`, and the first page of a tab needs no page name.
+Each of the seven tabs is split into short pages. Addresses look like `#perth/climate.since`, and the first page of a tab needs no page name.
 
 There is no build step or server. To try it on your own computer, run `python3 -m http.server` in this folder and open http://localhost:8000. Opening `index.html` directly does not work, because browsers block the data files.
 
@@ -19,6 +19,7 @@ There is no build step or server. To try it on your own computer, run `python3 -
 | `index.html`, `app.js` | The page |
 | `engine.js` | The model. It also runs in Node |
 | `worker.js` | Runs the model in the background |
+| `past.js`, `data/past.json`, `data/past/*.gz` | The Past tab: real daily weather, one small file a weather station |
 | `station.js`, `guide.html` | Turns a visitor’s file into a place, and the guide to doing it |
 | `MODEL.md` | How the model works, in detail |
 | `data/cities.json` | The list of main cities |
@@ -115,3 +116,5 @@ Wind directions get a final correction (added in v21): `build/roses.py` works ou
 **How freak was that?** On the Climate tab. Pick a hot spell, cold spell or big rain, and see its odds in the climate of 1951 to 1980, now and in 2050. MODEL.md has the method and the test.
 
 **Made-up weather is labelled.** A line under the tabs says on each page what is made up, modelled or measured. Downloaded files are named `made-up_…` and have a `made_up` column.
+
+**Past.** Real weather, not made up: every birthday, a whole season or any day. It covers 3,599 of the 3,603 places. `build/past_*.py` make the files, in this order: `past_cover.py` (stations near each place), `past_pick0.py`, `past_grab.py` (read them from NOAA GHCN-Daily), `past_qc.py` (clean), `past_gsod.py` and `past_far.py` (airport reports for places with a thin record), `past_gs2.py`, `past_pick.py` (up to three stations a place, four for main cities) and `past_bake.py` (write). `past_lag.py` and `past_glag.py` compare day labels with hourly reports, and `past_scan.py` checks every finished file against its source. The paths in them are the working folder they were run in. MODEL.md has the corrections.

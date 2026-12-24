@@ -433,3 +433,23 @@ Without that clue, it does worst where the sea holds most days mild but inland a
 To run it in Node: `const E = require("./engine.js")`, then see `build/jumprun.js` for a short working example.
 
 Full credits for data and research are in the [credits page](https://jay-stein.github.io/weather-maker/#perth/about.credits). Created by Jay Stein, built with Claude (Anthropic).
+
+## Real past weather (the Past tab)
+
+Nothing on this tab is simulated except the drawing. Each day's high, low, rain and snow depth come from a weather station in NOAA GHCN-Daily, within 40 km and 150 m of height where that is known. Where that record is thin, highs and lows come from the airport's own reports (NOAA Global Surface Summary of the Day). Readings that failed NOAA's checks are left out, except Sydney's 45.3 °C on 14 January 1939, which is a genuine record.
+
+**Filing readings under the right day.** Sources differ over which date a reading belongs to. Highs and lows for 2010 to 2024 were compared with hourly airport reports, one day earlier and one day later. That led to these corrections:
+
+- Highs from the UK stations in the European collection are moved one day later.
+- Australian rain, read at 9 am, is moved to the day before, so a day's rain runs from 9 am to 9 am.
+- Highs and rain read in the morning in the United States and Canada are moved to the day before.
+- Highs reported at midnight Greenwich time in Latin America are moved to the day before.
+- Lows worked out from airport reports east of 95° E are moved one day later.
+
+NOAA's station list also has the wrong sign on the longitude of about 40 stations within a degree of Greenwich, including Heathrow, Bordeaux and Valencia. Those were put right.
+
+**Comparisons.** “Usual” is the average high within a week of the date, over about 30 years around it at the same station. Seasons are ranked only against others at the same station with at least 85% of days recorded.
+
+**Checks.** Nineteen well-known days were looked up through the page, such as Melbourne on 13 January 1939 (45.6 °C) and 7 February 2009 (46.4 °C), Heathrow on 19 July 2022 (40.2 °C) and Darwin on Cyclone Tracy's Christmas Day in 1974. All matched on the day.
+
+**Limits.** Records are shown as measured. Station moves, older thermometers and growing cities affect comparisons between distant years. Day labels before 2010 follow the same rules but could not be checked against hourly reports. Rain and snow are missing at many places outside Australia, North America and Europe. A few errors will remain.
