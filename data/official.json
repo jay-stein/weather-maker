@@ -18,6 +18,9 @@
   }
  },
  "tests": {
+  "nearShort": "Chances of 60% to 70% came true about 7 times in 10",
+  "farShort": "January to March forecasts showed little skill, so we halve them",
+  "rainShort": "Only the rare strong leans did better than a coin toss",
   "near": "We tested the temperature chances on 2019 to 2026. Near the equator, January to March chances of 60% to 70% came true about 7 times in 10.",
   "far": "We tested the temperature chances on 2019 to 2026. This far from the equator, January to March forecasts showed almost no skill. We halve the lean for that reason, and most of what is left is long-term warming.",
   "rain": "Rain is harder. Over 2019 to 2026 the few strong rain leans did come true more often than not, but that is a short test with only one strong El Niño in it."

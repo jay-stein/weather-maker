@@ -203,9 +203,15 @@ The shares were chosen on these same eight years, so the true gain is probably a
 
 ### The season-ahead report
 
-Future tab, "Season ahead" (`season.js`). It covers January to March 2027 for any place, on the page and as a PDF made in the browser with [jsPDF](https://github.com/MrRio/jsPDF).
+Future tab, "Season ahead" (`season.js` writes it, `seasondraw.js` draws it). It covers January to March 2027 for any place, on the page and as a PDF made in the browser with [jsPDF](https://github.com/MrRio/jsPDF).
 
 **How it works.** The worker makes 120 seasons in three climates with the same run of weather: 1991 to 2020, today, and the season ahead, which uses the best guess above. The chance of a warmer season is how far the season ahead sits above the 1991 to 2020 average, measured against the usual spread from year to year, on a bell curve. Rain works the same way, on cube roots. Chances are rounded to 5% and never given as more than "over 90%". The three-month words from official forecasters are typed into `data/official.json`, with dates and links, and don't affect the numbers.
+
+**The forty runs.** `build/cfs_runs.py` reads all 40 CFSv2 runs, and the same dates in the eight years before, 360 runs and about 1.09 billion values: temperature, rain and sea surface for nine months, and sunshine, soil water, moisture in the air, sea-level pressure and the height of the 500 hPa surface for three. NOAA ran the model. We only read its output. `build/season_data.py` turns that into `data/season/`, 3 MB for every place and the maps. Each run is compared with the average of the eight past forecasts, so "warmer" on those charts means warmer than the model's recent forecasts, not than 1991 to 2020. The report's odds use only the part of the temperature lean that passed the tests below, and none of the runs' rain. How good the model is at sunshine, soil water and moisture has not been tested here, and the report says so.
+
+**Error bands.** The fair range on each chance is the middle 8 of 10 results when the warming (by a quarter), the lean (by a half, plus 0.1 °C) and the usual spread (by a tenth) are nudged at random 600 times. The range on a hottest day adds the luck of having only 120 seasons to a shift of 0.4 °C. In the chart of where the uncertainty comes from, the luck of the weather and the 120 seasons are measured. The other sizes are our own estimates.
+
+**The real record.** The history chart uses the place's nearest long daily record within 40 km, the same files as the Past tab, favouring one that reaches today. A season counts with 55 days of temperature and at least 14 in each month. The bar for the coming season sits halfway between the warming the model works out and what that station measured in the last ten years, plus the lean. The chance of a record-warm season comes from the same bar. It has not been tested on past years.
 
 **Spread.** At 152 places with long records, January to March averages vary 1.03 times as much in the made-up weather as in real years. Rain totals vary only 0.77 times as much, so the report spreads them out by 1.3 (`build/season_spread.py`).
 
