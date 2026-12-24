@@ -92,7 +92,7 @@ function colour(t) {
 }
 let kind = "", tab = "place", layer = "values", view = 0, clock = 9000, playing = 0, dials = {}, cycles = {}, land = "", wanted = "";
 let D, G, city, numbers, edited = false, seed = 1, last = null, stats = null, ask = 0, busy = false, timer = 0, downloads = null, libraryReady = false;
-const worker = new Worker("worker.js?v=17");
+const worker = new Worker("worker.js?v=18");
 const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, cycles, layer, numbers: edited ? numbers : null });
 
 // ---- climate ----
@@ -333,7 +333,7 @@ function search(from = "find", to = "hits") {
 const BANDS = [["Freezing", 0, [58, 60, 140]], ["Very cold", 7, [66, 112, 190]], ["Cold", 13, [104, 165, 214]], ["Cool", 18, [160, 211, 205]], ["Comfortable", 24, [122, 186, 98]], ["Warm", 29, [247, 208, 84]], ["Hot", 35, [238, 128, 50]], ["Sweltering", 99, [172, 30, 46]]];   // each up to this many degrees
 const bandOf = t => BANDS.findIndex(b => t < b[1]);
 let PRINTS = null, SHAPE = null, rivals = null, rivalsFor = "", wall = "like";
-const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=17").then(r => r.json()), SHAPE || fetch("data/shape.json?v=17").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
+const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=18").then(r => r.json()), SHAPE || fetch("data/shape.json?v=18").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
 /* The usual temperature at each half hour, by the clock, for the middle of each month in year y. */
 function usual(c, y) {
   const n = c.numbers, g = growth(c, y), late = Math.round((n.noon - 12) * 2);
@@ -413,6 +413,7 @@ function drawTwenty() {
   $("twenty").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join("");
 }
 function drawSeasons() {
+  { const p = peaksOf(city), t = v => String(Math.round(v)).replace("-", "−"); $("peaksay").textContent = p ? `In a usual year the hottest day reaches about ${t(p.hot)} °C and the coldest night about ${t(p.cold)} °C.${p.rec ? ` The records are ${t(p.rec[0])} °C and ${t(p.rec[1])} °C.` : ""}` : ""; }
   $("lifehead").textContent = `What it feels like to live in ${city.name}`; $("life").textContent = city.climate.text || portrait();
   $("seasons").innerHTML = [0, 3, 6, 9].map(m => { const [h, t] = feel(m); return `<div><h3>${["January", "", "", "April", "", "", "July", "", "", "October"][m]}</h3><b style="color:var(--hot)">${Math.round(numbers.max[m])} °C, ${h}</b><p>${t}</p></div>`; }).join("");
 }
@@ -630,7 +631,8 @@ const PAGES = {
 let page = "map"; const lastPage = {};
 const TABS = { place: "Place", weather: "Weather", climate: "Climate", future: "Future", whatif: "What if", about: "About" };
 let TW = null;
-const loadTwins = () => (TW ||= fetch("data/twins.json?v=17").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v }; }).catch(() => (TW = null)));
+let TW2 = null;
+const loadTwins = () => (TW ||= fetch("data/twins.json?v=18").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v, hot: j.hot, cold: j.cold, rec: j.rec }; }).catch(() => (TW = null)));
 /* Climate twins: the places whose months of highs, lows and rain today are closest to what is projected here. Months are counted from midwinter, so hemispheres can match. */
 const kmBetween = (a, b) => { const q = Math.PI / 180, c = Math.sin(a.lat * q) * Math.sin(b.lat * q) + Math.cos(a.lat * q) * Math.cos(b.lat * q) * Math.cos((a.lon - b.lon) * q); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); };
 const fullName = c => [c.name.replace(/ \(.*/, ""), c.state, c.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
@@ -653,7 +655,7 @@ async function drawTwins() {
 let twin = null, far = [], farAt = 0, line2 = 0;
 const shortName = c => c.name.replace(/ \(.*/, ""), across = c => c.lat * city.lat < 0 && Math.abs(c.lat) > 12 && Math.abs(city.lat) > 12;
 async function drawFarTwin() {
-  const T = await loadTwins(), me = city; if (!T) return; await airReady; if (city !== me) return; far = []; farAt = 0;
+  const T = await loadTwins(), me = city; if (!T) return; TW2 = T; if (city === me) drawSeasons(); await airReady; if (city !== me) return; far = []; farAt = 0;
   const best = alike(T, NOW).map(([gap, k]) => { const c = rowOf(k), km = c ? kmBetween(c, city) : 0; return km < 2000 || gap >= 3 ? null : [gap * (across(c) ? 0.72 : 1) * (km > 6000 ? 0.88 : 1) * (c.air ? 1 : 0.88), gap, c, km]; }).filter(Boolean).sort((a, b) => a[0] - b[0]);
   for (const b of best) { if (far.length === 5) break; if (far.every(f => kmBetween(f[2], b[2]) > 700)) far.push(b); }
   meetTwin(0);
@@ -663,7 +665,7 @@ function meetTwin(i) {
   $("farhead").textContent = f ? `Meet ${shortName(city)}’s weather twin` : `${city.name} has no far-away twin`;
   if (!f) { $("fartext").textContent = "Nowhere more than 2,000 km away is a good match for its months of heat, cold and rain. One of a kind!"; drawPlace(); return; }
   $("fargo").textContent = `Visit ${shortName(twin)}`;
-  $("fartext").textContent = `${fullName(twin)} is about ${roundKm(f[3])} km away${across(twin) ? ", on the other side of the equator" : ""}. It is a ${matchWord(f[1])} match for the usual heat, cold and rain in each month${across(twin) ? ", once the seasons are lined up" : ""}.`;
+  $("fartext").textContent = `${fullName(twin)} is about ${roundKm(f[3])} km away${across(twin) ? ", on the other side of the equator" : ""}. It is a ${matchWord(f[1])} match for the usual heat, cold and rain in each month${across(twin) ? ", once the seasons are lined up" : ""}.${(p => (p[0] && p[1] && Math.abs(p[0].hot - p[1].hot) >= 2.5 ? ` Extremes can still differ: the hottest day of a usual year reaches ${Math.round(p[0].hot)} °C in ${shortName(city)} and ${Math.round(p[1].hot)} °C in ${shortName(twin)}.` : ""))([peaksOf(city), peaksOf(twin)])}`.replace(/ -(?=\d)/g, " −");
   chat(); drawPlace();
 }
 /* The usual high, low and rain in one calendar month, for this city or a twin. The twins file counts months from midwinter. */
@@ -671,17 +673,22 @@ function monthOf(c, m) {
   if (c === city) return { hi: numbers.max[m], lo: numbers.min[m], rain: numbers.rain[m] };
   const i = TW2.keys.indexOf(c.key), j = (m + (c.lat >= 0 ? 0 : 6)) % 12, v = k => TW2.v[i * 36 + k * 12 + j]; return { hi: v(0) / 2, lo: v(1) / 2, rain: Math.max(0, (v(2) / 3) ** 2 - 5) };
 }
-let TW2 = null;
-/* What the two say to each other. Every number is the place's usual one for that month or year. */
+
+/* The hottest day and coldest night of a usual year, and the record where there is a long one. */
+function peaksOf(c) {
+  const i = TW2 ? TW2.keys.indexOf(c.key) : -1, T = numbers.tail; if (i >= 0 && TW2.hot && TW2.hot[i] !== null) return { hot: TW2.hot[i], cold: TW2.cold[i], rec: TW2.rec[i] };
+  return c === city && T && T.hot && T.cold ? { hot: T.hot[0] + T.hot[1] * T.hot[3], cold: -(T.cold[0] + T.cold[1] * T.cold[3]), rec: null } : null;
+}
+/* What the two say to each other. */
 function talk() {
   const A = Array.from({ length: 12 }, (_, m) => monthOf(city, m)), B = Array.from({ length: 12 }, (_, m) => monthOf(twin, m)), m = new Date().getMonth(), km = roundKm(far[farAt][3]), a = shortName(city), b = shortName(twin), flip = across(twin), t = v => String(Math.round(v)).replace("-", "−") + " °C", sum = M => M.reduce((s, x) => s + x.rain, 0), mm = v => (Math.round(v / 10) * 10).toLocaleString("en-AU") + " mm";
-  const top = M => M.reduce((k, x, i) => (x.hi > M[k].hi ? i : k), 0), low = M => M.reduce((k, x, i) => (x.lo < M[k].lo ? i : k), 0), ha = top(A), hb = top(B), ca = low(A), cb = low(B), near = (x, y, d) => Math.abs(x - y) <= d, ra = sum(A), rb = sum(B);
+  const top = M => M.reduce((k, x, i) => (x.hi > M[k].hi ? i : k), 0), ha = top(A), hb = top(B), near = (x, y, d) => Math.abs(x - y) <= d, ra = sum(A), rb = sum(B), pa = peaksOf(city), pb = peaksOf(twin), best = (p, i) => (p.rec ? ` My record is ${t(p.rec[i])}.` : "");
   return [
     [`Hello? Is that my twin?`, `Hi ${a}! It’s me, ${b}, ${km} km away!`],
-    [`It’s ${LONGMON[m]}. Days here usually reach ${t(A[m].hi)}.`, near(A[m].hi, B[m].hi, 2) ? `${t(B[m].hi)} here too. Snap!` : B[m].hi < A[m].hi ? `Only ${t(B[m].hi)} here. ${flip ? "Your turn for the sun!" : "Send some warmth!"}` : `${t(B[m].hi)} here! ${flip ? "I’ve got the sun this time." : "Come and warm up!"}`],
+    [`It’s ${LONGMON[m]}. A normal day here gets to about ${t(A[m].hi)}.`, near(A[m].hi, B[m].hi, 2) ? `${t(B[m].hi)} here too. Snap!` : B[m].hi < A[m].hi ? `Only ${t(B[m].hi)} here. ${flip ? "Your turn for the sun!" : "Send some warmth!"}` : `${t(B[m].hi)} here! ${flip ? "I’ve got the sun this time." : "Come and warm up!"}`],
     flip ? [`So my ${LONGMON[ha]} is your ${LONGMON[(ha + 6) % 12]}?`, `Yes! We share one summer and just take turns.`] : [`My hottest month is ${LONGMON[ha]}.`, ha === hb ? `Mine too! We even sweat together.` : `Mine is ${LONGMON[hb]}. Close enough, twin!`],
-    [`At my hottest, days usually reach ${t(A[ha].hi)}.`, near(A[ha].hi, B[hb].hi, 1.5) ? `${t(B[hb].hi)} for me. Shall we share sunscreen?` : `${t(B[hb].hi)} for me. ${B[hb].hi > A[ha].hi ? "I win that one!" : "You win that one!"}`],
-    [`My coldest nights are in ${LONGMON[ca]}, around ${t(A[ca].lo)}.`, `Around ${t(B[cb].lo)} for me, in ${LONGMON[cb]}. ${B[cb].lo < 3 ? "Brrr! Hot chocolate?" : B[cb].lo < 12 ? "Jumper weather!" : "Who needs a jumper?"}`],
+    ...(pa && pb ? [[`My hottest day of the year usually hits ${t(pa.hot)}.${best(pa, 0)}`, (near(pa.hot, pb.hot, 1.5) ? `${t(pb.hot)} for me. Shall we share sunscreen?` : pb.hot > pa.hot ? `${t(pb.hot)} for me. I win that one!` : `Only ${t(pb.hot)} for me. You win that one!`) + best(pb, 0)],
+      [`My coldest night of the year usually drops to ${t(pa.cold)}.${best(pa, 1)}`, `${t(pb.cold)} for me. ${pb.cold < 0 ? "Brrr! Hot chocolate?" : pb.cold < 10 ? "Jumper weather!" : "Who needs a jumper?"}${best(pb, 1)}`]] : []),
     [`I get about ${mm(ra)} of rain a year.`, near(ra, rb, 0.15 * Math.max(ra, 60)) ? `I get about ${mm(rb)}. Twins!` : `About ${mm(rb)} for me. ${rb > ra ? "Bring an umbrella!" : "Can I borrow a cloud?"}`]
   ];
 }
@@ -789,7 +796,7 @@ function named() {   // keeps the year box, the slider and the reminder bar in s
 }
 function setYear(y, wait = 0) { kind = ""; $("year").value = y; named(); address(); drawWorld(); drawClimate(); drawTwins(); request(wait); }
 let AIR = [], PLACES = {}, ALL = [];                             // airports, and every place on the page
-const airReady = fetch("data/airports.json?v=17").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
+const airReady = fetch("data/airports.json?v=18").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
 /* Which places lend this one their days, most used first. */
 async function drawBorrow() {
   await airReady; const c = city, sum = {}; numbers.near.flat().forEach(([id, w]) => { const k = id.split("-")[0]; sum[k] = (sum[k] || 0) + w; });
@@ -821,7 +828,7 @@ function drawReport() { const m = city && MINE.find(x => x.row.key === city.key)
 const opened = f => (/\.gz$/i.test(f.name) ? new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text() : f.text());
 /* A real file to try: five years of hourly readings from Geraldton Airport. */
 async function trySample() {
-  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=17"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
+  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=18"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
   $("stname").value = "Geraldton sample"; $("stlat").value = "-28.80"; $("stlon").value = "114.70"; for (const k of ["stclock", "stunit", "stwind"]) $(k).value = ""; makeStation(text);
 }
 async function makeStation(sample) {
@@ -852,7 +859,7 @@ async function hand(name, text, type) {
     else { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   } catch (e) { $("msg").textContent = "The file was not saved."; }
 }
-const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=17` : `data/city/${key}.json?v=17`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
+const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=18` : `data/city/${key}.json?v=18`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
 async function setCity(key, keep) {
   if (!rowOf(key)) await airReady; if (!rowOf(key)) { key = "singapore"; keep = null; }
   wanted = key; $("city").value = rowOf(key).air ? "" : key; let next;
@@ -875,7 +882,7 @@ async function save() {
 }
 
 async function start() {
-  [D, G] = await Promise.all(["data/cities.json?v=17", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  [D, G] = await Promise.all(["data/cities.json?v=18", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
   const regions = [...new Set(D.cities.map(c => c.region))].sort();
   $("city").innerHTML = regions.map(g => `<optgroup label="${esc(g)}">${D.cities.filter(c => c.region === g).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}, ${esc(c.country)}</option>`).join("")}</optgroup>`).join("").replaceAll(">Singapore, Singapore<", ">Singapore<").replaceAll(">Kuwait City, Kuwait<", ">Kuwait City<");
   ALL = D.cities.slice(); try { for (const s of JSON.parse(localStorage.getItem("stations") || "[]")) try { addMine(checked(s)); } catch (e) {} } catch (e) {} $("stgo").onclick = () => makeStation(); $("sttry").onclick = trySample; $("minesave").onclick = saveMine; $("minedrop").onclick = dropMine; $("mine").onclick = e => { const b = e.target.closest("button"); if (b) setCity(b.dataset.c); };
