@@ -13,8 +13,10 @@ def go(j):
             except Exception as e: bad.append((k,'timeout',g.inner_text('#msg')));continue
             T.append(time.time()-t)
             for t in('place','weather','climate','future','whatif','about'):
-                g.evaluate("t=>document.querySelector(`[data-t=${t}]`).click()",t);g.wait_for_timeout(30)
-                if g.evaluate("/NaN|undefined|Infinity/.test(document.body.innerText)||document.documentElement.scrollWidth>innerWidth"): bad.append((k,t))
+                g.evaluate("t=>document.querySelector(`#tabs [data-t=${t}]`).click()",t)
+                for c in g.evaluate("[...document.querySelectorAll('#pages button')].map(b=>b.dataset.p)"):   # every page of the tab
+                    g.evaluate("c=>document.querySelector(`#pages [data-p=${c}]`).click()",c);g.wait_for_timeout(20)
+                    if g.evaluate("/NaN|undefined|Infinity/.test(document.body.innerText)||document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('svg path,svg line,svg rect')].some(e=>/NaN|Infinity/.test(e.outerHTML))"): bad.append((k,t,c))
         b.close()
     return E,bad,T
 with ThreadPoolExecutor(3) as x: R=list(x.map(go,[(i,K[i::3]) for i in range(3)]))

@@ -1,11 +1,11 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js?v=18", "station.js?v=18");
+importScripts("engine.js?v=19", "station.js?v=19");
 let shape = null, ready = null, readyFor = "";
 
 /* Each place borrows from about 96 real months elsewhere. Fetch only those, and keep them for the next place that needs them. */
 const months = new Map();
 /* The place's own remembered wind days, for directions. A place without any still runs, with no direction shown. */
-async function turns(key) { if (key.startsWith("my-")) key = key.split("-")[1];   /* an uploaded station uses the nearest place's */ try { const r = await fetch("data/wind/" + key + ".bin?v=18"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
+async function turns(key) { if (key.startsWith("my-")) key = key.split("-")[1];   /* an uploaded station uses the nearest place's */ try { const r = await fetch("data/wind/" + key + ".bin?v=19"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
 async function borrow(numbers, key) {
   const ids = [...new Set(numbers.near.flat().map(x => x[0]))], missing = ids.filter(id => !months.has(id)); let done = 0;
   await Promise.all(missing.map(async id => {
@@ -98,7 +98,7 @@ async function station(q) {
   const F = Station.read(Station.join(q.texts), { unit: q.unit, windUnit: q.windUnit }), due = q.base.numbers.peak + q.noon - 12, C = Station.clock(F, q.zone, due, q.clock), hm = h => { const m = Math.round(h * 2) * 30 % 1440; return `${(m / 60 | 0) % 12 || 12}${m % 60 ? ":30" : ""} ${m < 720 ? "am" : "pm"}`; };
   if (C.odd) throw new Error(`Something is off with the times. The warmest part of the day comes out at about ${hm(C.at)}, but it should be near ${hm(due)}. Check the longitude, or choose whether the times are local or UTC.`);
   say("Filling small gaps…", 0.05); const G = Station.grid(F, C.offset); say("Measuring the climate…", 0.08); const M = Station.measure(G, q.lat, q.noon, shape); if (M.years < 0.9) throw new Error(`The file has only ${M.full} complete days. At least 330 are needed, spread over the whole year.`);
-  lenders ||= await fetch("data/lenders.json?v=18").then(r => r.json()); const B = await Station.build(M, q.base, lenders, n => borrow(n, q.key), s => say(s < 0.3 ? "Finding places that lend it days…" : s < 0.85 ? "Learning how suddenly its weather changes…" : "Doing a practice run…", s));
+  lenders ||= await fetch("data/lenders.json?v=19").then(r => r.json()); const B = await Station.build(M, q.base, lenders, n => borrow(n, q.key), s => say(s < 0.3 ? "Finding places that lend it days…" : s < 0.85 ? "Learning how suddenly its weather changes…" : "Doing a practice run…", s));
   let bars = q.base.wind.real; if (B.got.includes("windk")) { bars = bars.map(() => 0); for (const v of M.wind) { const k = v / 0.5144, i = k < 1.5 ? 0 : Math.floor((k - 1.5) / 2) + 1; if (i < bars.length) bars[i]++; } bars = bars.map(v => +(v / M.wind.length).toFixed(4)); }
   const made = Engine.simulate(Engine.prepare(await borrow(B.numbers, q.key), B.numbers, null, B.trim), { year: 2001, years: 5, seed: 3 }).wind, bins = bars.map(() => 0); for (const v of made) { const k = v / 0.5144, i = k < 1.5 ? 0 : Math.floor((k - 1.5) / 2) + 1; if (i < bins.length) bins[i]++; }
   // the Weibull curve closest to those bars
@@ -107,12 +107,60 @@ async function station(q) {
     report: { found: F.found, notes: F.notes.concat(B.notes), full: M.full, share: M.share, years: M.years, period: M.period, every: G.every, wild: G.wild, use: C.use, at: hm(C.at), unit: F.unit, running: G.running, got: B.got } });
 }
 
+/* ---- expert mode: many possible years at once ----
+ * Made in blocks of ten with one weather number each, so any one year can be made again without the rest.
+ * Years can start in any month. 29 February is left out, so every year has 365 days. */
+const BLOCK = 10, DAYS = 365, DAILY = ["hi", "lo", "three", "mean", "rain", "sun", "wind", "dew"];
+const rest = () => new Promise(ok => setTimeout(ok, 0));
+let newest = 0, scaleFor = "", scaled = 1;
+const blockSeed = (seed, b) => (seed * 7919 + b * 104651) % 2147483647;
+function block(q, b) {
+  const r = Engine.simulate(ready, Object.assign({ year: 2025, years: BLOCK + (q.from ? 1 : 0), seed: blockSeed(q.seed, b) }, q.change));
+  if (q.change.lean) { const id = readyFor + JSON.stringify(q.change); if (id !== scaleFor) { scaled = longRun(q.change).scale; scaleFor = id; } for (let i = 0; i < r.rain.length; i++) r.rain[i] *= scaled; if (r.snow) r.snow = Engine.snowpack(r); }
+  return r;
+}
+/* Which days of a block make up its yth year, starting on the first of the chosen month. */
+function daysOf(y, from) {
+  const out = [], zero = Date.UTC(2025, 0, 1); let d = (Date.UTC(2025 + y, from, 1) - zero) / 864e5;
+  while (out.length < DAYS) { const t = new Date(zero + d * 864e5); if (t.getUTCMonth() !== 1 || t.getUTCDate() !== 29) out.push(d); d++; }
+  return out;
+}
+const dewOf = (t, rh) => { const g = Math.log(Math.max(1, rh) / 100) + 17.625 * t / (243.04 + t); return 243.04 * g / (17.625 - g); };
+async function many(q) {
+  const out = Object.fromEntries(DAILY.map(k => [k, new Float32Array(q.count * DAYS)]));
+  for (let b = 0; b * BLOCK < q.count; b++) {
+    if (q.id !== newest) return null; const r = block(q, b);
+    for (let y = 0; y < BLOCK && b * BLOCK + y < q.count; y++) daysOf(y, q.from).forEach((d, i) => {
+      const at = (b * BLOCK + y) * DAYS + i, s = d * 48, last = r.values.length - 1; let hi = -999, lo = 999, sum = 0, three = 0, rain = 0, sun = 0, wind = 0, dew = 0;
+      for (let h = s; h < s + 48; h++) { const v = r.values[h]; if (v > hi) hi = v; if (v < lo) lo = v; sum += v; rain += r.rain[h]; sun += r.solar[h]; wind += r.wind[h]; dew += dewOf(v, r.humidity[h]); }
+      for (let h = 6; h <= 48; h += 6) three += r.values[Math.min(last, s + h)];   // 3 am, 6 am ... midnight
+      out.hi[at] = hi; out.lo[at] = lo; out.three[at] = three / 8; out.mean[at] = sum / 48; out.rain[at] = rain; out.sun[at] = sun / 2000; out.wind[at] = wind / 48; out.dew[at] = dew / 48;
+    });
+    postMessage({ type: "manyshare", id: q.id, share: Math.min(1, (b + 1) * BLOCK / q.count) }); await rest();
+  }
+  return out;
+}
+/* One year in full, half hour by half hour. months says which simulated year each month comes from, counted from the first month of the year. */
+const FULL = ["values", "humidity", "rain", "wind", "solar", "cloud", "gust", "direction", "snow"];
+const LENGTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function whole(q) {
+  const out = {}, made = {}; let at = 0;
+  for (let m = 0; m < 12; m++) {
+    const n = q.months[m], b = Math.floor(n / BLOCK), r = (made[b] ||= block(q, b)), days = daysOf(n % BLOCK, q.from).slice(at, at + LENGTH[(q.from + m) % 12]);
+    for (const k of FULL) if (r[k]) { out[k] ||= new Float32Array(DAYS * 48); days.forEach((d, i) => out[k].set(r[k].subarray(d * 48, d * 48 + 48), (at + i) * 48)); }
+    at += days.length;
+  }
+  // where two years meet, ease from one to the other over six hours so there is no sudden step
+  let day = 0; for (let m = 0; m < 11; m++) { day += LENGTH[(q.from + m) % 12]; if (q.months[m] === q.months[m + 1]) continue; const e = day * 48; for (const k of ["values", "humidity", "wind"]) { const v = out[k], gap = v[e] - v[e - 1]; for (let i = 0; i < 6; i++) { const w = 0.5 - (i + 0.5) / 12; v[e - 1 - i] += gap * w; v[e + i] -= gap * w; } } for (let i = e - 6; i < e + 6; i++) { out.humidity[i] = Math.max(1, Math.min(100, out.humidity[i])); out.wind[i] = Math.max(0, out.wind[i]); } }
+  return out;
+}
+
 let baseFor = "", base = null, rankFor = "", ranked = null;
 let queue = Promise.resolve();
-onmessage = e => { queue = queue.then(() => answer(e.data)); };   // one job at a time
+onmessage = e => { if (e.data.type === "many") newest = e.data.id; queue = queue.then(() => answer(e.data)); };   // one job at a time
 async function answer(q) {
   try {
-    if (q.type === "load") { shape = await fetch("data/shape.json?v=18").then(r => r.json()); postMessage({ type: "loaded" }); return; }
+    if (q.type === "load") { shape = await fetch("data/shape.json?v=19").then(r => r.json()); postMessage({ type: "loaded" }); return; }
     if (q.type === "station") { try { await station(q); } catch (e) { postMessage({ type: "unmade", message: String(e.message || e) }); } return; }
     const id = JSON.stringify([q.key, q.numbers]);
     if (id !== readyFor) { const [lib, bank] = await Promise.all([borrow(q.numbers, q.key), turns(q.key)]); ready = Engine.prepare(lib, q.numbers, q.key, q.trim); ready.turns = bank; readyFor = id; }
@@ -120,6 +168,8 @@ async function answer(q) {
       const rid = id + JSON.stringify([q.change, q.year]); if (rid !== rankFor) { ranked = rank(q.change, q.year); rankFor = rid; }
       postMessage({ type: "rank", key: q.key, kind: q.kind, seed: ranked[q.kind] }); return;
     }
+    if (q.type === "many") { const days = await many(q); if (days) postMessage({ type: "many", id: q.id, key: q.key, days }, Object.values(days).map(v => v.buffer)); return; }
+    if (q.type === "whole") { postMessage({ type: "whole", id: q.id, key: q.key, year: whole(q) }); return; }
     if (q.type === "future") { postMessage(Object.assign({ type: "future", id: q.id, key: q.key }, future(q))); return; }
     const early = q.change.lean ? longRun(q.change) : null, run = change => Engine.simulate(ready, Object.assign({ year: q.year, years: q.years, seed: q.seed }, change));
     const year = run(q.change), now = run(q.today);
@@ -128,5 +178,5 @@ async function answer(q) {
     const bid = id + JSON.stringify(q.today); if (bid !== baseFor) { base = longRun(q.today).stats; baseFor = bid; }
     const then = (early || longRun(q.change)).stats; then.heat = heatDays(then.daily, base.hotEdge); base.heat = heatDays(base.daily, base.hotEdge);
     postMessage({ type: "stats", id: q.id, key: q.key, then, now: base });
-  } catch (err) { postMessage({ type: "error", id: q.id, message: String(err.message || err) }); }
+  } catch (err) { postMessage({ type: q.type === "many" || q.type === "whole" ? "manyerror" : "error", id: q.id, message: String(err.message || err) }); }
 }

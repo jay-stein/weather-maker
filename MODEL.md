@@ -170,6 +170,27 @@ Results can change when the model or its data is updated. For work that must be 
 - **El Niño, the Indian Ocean dipole and the North Atlantic Oscillation** shift monthly temperature and rain by amounts fitted on 1959 to 2022. A link is kept only if it beats 95% of the same fits with the years shifted.
 - **The mixer** on the What if tab is imaginary. It bends the same inputs and is not a projection.
 
+## Expert mode
+
+Expert mode runs the same model many times and hands over numbers (`expert.js`, and `many` and `whole` in `worker.js`).
+
+- **Many years.** 10 to 500 separate years, made in blocks of ten. Each block has its own seed, so any one year can be remade without the rest. The climate is fixed at the chosen year for the whole run. Years can start in January, July, September or October. 29 February is left out.
+- **Probability of exceedance (POE).** Years are ranked. A 10% POE is the value beaten by one simulated year in ten.
+- **Degree days.** Heating: the sum of max(0, set point − day's average). Cooling: the sum of max(0, day's average − set point). The day's average can be eight three-hourly readings from 3 am to midnight, halfway between the high and low (the Bureau of Meteorology's way), or all 48 half-hours.
+- **Reference years.** For any measure, the simulated year closest to the 90%, 50% or 10% POE (and 1% with 200 years or more). The typical year is stitched from 12 typical months, chosen by the Finkelstein–Schafer statistic: the average gap between a month's own distribution of daily values and that of all simulated years. Weights: high 5%, low 5%, average 10%, dew point 20%, wind 10%, sunlight 50%. The usual persistence check is left out. Joins are eased over six hours.
+- **Real years.** Daily temperatures from 2010 to 2024 for 239 places (`data/real`, made by `realyears.py`). Months with gaps are scaled up. Years missing over 30 days, or half of any month, are left out.
+
+**Check** (`degcheck.js`, 222 places with at least eight real years, 40 simulated years in the climate of the records). Typical miss at a place, with what luck alone would give:
+
+| July-to-June year | Miss | Luck |
+|---|---|---|
+| Heating degree days, 18 °C | 18 | 17 |
+| Cooling degree days, 18 °C | 20 | 19 |
+| Hottest day | 0.4 °C | 0.3 °C |
+| Coldest night | 0.5 °C | 0.3 °C |
+
+The spread of yearly totals is about 12% too small once each place's warming trend is taken out of the real years. The 10% and 90% POE values therefore sit slightly too close to the middle.
+
 ## Tests
 
 The honest yardstick is how much **real odd years differ from real even years** at the same place. No model fitted to one half can be expected to beat that by much on the other. "Hidden" means the model never saw those years, or never saw that airport.
@@ -188,6 +209,22 @@ The honest yardstick is how much **real odd years differ from real even years** 
 | Thunder days | 4 a year | 3 | hidden years |
 
 These were measured as each part was built, not all at once on the final version. After each change the 190 main cities were simulated again and compared with their records.
+
+### Future hot days
+
+`build/hotcheck.py` asks whether warming the model gives the same number of hot days as the climate models do. The reference takes each city's real record and warms every day by the change that each of 11 CMIP6 models shows for that month and that part of the distribution, scaled to the same world warming. For 2080 to 2099 on SSP5-8.5:
+
+| Days above | Cities | Climate models, middle | This model | Typical gap |
+|---|---|---|---|---|
+| 30 °C | 151 | 136 a year | 136 | 2.7 days |
+| 35 °C | 155 | 90 | 89 | 2.8 days |
+| 40 °C | 74 | 48 | 47 | 2.3 days |
+
+The model's own warming comes from many of the same climate models, so this tests the method, not the climate models. As an outside check, [CSIRO and the Bureau of Meteorology](https://www.climatechangeinaustralia.gov.au/media/ccia/2.2/cms_page_media/176/CCIA_Australian_cities_1.pdf) give Perth 63 days above 35 °C (50 to 72) around 2090 on RCP8.5, and this model gives 62.
+
+### Fine trim
+
+Errors in today's climate carry into the future. `build/fine.js` runs every place for 180 years in three rounds and corrects what is left over in each month's average high and low (`trim.max`, `trim.min`) and in their day-to-day spread (`trim.loud`). At the 190 cities the typical miss in monthly averages fell from 0.28 to 0.15 °C, and in the yearly count of days above 35 °C from 1.7 to 1.4. Real odd and even years sit about 1.6 days either side of their average.
 
 ## What is new and what is standard
 
@@ -219,7 +256,7 @@ A fair summary is a new arrangement of well-known parts, tested with some care, 
 - **Sudden changes** are still too rare: across the 190 main cities, days that warm 5 °C within an hour come about 18% too seldom, and those that cool as fast 17%.
 - **The library ends in 2024.** Truly new kinds of weather can't appear. Future days are today's days, shifted and stretched.
 - **Future wind, cloud and humidity** patterns are held as they are now.
-- **Perth's very hot days** late this century, on the highest emissions, come out high: about 70 a year above 35 °C, against up to 55 from CSIRO and the Bureau of Meteorology.
+- **Hot-day counts follow the airport.** Where an official study uses another station, counts can differ a lot. Singapore is the clearest case: about 105 days above 35 °C late this century on the highest emissions, against 252 to 351 in the national study, whose baseline is already about 21 a year against fewer than one at the airport.
 - **Snowfall totals** come out too high, so only days with snow are shown.
 - **Airports are not cities.** Towns are often warmer at night.
 - **Some rain is rough.** 671 airports have no good gauge nearby and use the ERA5 reconstruction.

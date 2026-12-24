@@ -141,7 +141,7 @@
     // how many half-hours the borrowed days' warmest point must move to meet the city's own (peak is in sun time)
     const day = Array.from({ length: 48 }, (_, h) => plans.reduce((q, p) => q + p.mean[h], 0) / 12), top = day.indexOf(Math.max(...day)), [l, c, r] = [day[top - 1], day[top], day[top + 1]];
     ready.late = lib.shape && city.shape ? 0 : city.peak ? Math.max(-4, Math.min(4, 2 * city.peak - (top + 0.5 * (l - r) / (l - 2 * c + r)))) : 0;
-    if (trim) { ready.trimMax = trim.max; ready.trimMin = trim.min; ready.wet = trim.wet; return ready; }
+    if (trim) { ready.trimMax = trim.max; ready.trimMin = trim.min; ready.wet = trim.wet; ready.loud = trim.loud; return ready; }
     const got = simulate(Object.assign({}, ready, { city: Object.assign({}, city, { yearsd: 0 }) }), { year: 2001, years: practice, seed: 99 });
     const sum = [0, 1].map(() => new Float64Array(12)), n = new Float64Array(12);
     for (let t = 0; t < got.days; t++) {
@@ -202,6 +202,18 @@
     }
   }
 
+  /* How far whole days stray from usual, brought to the place's own spread (trim.loud, from build/fine.js). Only the part that lasts
+   * a day or more is stretched or shrunk, so a sudden change keeps its size. */
+  function louder(odd, out, base, spread, spread0, loud, when) {
+    const n = odd.length; let sum = 0, count = 0;
+    for (let k = 0; k < Math.min(24, n); k++) { sum += odd[k]; count++; }
+    for (let k = 0; k < n; k++) {
+      if (k + 24 < n) { sum += odd[k + 24]; count++; } if (k - 25 >= 0) { sum -= odd[k - 25]; count--; }
+      const h = k % 48, [i, j, f] = when[(k - h) / 48], l = (loud[h][i] * (1 - f) + loud[h][j] * f) * sum / count;
+      out[k] += (spread[h][i] * (1 - f) + spread[h][j] * f) * l; base[k] += (spread0[h][i] * (1 - f) + spread0[h][j] * f) * l;
+    }
+  }
+
   /* Rare heat and cold. Fifteen years of reports say little about a once-in-20-years day, so its size is learned from
    * long daily records (build/tails.py). Beyond the mark that 1 day in 20 passes, each day's excess is stretched or shrunk:
    * tail.hot = [mark, usual yearly extreme, once-in-20-years extreme (both as this model makes them, above the mark), and the factor at each].
@@ -242,15 +254,16 @@
   function simulate(ready, options) {
     const { lib, city, plans } = ready, o = Object.assign({ year: 2025, years: 1, seed: 1, lean: 0, sun: 1, wind: 1, humid: 0 }, options), u = random(o.seed * 7919 + 13);
     const one = new Array(12).fill(1), zero = new Array(12).fill(0), warmMax = o.warmMax || zero, warmMin = o.warmMin || zero, swellMax = o.spreadMax || one, swellMin = o.spreadMin || one;
-    const mean = [], spread = [], mean0 = [], spread0 = [];      // with and without the changes asked for
+    const mean = [], spread = [], mean0 = [], spread0 = [], loud = [];      // with and without the changes asked for
     for (let h = 0; h < 48; h++) {
       const top = plans.map((p, m) => Math.max(0, Math.min(1, (p.mean[h] - city.min[m]) / (city.max[m] - city.min[m]))));
       const usual = plans.map((p, m) => p.mean[h] + ready.trimMin[m] + top[m] * (ready.trimMax[m] - ready.trimMin[m]));
       mean0.push(knots(usual)); mean.push(knots(usual.map((v, m) => v + warmMin[m] + top[m] * (warmMax[m] - warmMin[m]))));
+      const [loudMax, loudMin] = ready.loud || [one, one]; loud.push(plans.map((_, m) => loudMin[m] + top[m] * (loudMax[m] - loudMin[m]) - 1));
       spread0.push(plans.map(p => p.spread[h])); spread.push(plans.map((p, m) => p.spread[h] * (swellMin[m] + top[m] * (swellMax[m] - swellMin[m]))));
     }
     const start = Date.UTC(o.year, 0, 1), days = Math.round((Date.UTC(o.year + o.years, 0, 1) - start) / 864e5), warm = 20, total = days + warm + 2;
-    const out = new Float32Array(total * 48), base = new Float32Array(total * 48), chosenRow = new Int32Array(total); let wetness = 0.5;
+    const out = new Float32Array(total * 48), base = new Float32Array(total * 48), chosenRow = new Int32Array(total), odd = ready.loud && new Float32Array(total * 48), when = []; let wetness = 0.5;
     const rho = Math.exp(-1 / 180), lagAvg = city.lag.reduce((a, b) => a + b, 0) / 12;
     const v = city.sdmax.reduce((s, x, m) => s + ((x + city.sdmin[m]) / 2.4) ** 2, 0) / 12 * (1 + lagAvg) / (1 - lagAvg) / 365;
     const slowSd = Math.sqrt(Math.max(0, city.yearsd ** 2 - v) / 0.564); let slow = slowSd * u.normal();
@@ -259,7 +272,7 @@
     const best = new Float64Array(NEIGHBOURS), who = new Int32Array(NEIGHBOURS), slot = new Int32Array(NEIGHBOURS), odds = new Float64Array(NEIGHBOURS), pred = new Float64Array(48), day = new Float64Array(48);
     for (let t = 0; t < total; t++) {
       const date = new Date(start + (t - warm - 1) * 864e5), doy = Math.round((date - Date.UTC(date.getUTCFullYear(), 0, 1)) / 864e5) + 1;
-      const [i, j, f] = blend(doy), p = plans[u() < f ? j : i];     // near a month's edge, draw from either month
+      const [i, j, f] = blend(doy), p = plans[u() < f ? j : i]; when.push([i, j, f]);     // near a month's edge, draw from either month
       // nearest days
       let count = 0;
       if (!p.states) { p.states = new Float64Array(6 * p.rows.length); p.rows.forEach((r, q) => { for (let k = 0; k < 6; k++) p.states[6 * q + k] = lib.state[6 * r + k] / 20; }); }
@@ -298,6 +311,7 @@
       let e = 0, a = 0, n = 0, all = 0;
       for (let h = 0; h < 48; h++) {
         const x = chosen[h]; all += x; if (h >= 36) e += x; if (h >= 24 && h < 34) a += x; if (h < 12) n += x;
+        if (odd) odd[t * 48 + h] = x;
         out[t * 48 + h] = mean[h][i] * (1 - f) + mean[h][j] * f + (spread[h][i] * (1 - f) + spread[h][j] * f) * x + slow;
         base[t * 48 + h] = mean0[h][i] * (1 - f) + mean0[h][j] * f + (spread0[h][i] * (1 - f) + spread0[h][j] * f) * x + slow;
       }
@@ -305,6 +319,7 @@
       hist.push(all / 48); hist.shift(); mood[0][t] = all / 48; mood[1][t] = e / 12 - n / 12;
       s = Float64Array.of(chosen[47], e / 12, a / 10, n / 12, hist[5], hist.reduce((x, y) => x + y, 0) / 7);
     }
+    if (odd) louder(odd, out, base, spread, spread0, loud, when);
     if (city.tail) bend(out, base, city.tail);
     if (Math.abs(ready.late) > 0.2) { move(out, ready.late); move(base, ready.late); }
     const shift = Math.round((city.noon - 12) * 2), from = (warm + 1) * 48 - shift;    // sun time to clock time
