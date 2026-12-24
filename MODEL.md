@@ -450,6 +450,6 @@ NOAA's station list also has the wrong sign on the longitude of about 40 station
 
 **Comparisons.** “Usual” is the average high within a week of the date, over about 30 years around it at the same station. Seasons are ranked only against others at the same station with at least 85% of days recorded.
 
-**Checks.** Nineteen well-known days were looked up through the page, such as Melbourne on 13 January 1939 (45.6 °C) and 7 February 2009 (46.4 °C), Heathrow on 19 July 2022 (40.2 °C) and Darwin on Cyclone Tracy's Christmas Day in 1974. All matched on the day.
+**Checks.** Sixteen well-known days were looked up through the page, such as Melbourne on 13 January 1939 (45.6 °C) and 7 February 2009 (46.4 °C), Heathrow on 19 July 2022 (40.2 °C) and Darwin on Cyclone Tracy's Christmas Day in 1974. All matched on the day.
 
 **Limits.** Records are shown as measured. Station moves, older thermometers and growing cities affect comparisons between distant years. Day labels before 2010 follow the same rules but could not be checked against hourly reports. Rain and snow are missing at many places outside Australia, North America and Europe. A few errors will remain.
