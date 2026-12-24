@@ -92,7 +92,7 @@ function colour(t) {
 }
 let kind = "", tab = "place", layer = "values", view = 0, clock = 9000, playing = 0, dials = {}, cycles = {}, land = "", wanted = "";
 let D, G, city, numbers, edited = false, seed = 1, last = null, stats = null, ask = 0, busy = false, timer = 0, downloads = null, libraryReady = false;
-const worker = new Worker("worker.js?v=22");
+const worker = new Worker("worker.js?v=23");
 const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, cycles, layer, numbers: edited ? numbers : null });
 
 // ---- climate ----
@@ -358,7 +358,7 @@ function search(from = "find", to = "hits") {
 const BANDS = [["Freezing", 0, [58, 60, 140]], ["Very cold", 7, [66, 112, 190]], ["Cold", 13, [104, 165, 214]], ["Cool", 18, [160, 211, 205]], ["Comfortable", 24, [122, 186, 98]], ["Warm", 29, [247, 208, 84]], ["Hot", 35, [238, 128, 50]], ["Sweltering", 99, [172, 30, 46]]];   // each up to this many degrees
 const bandOf = t => BANDS.findIndex(b => t < b[1]);
 let PRINTS = null, SHAPE = null, rivals = null, rivalsFor = "", wall = "like";
-const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=22").then(r => r.json()), SHAPE || fetch("data/shape.json?v=22").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
+const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=23").then(r => r.json()), SHAPE || fetch("data/shape.json?v=23").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
 /* The usual temperature at each half hour, by the clock, for the middle of each month in year y. */
 function usual(c, y) {
   const n = c.numbers, g = growth(c, y), late = Math.round((n.noon - 12) * 2);
@@ -660,7 +660,7 @@ const TABS = { place: "Place", weather: "Weather", climate: "Climate", future: "
 const EXPERT = ["setup", "spread", "degree", "refs", "files", "method"], isExpert = t => EXPERT.includes(t), sameMode = t => Object.keys(TABS).filter(k => isExpert(k) === isExpert(t)); let expert = null; const lastTab = { regular: "place", expert: "setup" };
 let TW = null;
 let TW2 = null;
-const loadTwins = () => (TW ||= fetch("data/twins.json?v=22").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v, hot: j.hot, cold: j.cold, rec: j.rec }; }).catch(() => (TW = null)));
+const loadTwins = () => (TW ||= fetch("data/twins.json?v=23").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v, hot: j.hot, cold: j.cold, rec: j.rec }; }).catch(() => (TW = null)));
 /* Climate twins: the places whose months of highs, lows and rain today are closest to what is projected here. Months are counted from midwinter, so hemispheres can match. */
 const kmBetween = (a, b) => { const q = Math.PI / 180, c = Math.sin(a.lat * q) * Math.sin(b.lat * q) + Math.cos(a.lat * q) * Math.cos(b.lat * q) * Math.cos((a.lon - b.lon) * q); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); };
 const fullName = c => [c.name.replace(/ \(.*/, ""), c.state, c.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
@@ -824,7 +824,7 @@ function named() {   // keeps the year box, the slider and the reminder bar in s
 }
 function setYear(y, wait = 0) { kind = ""; $("year").value = y; named(); address(); drawWorld(); drawClimate(); drawTwins(); request(wait); }
 let AIR = [], PLACES = {}, ALL = [];                             // airports, and every place on the page
-const airReady = fetch("data/airports.json?v=22").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
+const airReady = fetch("data/airports.json?v=23").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
 /* Which places lend this one their days, most used first. */
 async function drawBorrow() {
   await airReady; const c = city, sum = {}; numbers.near.flat().forEach(([id, w]) => { const k = id.split("-")[0]; sum[k] = (sum[k] || 0) + w; });
@@ -856,7 +856,7 @@ function drawReport() { const m = city && MINE.find(x => x.row.key === city.key)
 const opened = f => (/\.gz$/i.test(f.name) ? new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text() : f.text());
 /* A real file to try: five years of hourly readings from Geraldton Airport. */
 async function trySample() {
-  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=22"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
+  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=23"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
   $("stname").value = "Geraldton sample"; $("stlat").value = "-28.80"; $("stlon").value = "114.70"; for (const k of ["stclock", "stunit", "stwind"]) $(k).value = ""; makeStation(text);
 }
 async function makeStation(sample) {
@@ -880,24 +880,37 @@ async function madeStation(m) {
   addMine(s); const saved = keepMine(); $("stnote").textContent = `${q.name} is ready. ${saved ? "It stays in this browser until you remove it." : "This browser won’t keep it, so save it as a file if you want it again."}`; await setCity(q.key); $("minebox").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 /* ---- a place from typed monthly temperatures and plain clues ---- */
-function readTold() { const F = $("teunit").value === "F", t = id => Station.typed($(id).value).map(v => (F ? +((v - 32) / 1.8).toFixed(2) : v)); return { means: $("tewhat").value === "mean", a: t("tehigh"), b: t("telow"), F }; }
+const boxes = id => [...$(id).children].map(l => l.lastElementChild);
+/* Twelve boxes, one a month. A row pasted into one fills it and the ones after it; Enter moves on. */
+function monthBoxes(id, what) {
+  const apple = /iP(hone|ad|od)/.test(navigator.userAgent);   // the iPhone's number pad has no minus sign
+  $(id).innerHTML = MON.map(m => `<label>${m}<input inputmode="${apple ? "text" : "decimal"}" autocomplete="off" enterkeyhint="next" aria-label="${what}, ${m}"></label>`).join(""); const B = boxes(id);
+  B.forEach((b, i) => {
+    b.oninput = showTold; b.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const all = boxes("tehigh").concat($("telowbox").hidden ? [] : boxes("telow")); (all[all.indexOf(b) + 1] || $("tehot")).focus(); } };
+    b.onpaste = e => { const v = Station.typed((e.clipboardData || window.clipboardData).getData("text")); if (v.length < 2) return; e.preventDefault(); fillBoxes(id, v, i); showTold(); };
+  });
+}
+/* A row copied from a table can carry the yearly figure at the end, which is left out. */
+const fillBoxes = (id, v, from = 0) => boxes(id).forEach((b, i) => { if (i >= from && i - from < v.length) b.value = v[i - from]; });
+function readTold() { const F = $("teunit").value === "F", one = b => { const v = Station.typed(b.value); return v.length === 1 ? (F ? +((v[0] - 32) / 1.8).toFixed(2) : v[0]) : NaN; }, means = $("tewhat").value === "mean"; return { means, a: boxes("tehigh").map(one), b: boxes("telow").map(one), F }; }
 function showTold() {
-  const q = readTold(), ok = q.a.length === 12 && (q.means || q.b.length === 12), svg = $("techart"); $("telowbox").hidden = q.means; $("tehighname").textContent = q.means ? "Average temperature, January to December" : "Average highs, January to December"; svg.toggleAttribute("hidden", !ok);
-  const n = (v, w) => `${v.length} of 12 ${w}`; $("tecount").textContent = q.a.length || q.b.length ? (ok ? "All read. Check that the chart looks right." : `Read so far: ${q.means ? n(q.a, "averages") : n(q.a, "highs") + " and " + n(q.b, "lows")}.`) : ""; if (!ok) return;
+  const q = readTold(), full = v => v.every(Number.isFinite), ok = full(q.a) && (q.means || full(q.b)), svg = $("techart"), n = v => v.filter(Number.isFinite).length; $("telowbox").hidden = q.means; $("tehighname").textContent = q.means ? "Average temperatures" : "Average highs"; svg.toggleAttribute("hidden", !ok);
+  for (const id of ["tehigh", "telow"]) for (const b of boxes(id)) b.classList.toggle("bad", !!b.value.trim() && Station.typed(b.value).length !== 1 && b.value.trim() !== "-");
+  const done = n(q.a) + (q.means ? 0 : n(q.b)), all12 = q.means ? 12 : 24; $("tecount").textContent = ok ? "All filled in. Check that the chart looks right." : done ? `${done} of ${all12} filled in.` : ""; if (!ok) return;
   const all = q.means ? q.a : q.a.concat(q.b), lo = Math.floor(Math.min(...all) - 2), hi = Math.ceil(Math.max(...all) + 2), f = frame(svg, 0, 12, lo, hi), P = v => v.map((x, i) => [f.X(i + 0.5), f.Y(x)]);
   svg.innerHTML = f.s + line(P(q.a), q.means ? "var(--ink)" : "var(--hot)", 2.5) + (q.means ? "" : line(P(q.b), "var(--cool)", 2.5)) + "JFMAMJJASOND".split("").map((t, i) => `<text x="${f.X(i + 0.5)}" y="${f.base}" text-anchor="middle">${t}</text>`).join("");
 }
 /* A real town with no airport here. Bureau of Meteorology station 009617, 1998 to 2026. */
 function tryTold() {
   const v = { tename: "Bridgetown", telat: "-33.95", telon: "116.13", tewhat: "both", teunit: "C", teyears: "2001-2025", tehigh: "30.0 29.8 27.4 23.3 19.7 16.7 15.8 16.5 17.9 20.5 24.4 27.9", telow: "13.1 13.5 12.2 9.2 6.7 5.4 4.8 5.2 6.0 7.2 9.4 11.2", terain: "727", tehotdays: "", teover: "35", tewind: "", tebreeze: "", tesudden: "", tehot: "", tecold: "" };
-  for (const k in v) $(k).value = v[k]; showTold(); makeTold();
+  for (const k in v) if (k === "tehigh" || k === "telow") fillBoxes(k, Station.typed(v[k])); else $(k).value = v[k]; showTold(); makeTold();
 }
 async function makeTold() {
   const say = t => ($("tenote").textContent = t), degrees = (t, back) => { t = t.trim().replace(/[−–]/g, "-"); const v = parseFloat(t); return back.test(t) ? -Math.abs(v) : v; }; if (making) return;
   const pair = $("telat").value.replace(/[−–]/g, "-").match(/^\s*(-?[\d.]+)[°\s]*([ns]?)\w*\s*[,;\s]\s*(-?[\d.]+)[°\s]*([ew]?)\w*\s*$/i); if (pair && !$("telon").value.trim()) { $("telat").value = pair[1] + pair[2]; $("telon").value = pair[3] + pair[4]; }
   const lat = degrees($("telat").value, /s(outh)?$/i), lon = degrees($("telon").value, /w(est)?$/i), q = readTold(), one = id => { const v = Station.typed($(id).value)[0]; return v === undefined ? undefined : q.F ? (v - 32) / 1.8 : v; };
   if (!(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180) || !$("telat").value.trim()) return say("Type the latitude and longitude, such as −33.95 and 116.13. South and west are negative.");
-  if (q.a.length !== 12 || !q.means && q.b.length !== 12) return say(`Twelve numbers are needed in each box, January to December. ${q.a.length !== 12 ? `The first box has ${q.a.length}.` : `The lows box has ${q.b.length}.`}`);
+  const gap = v => v.findIndex(x => !Number.isFinite(x)), g = gap(q.a), h = q.means ? -1 : gap(q.b); if (g >= 0 || h >= 0) { const b = g >= 0 ? boxes("tehigh")[g] : boxes("telow")[h]; b.focus(); return say(`Fill in the ${q.means ? "average" : g >= 0 ? "high" : "low"} for ${MON[g >= 0 ? g : h]}.`); }
   if (!q.means && q.a.some((v, m) => v <= q.b[m])) return say(`The low for ${MON[q.a.findIndex((v, m) => v <= q.b[m])]} is as warm as the high. Check the two boxes.`);
   if (q.a.concat(q.means ? [] : q.b).some(v => v < -75 || v > 52)) return say("Those temperatures are outside anything on Earth. Check whether they are in °C or °F.");
   const want = { lat, lon, clue: {} }, hot = one("tehot"), cold = one("tecold"), rain = Station.typed($("terain").value.replace(/,(?=\d{3})/g, ""))[0]; if (q.means) want.mean = q.a; else { want.max = q.a; want.min = q.b; }
@@ -925,7 +938,7 @@ async function hand(name, text, type) {
     else { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   } catch (e) { $("msg").textContent = "The file was not saved."; }
 }
-const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=22` : `data/city/${key}.json?v=22`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
+const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=23` : `data/city/${key}.json?v=23`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
 async function setCity(key, keep) {
   if (!rowOf(key)) await airReady; if (!rowOf(key)) { key = "singapore"; keep = null; }
   wanted = key; $("city").value = rowOf(key).air ? "" : key; let next;
@@ -960,10 +973,10 @@ function startExpert() {
 }
 
 async function start() {
-  [D, G] = await Promise.all(["data/cities.json?v=22", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  [D, G] = await Promise.all(["data/cities.json?v=23", "data/gmst.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
   const regions = [...new Set(D.cities.map(c => c.region))].sort();
   $("city").innerHTML = regions.map(g => `<optgroup label="${esc(g)}">${D.cities.filter(c => c.region === g).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}, ${esc(c.country)}</option>`).join("")}</optgroup>`).join("").replaceAll(">Singapore, Singapore<", ">Singapore<").replaceAll(">Kuwait City, Kuwait<", ">Kuwait City<");
-  ALL = D.cities.slice(); try { for (const s of JSON.parse(localStorage.getItem("stations") || "[]")) try { addMine(checked(s)); } catch (e) {} } catch (e) {} $("stgo").onclick = () => makeStation(); $("sttry").onclick = trySample; $("way-tell").onclick = () => ownWay("tell"); $("way-file").onclick = () => ownWay("file"); $("tego").onclick = makeTold; $("tetry").onclick = tryTold; for (const k of ["tehigh", "telow", "tewhat", "teunit"]) $(k).oninput = showTold; $("minesave").onclick = saveMine; $("minedrop").onclick = dropMine; $("mine").onclick = e => { const b = e.target.closest("button"); if (b) setCity(b.dataset.c); };
+  ALL = D.cities.slice(); try { for (const s of JSON.parse(localStorage.getItem("stations") || "[]")) try { addMine(checked(s)); } catch (e) {} } catch (e) {} $("stgo").onclick = () => makeStation(); $("sttry").onclick = trySample; $("way-tell").onclick = () => ownWay("tell"); $("way-file").onclick = () => ownWay("file"); $("tego").onclick = makeTold; $("tetry").onclick = tryTold; monthBoxes("tehigh", "Average high"); monthBoxes("telow", "Average low"); for (const k of ["tewhat", "teunit"]) $(k).oninput = showTold; $("minesave").onclick = saveMine; $("minedrop").onclick = dropMine; $("mine").onclick = e => { const b = e.target.closest("button"); if (b) setCity(b.dataset.c); };
   $("city").insertAdjacentHTML("afterbegin", `<option value="" disabled hidden>Main cities</option>`);
   airReady.then(() => { const near = c => D.cities.some(d => Math.abs(d.lat - c.lat) < 0.03 && Math.abs(d.lon - c.lon) < 0.03); AIR = AIR.filter(c => !near(c)); ALL = D.cities.concat(AIR, MINE.map(m => m.row)); $("count").textContent = ALL.length.toLocaleString("en-AU"); if (land) drawMap(); if (document.activeElement === $("find")) search(); });
   $("mixmonths").innerHTML = $("months").innerHTML = MON.map(m => `<span>${innerWidth < 480 ? m[0] : m}</span>`).join("");
