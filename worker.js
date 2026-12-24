@@ -1,11 +1,11 @@
 /* Runs the model off the main thread so the page stays responsive. */
-importScripts("engine.js?v=35", "station.js?v=35", "life.js?v=35");
+importScripts("engine.js?v=36", "station.js?v=36", "life.js?v=36");
 let shape = null, ready = null, readyFor = "";
 
 /* Each place borrows from about 96 real months elsewhere. Fetch only those, and keep them for the next place that needs them. */
 const months = new Map();
 /* The place's own remembered wind days, for directions. A place without any still runs, with no direction shown. */
-async function turns(key) { if (key.startsWith("my-")) key = key.split("-")[1];   /* an uploaded station uses the nearest place's */ try { const r = await fetch("data/wind/" + key + ".bin?v=35"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
+async function turns(key) { if (key.startsWith("my-")) key = key.split("-")[1];   /* an uploaded station uses the nearest place's */ try { const r = await fetch("data/wind/" + key + ".bin?v=36"); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; } catch (e) { return null; } }
 async function borrow(numbers, key) {
   const ids = [...new Set(numbers.near.flat().map(x => x[0]))], missing = ids.filter(id => !months.has(id)); let done = 0;
   await Promise.all(missing.map(async id => {
@@ -91,19 +91,53 @@ function future(q) {
   return out;
 }
 
-/* The months of one season in several climates, 120 times over, for the season-ahead report. The same run of weather is used in each climate, so they can be compared. */
+/* The season-ahead report needs a lot of weather, so it is made in ten batches, shared between several workers. Each batch has its own weather numbers,
+ * so the answer is the same however many workers there are. */
+const SEASONS = 120, BIT = 30, KEYS = ["hi", "lo", "top", "low", "rain", "soak", "h25", "h30", "h35", "h40", "frost", "warm"];
+
+/* The months of one season in several climates, 30 times over. The same run of weather is used in each climate, so they can be compared. */
+function seasonDays(ready, q, b) {
+  const out = q.changes.map(() => Object.fromEntries(KEYS.map(k => [k, new Array(BIT).fill(k === "top" ? -99 : k === "low" ? 99 : 0)]))), LEN = seasonLength(q), daily = [1, 2].map(() => ({ hi: new Float32Array(BIT * LEN), lo: new Float32Array(BIT * LEN), rain: new Float32Array(BIT * LEN) }));   // the last two climates are also kept day by day
+  const r = Engine.simulate(ready, { year: q.year, years: BIT, seed: 4100 + b, climates: q.changes });
+  r.climates.forEach((c, i) => { const o = out[i], n = new Array(BIT).fill(0), D = daily[i - 1];
+    for (let d = 0; d < r.days; d++) { if (!q.months.includes(r.month[d])) continue; const y = r.year[d], a = c.hi[d], l = c.lo[d], w = c.rain[d]; if (D && n[y] < LEN) { const j = y * LEN + n[y]; D.hi[j] = a; D.lo[j] = l; D.rain[j] = w; } n[y]++; o.hi[y] += a; o.lo[y] += l; o.rain[y] += w; if (a > o.top[y]) o.top[y] = a; if (l < o.low[y]) o.low[y] = l; if (w > o.soak[y]) o.soak[y] = w; for (const t of [25, 30, 35, 40]) if (a >= t) o["h" + t][y]++; if (l <= 0) o.frost[y]++; if (l > 20) o.warm[y]++; }
+    n.forEach((v, y) => { o.hi[y] /= v; o.lo[y] /= v; }); });
+  return { climates: out, daily };
+}
+const seasonLength = q => q.months.reduce((t, m) => t + new Date(Date.UTC(q.year, m + 1, 0)).getUTCDate(), 0);
+/* What it means for people: 20 seasons of one climate, with humidity, wind and sun for every half hour. */
+function seasonLife(ready, q, c, b) {
+  const r = Engine.simulate(ready, Object.assign({ year: q.year, years: 20, seed: 6100 + b }, q.changes[c])); if (!r.humidity) return null;
+  r.years = 20; return Life.measure(r, { lat: q.lat, year: q.year, months: q.months, mild: [12, 28] });
+}
+const seasonPart = (ready, q, [kind, b, c]) => (kind === "days" ? seasonDays(ready, q, b) : seasonLife(ready, q, c, b));
+
+/* Extra workers, started with the page (they cannot start while this one is busy) and kept. A worker that fails is dropped, and its batches are made here instead. */
+let crew = null, share = 0;
+function hire() {
+  if (crew) return crew; crew = [];
+  try { for (let i = 1; i < Math.min(6, navigator.hardwareConcurrency || 2); i++) crew.push(new Worker("worker.js?v=36")); } catch (e) { /* no workers inside workers here: this one does it all */ }
+  return crew;
+}
+function handOut(w, ready, q, jobs) {
+  const id = ++share;
+  return new Promise(ok => {
+    const end = parts => { w.onmessage = w.onerror = w.onmessageerror = null; if (!parts) { w.terminate(); crew = crew.filter(o => o !== w); } ok(parts || jobs.map(() => undefined)); };
+    w.onmessage = e => { if (e.data.id === id) end(e.data.type === "parts" ? e.data.parts : null); }; w.onerror = e => { if (e.preventDefault) e.preventDefault(); end(null); }; w.onmessageerror = () => end(null);
+    try { w.postMessage({ type: "parts", id, ready, q, jobs }); } catch (e) { end(null); }
+  });
+}
 async function season(q) {
-  const N = 120, BIT = 30, KEYS = ["hi", "lo", "top", "low", "rain", "soak", "h25", "h30", "h35", "h40", "frost", "warm"], out = q.changes.map(() => Object.fromEntries(KEYS.map(k => [k, new Array(N).fill(k === "top" ? -99 : k === "low" ? 99 : 0)]))), LEN = q.months.reduce((t, m) => t + new Date(Date.UTC(q.year, m + 1, 0)).getUTCDate(), 0), daily = [1, 2].map(() => ({ hi: new Float32Array(N * LEN), lo: new Float32Array(N * LEN), rain: new Float32Array(N * LEN) }));   // the last two climates are also kept day by day
-  for (let b = 0; b < N / BIT; b++) {
-    const r = Engine.simulate(ready, { year: q.year, years: BIT, seed: 4100 + b, climates: q.changes });
-    r.climates.forEach((c, i) => { const o = out[i], n = new Array(BIT).fill(0), D = daily[i - 1];
-      for (let d = 0; d < r.days; d++) { if (!q.months.includes(r.month[d])) continue; const y = b * BIT + r.year[d], a = c.hi[d], l = c.lo[d], w = c.rain[d]; if (D && n[r.year[d]] < LEN) { const j = y * LEN + n[r.year[d]]; D.hi[j] = a; D.lo[j] = l; D.rain[j] = w; } n[r.year[d]]++; o.hi[y] += a; o.lo[y] += l; o.rain[y] += w; if (a > o.top[y]) o.top[y] = a; if (l < o.low[y]) o.low[y] = l; if (w > o.soak[y]) o.soak[y] = w; for (const t of [25, 30, 35, 40]) if (a >= t) o["h" + t][y]++; if (l <= 0) o.frost[y]++; if (l > 20) o.warm[y]++; }
-      n.forEach((v, y) => { o.hi[b * BIT + y] /= v; o.lo[b * BIT + y] /= v; }); });
-    await new Promise(ok => setTimeout(ok, 0));
-  }
-  // what it means for people: today's climate and the season ahead again, 60 seasons each, with humidity, wind and sun for every half hour
-  const life = []; for (const c of q.changes.slice(1)) { const L = []; for (let b = 0; b < 3; b++) { const r = Engine.simulate(ready, Object.assign({ year: q.year, years: 20, seed: 6100 + b }, c)); if (!r.humidity) break; r.years = 20; L.push(Life.measure(r, { lat: q.lat, year: q.year, months: q.months, mild: [12, 28] })); await new Promise(ok => setTimeout(ok, 0)); } if (L.length) life.push(Life.join(L)); }
-  return { climates: out, daily: { len: LEN, sets: daily }, life: life.length === 2 ? life : null };
+  const jobs = [0, 1, 2, 3].map(b => ["days", b]).concat([1, 2].flatMap(c => [0, 1, 2].map(b => ["life", b, c]))), team = hire(), piles = Array.from({ length: team.length + 1 }, () => []);
+  jobs.forEach((_, i) => piles[i % piles.length].push(i));
+  const parts = [], others = team.map((w, k) => handOut(w, ready, q, piles[k].map(i => jobs[i])).then(got => got.forEach((p, j) => (parts[piles[k][j]] = p))));
+  for (const i of piles[team.length]) { parts[i] = seasonPart(ready, q, jobs[i]); await new Promise(ok => setTimeout(ok, 0)); }
+  await Promise.all(others);
+  for (let i = 0; i < jobs.length; i++) if (parts[i] === undefined) { parts[i] = seasonPart(ready, q, jobs[i]); await new Promise(ok => setTimeout(ok, 0)); }
+  // put the batches back together, in order
+  const days = parts.slice(0, 4), LEN = seasonLength(q), climates = q.changes.map((_, i) => Object.fromEntries(KEYS.map(k => [k, days.flatMap(p => p.climates[i][k])])));
+  const sets = [0, 1].map(i => Object.fromEntries(["hi", "lo", "rain"].map(k => { const v = new Float32Array(SEASONS * LEN); days.forEach((p, b) => v.set(p.daily[i][k], b * BIT * LEN)); return [k, v]; })));
+  const life = [parts.slice(4, 7), parts.slice(7, 10)]; return { climates, daily: { len: LEN, sets }, life: life.flat().every(Boolean) ? life.map(L => Life.join(L)) : null };
 }
 
 /* Turn an uploaded file into a place. Nothing is sent anywhere: only the lenders' days are fetched. */
@@ -113,7 +147,7 @@ async function station(q) {
   const F = Station.read(Station.join(q.texts), { unit: q.unit, windUnit: q.windUnit }), due = q.base.numbers.peak + q.noon - 12, C = Station.clock(F, q.zone, due, q.clock), hm = h => { const m = Math.round(h * 2) * 30 % 1440; return `${(m / 60 | 0) % 12 || 12}${m % 60 ? ":30" : ""} ${m < 720 ? "am" : "pm"}`; };
   if (C.odd) throw new Error(`Something is off with the times. The warmest part of the day comes out at about ${hm(C.at)}, but it should be near ${hm(due)}. Check the longitude, or choose whether the times are local or UTC.`);
   say("Filling small gaps…", 0.05); const G = Station.grid(F, C.offset); say("Measuring the climate…", 0.08); const M = Station.measure(G, q.lat, q.noon, shape); if (M.years < 0.9) throw new Error(`The file has only ${M.full} complete days. At least 330 are needed, spread over the whole year.`);
-  lenders ||= await fetch("data/lenders.json?v=35").then(r => r.json()); const B = await Station.build(M, q.base, lenders, n => borrow(n, q.key), s => say(s < 0.3 ? "Finding places that lend it days…" : s < 0.85 ? "Learning how suddenly its weather changes…" : "Doing a practice run…", s));
+  lenders ||= await fetch("data/lenders.json?v=36").then(r => r.json()); const B = await Station.build(M, q.base, lenders, n => borrow(n, q.key), s => say(s < 0.3 ? "Finding places that lend it days…" : s < 0.85 ? "Learning how suddenly its weather changes…" : "Doing a practice run…", s));
   let bars = q.base.wind.real; if (B.got.includes("windk")) { bars = bars.map(() => 0); for (const v of M.wind) { const k = v / 0.5144, i = k < 1.5 ? 0 : Math.floor((k - 1.5) / 2) + 1; if (i < bars.length) bars[i]++; } bars = bars.map(v => +(v / M.wind.length).toFixed(4)); }
   const made = Engine.simulate(Engine.prepare(await borrow(B.numbers, q.key), B.numbers, null, B.trim), { year: 2001, years: 5, seed: 3 }).wind, bins = bars.map(() => 0); for (const v of made) { const k = v / 0.5144, i = k < 1.5 ? 0 : Math.floor((k - 1.5) / 2) + 1; if (i < bins.length) bins[i]++; }
   // the Weibull curve closest to those bars
@@ -124,7 +158,7 @@ async function station(q) {
 
 /* Makes a place from typed monthly temperatures. The rest is borrowed from the four places that suit it best. */
 async function describe(q) {
-  const say = (text, share) => postMessage({ type: "making", text, share }), want = q.want, get = async f => { const r = await fetch(f + "?v=35"); if (!r.ok) throw new Error("The page could not load what it needs. Check the connection and try again."); return r.json(); };
+  const say = (text, share) => postMessage({ type: "making", text, share }), want = q.want, get = async f => { const r = await fetch(f + "?v=36"); if (!r.ok) throw new Error("The page could not load what it needs. Check the connection and try again."); return r.json(); };
   say("Looking for places like it…", 0.05); const places = (await get("data/borrow.json")).map(([key, lat, lon, cover, clue, ...t]) => ({ key, lat, lon, cover, clue: { wind: +clue[0], breeze: +clue[1], sudden: +clue[2] }, max: t.slice(0, 12).map(v => v / 10), min: t.slice(12).map(v => v / 10) }));
   const list = want.mean ? Station.fromMeans(want, places) : Station.helpers(want, places), files = await Promise.all(list.map(h => get(`data/${q.cities.includes(h.key) ? "city" : "air"}/${h.key}.json`)));
   if (want.yearly) { const r = Array.from({ length: 12 }, (_, m) => files.reduce((t, f, i) => t + f.numbers.rain[m] * list[i].share, 0)), all = r.reduce((a, b) => a + b, 0); want.rain = r.map(v => (all > 1 ? v * want.yearly / all : want.yearly / 12)); }
@@ -189,7 +223,8 @@ let queue = Promise.resolve();
 onmessage = e => { if (e.data.type === "many") newest = e.data.id; queue = queue.then(() => answer(e.data)); };   // one job at a time
 async function answer(q) {
   try {
-    if (q.type === "load") { shape = await fetch("data/shape.json?v=35").then(r => r.json()); postMessage({ type: "loaded" }); return; }
+    if (q.type === "load") { hire(); shape = await fetch("data/shape.json?v=36").then(r => r.json()); postMessage({ type: "loaded" }); return; }
+    if (q.type === "parts") { postMessage({ type: "parts", id: q.id, parts: q.jobs.map(j => seasonPart(q.ready, q.q, j)) }); return; }
     if (q.type === "describe") { try { await describe(q); } catch (e) { postMessage({ type: "unmade", message: String(e.message || e) }); } return; }
     if (q.type === "station") { try { await station(q); } catch (e) { postMessage({ type: "unmade", message: String(e.message || e) }); } return; }
     const id = JSON.stringify([q.key, q.numbers]);
