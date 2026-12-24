@@ -184,7 +184,7 @@ The What if tab has one setting that follows official outlooks, read on 24 Decem
 
 Forecast centres differ. The [IRI at Columbia](https://forecast.ccsr.columbia.edu/forecasts/enso/forecast) expects a warmer Pacific later in 2027 than NOAA does.
 
-**Mixing the two.** A month's temperature lean is part seasonal forecast and part what past El Niños did there. The forecast's share is 65% for January to March, 50% for April to June and 35% for July to September near the equator (within 20° of latitude). It is 25%, 50% and 30% beyond 27°, with a smooth change between. Usual warming is taken off the forecast first, so it is not counted twice. Rain, and October to December, use past El Niños only.
+**Mixing the two.** A month's temperature lean is part seasonal forecast and part what past El Niños did there. The forecast's share is 65% for January to March, 50% for April to June and 35% for July to September near the equator (within 20° of latitude). It is 25%, 50% and 30% beyond 27°, with a smooth change between. Usual warming is taken off the forecast first, so it is not counted twice. Beyond 27°, the whole lean for January to March is then halved, because the test on whole seasons below showed it was about twice too big. Rain, and October to December, use past El Niños only.
 
 **Test of the seasonal forecasts.** `build/seas_check.py` compared December forecasts for 2019 to 2026 with real monthly averages from GHCN-Daily stations, one station for each 2.5° box so that crowded countries do not dominate. Each year was compared with the other seven. Typical miss (root mean square) in a month's average temperature, °C:
 
@@ -200,6 +200,24 @@ Forecast centres differ. The [IRI at Columbia](https://forecast.ccsr.columbia.ed
 The shares were chosen on these same eight years, so the true gain is probably a little smaller. For rain (518 boxes) the forecasts gave no clear gain, so they are not used. Eight years is a short test, and one model is weaker than the many-model averages that forecast centres use.
 
 **The El Niño links alone.** `build/after_elnino.py` tried the El Niño part on 2024, the year after the last strong El Niño and later than the years used for the fit (1959 to 2022). It used what the Pacific really did in 2024, so a true forecast would do a little worse. Across the airports with enough data for 2024, the correlation with each month's real temperature was only 0.22. Where the push was above 0.3 °C, the typical miss fell from 2.27 to 2.14 °C and the direction was right 63% of the time. So it leans the odds a little. It is not a forecast of any day, week or month.
+
+### The season-ahead report
+
+Future tab, "Season ahead" (`season.js`). It covers January to March 2027 for any place, on the page and as a PDF made in the browser with [jsPDF](https://github.com/MrRio/jsPDF).
+
+**How it works.** The worker makes 120 seasons in three climates with the same run of weather: 1991 to 2020, today, and the season ahead, which uses the best guess above. The chance of a warmer season is how far the season ahead sits above the 1991 to 2020 average, measured against the usual spread from year to year, on a bell curve. Rain works the same way, on cube roots. Chances are rounded to 5% and never given as more than "over 90%". The three-month words from official forecasters are typed into `data/official.json`, with dates and links, and don't affect the numbers.
+
+**Spread.** At 152 places with long records, January to March averages vary 1.03 times as much in the made-up weather as in real years. Rain totals vary only 0.77 times as much, so the report spreads them out by 1.3 (`build/season_spread.py`).
+
+**Do the chances come true?**
+
+- *Warming alone.* For 2016 to 2024 the model gives a 65% average chance of beating the 1991 to 2020 average at 130 of those places. It really happened 71% of the time.
+- *Seasonal lean, near the equator.* In 2019 to 2026, January to March chances averaging 65% came true 72% of the time, and those averaging 74% came true 75% of the time (`build/season_check.py`, using December forecasts, each year against the others).
+- *Seasonal lean, elsewhere.* Chances averaging 64% came true only 55% of the time. The best scaling was 0.43, so the lean is halved.
+- *April to June.* Fair everywhere: chances averaging 64% came true 61% of the time beyond the tropics.
+- *Rain, January to March.* Strong leans were rare. Outside the tropics, 54 chances averaging 63% came true 76% of the time. In the tropics, 51 chances averaging 64% came true 71% of the time. Neighbouring places share the same weather, so these are fewer independent tests than they look.
+
+**Limits.** One forecast model, eight test years, and only one strong El Niño among them. The check of the seasonal lean used recent years as its yardstick, not 1991 to 2020. The report disappears from the page after 31 March 2027 unless `data/official.json`, `data/outlook.json` and the date in `app.js` are refreshed.
 
 ## How freak was that?
 

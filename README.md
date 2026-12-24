@@ -108,6 +108,8 @@ Wind directions get a final correction (added in v21): `build/roses.py` works ou
 
 **Weather mixer.** The What if tab stacks nudges, scenes and climate cycles onto the chosen year, using the same dials as its Every dial page. Scenes such as Heatwave year also pick the most extreme of 40 possible years. The place a mix “feels like” is the closest match on 12 months of highs, lows and rain. Mixes are imaginary and are not projections.
 
+**Season ahead.** `season.js` writes a report for January to March 2027 at any place, and saves it as a PDF with a copy of jsPDF (MIT licence) in `pdf/`. The report's font is a cut-down, renamed copy of Source Sans 3 (SIL Open Font License). Official outlooks are typed into `data/official.json`. `build/season_check.py` tests the chances on 2019 to 2026, and `build/season_spread.js` with `build/season_spread.py` checks the spread between seasons.
+
 **Best guess for 2027.** A separate What if page follows the official El Niño and world temperature outlooks read on 24 December 2026, and NOAA’s CFSv2 seasonal temperature forecasts for each place (`data/outlook.json`). See MODEL.md for the numbers, sources and a check on 2024.
 
 **How freak was that?** On the Climate tab. Pick a hot spell, cold spell or big rain, and see its odds in the climate of 1951 to 1980, now and in 2050. MODEL.md has the method and the test.

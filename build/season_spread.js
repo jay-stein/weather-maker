@@ -1,0 +1,6 @@
+// Season averages (January to March) this model makes at places with long real records, for season_spread.py: the climate of 1991-2020 and of 2020. usage: node season_spread.js SITE KEYS.json OUT part parts
+const fs=require('fs'),path=require('path'),[,,SITE,KEYS,O,I,P]=process.argv,S=path.resolve(SITE)+'/data/',E=require(path.resolve(SITE,'engine.js')),F=require(path.resolve(SITE,'freak.js')),J=f=>JSON.parse(fs.readFileSync(f)),shape=J(S+'shape.json'),load=i=>(q=>q.buffer.slice(q.byteOffset,q.byteOffset+q.length))(fs.readFileSync(S+'days/'+i+'.bin')),W={};
+J(KEYS).filter((_,i)=>i%P==I).forEach(k=>{const c=J((fs.existsSync(S+'air/'+k+'.json')?S+'air/':S+'city/')+k+'.json'),n=c.numbers,ids=[...new Set(n.near.flat().map(x=>x[0]))],p=E.prepare(E.gather(Object.fromEntries(ids.map(i=>[i,load(i)])),shape),n,null,c.trim);
+ const cl=[F.climate(E,c,n,F.past(c,1991,2020)),F.climate(E,c,n,F.past(c,2016,2024))],N=60,x=E.simulate(p,{year:2027,years:N,seed:4100,climates:cl});
+ W[k]=x.climates.map(d=>{const t=Array(N).fill(0),r=Array(N).fill(0),q=Array(N).fill(0);for(let i=0;i<x.days;i++)if(x.month[i]<3){const y=x.year[i];t[y]+=(d.hi[i]+d.lo[i])/2;r[y]+=d.rain[i];q[y]++}return {t:t.map((v,i)=>+(v/q[i]).toFixed(3)),r:r.map(v=>+v.toFixed(1))}})});
+fs.writeFileSync(O+'.'+I,JSON.stringify(W));
