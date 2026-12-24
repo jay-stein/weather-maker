@@ -201,6 +201,52 @@ The shares were chosen on these same eight years, so the true gain is probably a
 
 **The El Niño links alone.** `build/after_elnino.py` tried the El Niño part on 2024, the year after the last strong El Niño and later than the years used for the fit (1959 to 2022). It used what the Pacific really did in 2024, so a true forecast would do a little worse. Across the airports with enough data for 2024, the correlation with each month's real temperature was only 0.22. Where the push was above 0.3 °C, the typical miss fell from 2.27 to 2.14 °C and the direction was right 63% of the time. So it leans the odds a little. It is not a forecast of any day, week or month.
 
+## How freak was that?
+
+The page gives the odds of an event in any one year, in the climate of 1951 to 1980, now, and in 2050 (`freak.js`; numbers from `build/freak_years.py` and `build/freak_bake.py`).
+
+**Events.** A run of 1, 2, 3, 4, 5 or 7 days at or above a temperature, the same for nights at or below one, or a rain total over that many days.
+
+**Why not count simulated years?** That was tried first. Against 155 long records, the simulated weather made single hot days about 1.8 times too rare at the 1 in 50 level and three-day hot spells about 4 times too rare. So the odds are anchored to real records instead.
+
+**The curve.** The most extreme value of each year follows a generalised extreme value curve with three numbers:
+
+- *Average*: from the place's own record, 1950 to 2025, once the warming is taken out.
+- *Spread* (second L-moment): for heat and rain, half from its own record and half from others within a few hundred kilometres. For cold, 80% its own.
+- *Shape*: one worldwide number for each kind and length of event. For heat and rain it is lowered by 0.03, because short records make rare events look a little too rare.
+
+**Moving it with the climate.** Each kind of extreme has its own speed. Averaged over the world's long records, for each degree a place warmed since 1950:
+
+| Kind | Change |
+|---|---|
+| Hottest day, or hot spell, of the year | about +0.8 °C |
+| Coldest night, or cold spell, of the year | about +1.75 °C |
+| Wettest day or days | about +5.5% for each degree the *world* warmed |
+
+Heat and cold use the records near each place, pulled towards these averages where there are few. Hot extremes warmed fastest in western Europe and slowest in the United States. From now to 2050 the climate models take over: the hottest (or coldest) month's warming and its change in spread, on the emissions path chosen on the Future tab.
+
+**The range** is the middle 90% of 400 tries that allow for a short record, an uncertain shape and an uncertain speed of warming (25%). It does not cover everything that could be wrong.
+
+**Places without a long record nearby** use this model's own simulated years, moved by their usual gap from real records. They are much rougher, and the page says so.
+
+**Test on hidden years** (`build/freak_test.py`). Curves were fitted on odd years and judged on even years, then the other way round. The table shows how often events really happened, divided by how often they should have. 1.00 is perfect. Each 4° box counts once.
+
+| Event | 1 in 5 | 1 in 10 | 1 in 20 | 1 in 50 | 1 in 100 |
+|---|---|---|---|---|---|
+| Hottest day (1,681 records) | 0.99 | 0.96 | 0.96 | 0.98 | 1.03 |
+| 3 hot days | 0.98 | 0.96 | 0.98 | 1.00 | 1.10 |
+| 7 hot days | 0.97 | 0.93 | 0.96 | 1.06 | 1.25 |
+| Coldest night (1,655) | 0.95 | 0.91 | 0.91 | 1.00 | 1.19 |
+| 3 cold nights | 0.95 | 0.91 | 0.94 | 1.02 | 1.21 |
+| Wettest day (1,926) | 1.07 | 1.10 | 1.13 | 1.14 | 1.10 |
+| Wettest 3 days | 1.07 | 1.12 | 1.14 | 1.13 | 1.14 |
+
+Since 1995 the coldest nights came a little less often than claimed (about 0.75 times at 1 in 20 and rarer).
+
+**Against a published study.** For Portland's 46.7 °C in June 2021 this gives about 1 in 4,000 in that year's climate, shown as rarer than 1 in 1,000. [World Weather Attribution](https://www.worldweatherattribution.org/wp-content/uploads/NW-US-extreme-heat-2021-scientific-report-WWA.pdf) gave about 1 in 700 for the airport, with a lower bound of 1 in 70. Their fit is a separate piece of work with different choices.
+
+**Not covered:** tropical cyclones as such, tornadoes, bursts shorter than a day, and events over a region rather than at one place.
+
 ## Expert mode
 
 Expert mode runs the same model many times and hands over numbers (`expert.js`, and `many` and `whole` in `worker.js`).

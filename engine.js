@@ -245,6 +245,7 @@
    *   burst                 for each month, how to stretch big rain days against small ones (from changes())
    *   lean                  above 0, borrow more often from wet days; below 0, from dry ones
    *   sun, wind             multiply the clearness of the sky and the wind speed
+   *   climates              a list of such changes: gives only each day's high, low and rain in each, quickly (see extremes())
    *   storm                 above 0, more thunder; below 0, less (each 1 is roughly twice as many storm days)
    *   humid                 shift of relative humidity (about 25 points per 1 at middling humidity)}
    * Returns {days, rows, values (deg C), and if the library has weather: humidity (%), rain (mm in the
@@ -263,8 +264,10 @@
       const [loudMax, loudMin] = ready.loud || [one, one]; loud.push(plans.map((_, m) => loudMin[m] + top[m] * (loudMax[m] - loudMin[m]) - 1));
       spread0.push(plans.map(p => p.spread[h])); spread.push(plans.map((p, m) => p.spread[h] * (swellMin[m] + top[m] * (swellMax[m] - swellMin[m]))));
     }
+    const kept = o.climates && { z: new Float32Array(0), slow: null };
     const start = Date.UTC(o.year, 0, 1), days = Math.round((Date.UTC(o.year + o.years, 0, 1) - start) / 864e5), warm = 20, total = days + warm + 2;
     const out = new Float32Array(total * 48), base = new Float32Array(total * 48), chosenRow = new Int32Array(total), odd = ready.loud && new Float32Array(total * 48), when = []; let wetness = 0.5;
+    if (kept) { kept.z = new Float32Array(total * 48); kept.slow = new Float32Array(total); }
     const rho = Math.exp(-1 / 180), lagAvg = city.lag.reduce((a, b) => a + b, 0) / 12;
     const v = city.sdmax.reduce((s, x, m) => s + ((x + city.sdmin[m]) / 2.4) ** 2, 0) / 12 * (1 + lagAvg) / (1 - lagAvg) / 365;
     // Measured without the boost, seasons and years varied about 6% too little at 58 cities. One worldwide factor closes most of that.
@@ -310,6 +313,7 @@
         if (over < least) { least = Math.max(0, over); chosen = Float64Array.from(day); chosenRow[t] = r; }
       }
       slow = rho * slow + slowSd * Math.sqrt(1 - rho * rho) * u.normal();
+      if (kept) { kept.z.set(chosen, t * 48); kept.slow[t] = slow; }
       let e = 0, a = 0, n = 0, all = 0;
       for (let h = 0; h < 48; h++) {
         const x = chosen[h]; all += x; if (h >= 36) e += x; if (h >= 24 && h < 34) a += x; if (h < 12) n += x;
@@ -321,6 +325,7 @@
       hist.push(all / 48); hist.shift(); mood[0][t] = all / 48; mood[1][t] = e / 12 - n / 12;
       s = Float64Array.of(chosen[47], e / 12, a / 10, n / 12, hist[5], hist.reduce((x, y) => x + y, 0) / 7);
     }
+    if (kept) return extremes(ready, o, { ...kept, base, odd, when, mean0, spread0, loud, rows: chosenRow, start, total, warm, days });
     if (odd) louder(odd, out, base, spread, spread0, loud, when);
     if (city.tail) bend(out, base, city.tail);
     if (Math.abs(ready.late) > 0.2) { move(out, ready.late); move(base, ready.late); }
@@ -342,6 +347,38 @@
       depth[i] = deep;
     }
     return depth;
+  }
+
+  /* Rain on a wet day, mm: place is how wet the day ranks (0 to 1), p the share of days that are wet, usual the average wet day, B how the climate stretches big days (from changes()). */
+  function rainOn(place, p, usual, heavy, B) {
+    const least = Math.min(1, usual / 2), odd = -Math.log(1 - Math.min(0.99995, (place - 1 + p) / p));
+    return (least + (usual - least) * Math.pow(odd, heavy) / gamma(1 + heavy)) * (B ? B[0] + (B[1] - B[0]) * Math.min(1, odd / B[2]) : 1);
+  }
+
+  /* The same run of days in several climates at once, for "How freak was that?". Which days are borrowed does not depend on the climate, so the slow part is done once.
+   * o.climates holds what changes() returns for each. Gives each day's high, low and rain in each climate, and the month and year of each day. */
+  function extremes(ready, o, k) {
+    const { lib, city, plans, wet } = ready, one = new Array(12).fill(1), late = Math.round((city.noon - 12) * 2), from = (k.warm + 1) * 48 - late, u = random(o.seed * 104729 + 7), luck = Float32Array.from({ length: k.total }, () => u()), dice = Float32Array.from({ length: k.total }, () => u());
+    const when = Array.from({ length: k.days }, (_, d) => new Date(k.start + d * 864e5));
+    return { days: k.days, month: Uint8Array.from(when, d => d.getUTCMonth()), year: Uint16Array.from(when, d => d.getUTCFullYear() - o.year), climates: o.climates.map(c => {
+      const mean = [], spread = [], out = new Float32Array(k.total * 48), base = k.base.slice(), warmMax = c.warmMax, warmMin = c.warmMin;
+      for (let h = 0; h < 48; h++) {
+        const top = plans.map((p, m) => Math.max(0, Math.min(1, (p.mean[h] - city.min[m]) / (city.max[m] - city.min[m]))));
+        mean.push(knots(plans.map((p, m) => p.mean[h] + ready.trimMin[m] + top[m] * (ready.trimMax[m] - ready.trimMin[m]) + warmMin[m] + top[m] * (warmMax[m] - warmMin[m]))));
+        spread.push(plans.map((p, m) => p.spread[h] * (c.spreadMin[m] + top[m] * (c.spreadMax[m] - c.spreadMin[m]))));
+      }
+      for (let t = 0; t < k.total; t++) { const [i, j, f] = k.when[t]; for (let h = 0, q = t * 48; h < 48; h++, q++) out[q] = mean[h][i] * (1 - f) + mean[h][j] * f + (spread[h][i] * (1 - f) + spread[h][j] * f) * k.z[q] + k.slow[t]; }
+      if (k.odd) louder(k.odd, out, base, spread, k.spread0, k.loud, k.when);
+      if (city.tail) bend(out, base, city.tail);
+      const hi = new Float32Array(k.days), lo = new Float32Array(k.days), rain = new Float32Array(k.days), heavy = city.heavy || HEAVY;
+      for (let d = 0; d < k.days; d++) {
+        let a = -999, b = 999; for (let q = from + d * 48, z = q + 48; q < z; q++) { const v = out[q]; if (v > a) a = v; if (v < b) b = v; } hi[d] = a; lo[d] = b;
+        if (!wet) continue; const t = d + k.warm + 1, m = new Date(k.start + d * 864e5).getUTCMonth(), p = Math.min(0.97, city.wet[m] * (c.wetDays || one)[m] / LEN[m]), knot = wet.rank[m], r = Math.max(knot[0], lib.w[k.rows[t] * COLS] + dice[t] - 0.5);   // rain as in weather()
+        let n = 0; while (n < 39 && knot[n + 1] < r) n++; const place = n === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck[t]) : Math.min(0.99999, Math.max(0, (n + Math.min(1, (r - knot[n]) / Math.max(1, knot[n + 1] - knot[n]))) / 40));
+        if (p > 0 && place > 1 - p) rain[d] = rainOn(place, p, city.rain[m] * (c.rain || one)[m] / (p * LEN[m]), heavy, c.burst && c.burst[m]);
+      }
+      return { hi, lo, rain };
+    }) };
   }
 
   // Humidity, rain, wind and sun from the days that were chosen for their temperature.
@@ -377,7 +414,7 @@
       const days = city.wet[m] * wetBy[m], p = Math.min(0.97, days / LEN[m]), knot = wet.rank[m], r = Math.max(knot[0], W[rows[t] * COLS] + u() - 0.5); let a = 0; while (a < 39 && knot[a + 1] < r) a++;
 const luck = u(), place = a === 39 ? 0.975 + 0.025 * Math.min(0.9996, luck) : Math.min(0.99999, Math.max(0, (a + Math.min(1, (r - knot[a]) / Math.max(1, knot[a + 1] + (a === 39 ? 0.5 : 0) - knot[a]))) / 40));
       if (p > 0 && place > 1 - p) {
-        const usual = city.rain[m] * rainBy[m] / (p * LEN[m]), least = Math.min(1, usual / 2), odd = -Math.log(1 - Math.min(0.99995, (place - 1 + p) / p)), B = o.burst && o.burst[m], mm = (least + (usual - least) * Math.pow(odd, heavy) / gamma(1 + heavy)) * (B ? B[0] + (B[1] - B[0]) * Math.min(1, odd / B[2]) : 1);
+        const mm = rainOn(place, p, city.rain[m] * rainBy[m] / (p * LEN[m]), heavy, o.burst && o.burst[m]);
         let sum = 0, any = 0; for (let b = 0; b < 8; b++) any += W[rows[t] * COLS + 26 + b];
         for (let h = 0; h < 48; h++) { const b = h / 6 | 0, w = any ? (W[rows[t] * COLS + 26 + b] / 80) ** 2 : cloudB[t * 8 + b] ** 6; bit[h] = w * u() ** 5 * (storm && storm[h] ? STORM_RAIN : 1); sum += bit[h]; }
         for (let h = 0; h < 48; h++) rain[t * 48 + h] = sum ? mm * bit[h] / sum : mm / 48;
