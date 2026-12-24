@@ -18,3 +18,5 @@ About the 23rd of each month, once the forecasters have published. The report al
 8. **Publish** by commit, `git pull --rebase` and push. Then check the live page.
 
 After September the three months run into 2028, which `season.js`, `worker.js` and `outlook.json` cannot do yet.
+
+**Daily-life pages.** `life.js` and `lifepages.js` need no data, but read the two pages for Perth, a northern city and a tropical one. Check the wording suits the new season: school holidays, ski season (the southern card changes to snowmaking hours once the season starts after May), and frost.

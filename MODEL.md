@@ -223,6 +223,21 @@ Future tab, "Season ahead" (`season.js` writes it, `seasondraw.js` draws it). It
 
 So the blend is used from January to March near the equator only, fading out between 20 and 27 degrees, with the rain stretched by 1.2 to be careful. The best guess for 2027 uses it too. Over 45 years, SEAS5 leaned the right way on temperature 68% of the time near the equator, 64% in Australia and 55% beyond the tropics. The 45-year tests are against each place's own trend. SEAS5's runs are a month older than NOAA's, and still did a little better near the equator.
 
+**What it means for people.** Two pages count the season in things people plan around. `life.js` reads 60 made-up seasons for today's climate and 60 for the season ahead, half hour by half hour with humidity, wind and sun, and `lifepages.js` picks what matters at the place and writes the words.
+
+| Count | Threshold | Source |
+|---|---|---|
+| Heat stress, dangerous heat | heat index in the shade of 32.2 °C, 39.4 °C | [US National Weather Service](https://www.weather.gov/ama/heatindex?) |
+| Hot school days | 32.2 °C between 9 am and 3 pm on a weekday | [Goodman and others, 2018](https://www.nber.org/digest/aug18/w24639.shtml) |
+| Dairy cow stress | temperature + 0.36 × dew point + 41.2, at 72, 78 and 82 | [Dairy Australia levels](https://publish.csiro.au/AN/fulltext/AN22334), [equation](https://ageconsearch.umn.edu/record/284953/files/AFBM-Vol-14-Paper-3-Henty-and-Griffith-1uj7jwl.pdf) |
+| Crop heat | 35 °C (maize pollen), 30 °C where 35 is rare | [Hatfield and Prueger, 2015](https://doi.org/10.1016/j.wace.2015.08.001) |
+| Frost risk | airport low of 2 °C or less | [Western Australia's agriculture department](https://www.agric.wa.gov.au/frost/science-frost-and-frequently-asked-questions?nopaging=1) |
+| Spraying hours | daylight, wind 3 to 20 km/h, Delta T 2 to 8, no rain now or in the next two hours | [GRDC](https://groundcover.grdc.com.au/weeds-pests-diseases/weeds/spray-safely-to-reduce-drift-risk-this-summer) (the rain rule is ours) |
+| Water a green field uses | Penman-Monteith grass reference, at sea-level pressure | [FAO 56](https://www.fao.org/4/x0490E/x0490e07.htm) |
+| Snowmaking hours | wet bulb of −2 °C or less, air cooled 6.5 °C per 1,000 m | [López-Moreno and others](https://core.ac.uk/download/304691455.pdf) |
+
+`build/life_check.js` makes the same counts from real airport reports at 125 cities, January to March 2010 to 2024, without rain. Typical miss, in days out of 90: heat stress 2.5, dangerous heat 3.7, hot nights 1.8, hot school days 1.2, cow stress 0.8 to 2.4, frost 3.1, days of 35 °C or more 3.4 (too few), days with three good spraying hours 4.8. Spraying hours were out by 26 in about 400, water use by 3 mm in 250. Against daily rain records at 66 cities, rain days were out by 1.8 and days of 10 mm by 0.8. Real seasons vary more: the made-up 8 in 10 range held only 64% of them. So each half of a range is stretched by 1.5 (2 for spraying), which held 81% overall. The range also allows for the forecast lean being out by half. This tests today's climate, not the forecast. Tropical coasts with odd humidity, such as Caracas and Bali, are the weakest.
+
 **Error bands.** The fair range on each chance is the middle 8 of 10 results when the warming (by a quarter), the lean (by a half, plus 0.1 °C) and the usual spread (by a tenth) are nudged at random 600 times. The range on a hottest day adds the luck of having only 120 seasons to a shift of 0.4 °C. In the chart of where the uncertainty comes from, the luck of the weather and the 120 seasons are measured. The other sizes are our own estimates.
 
 **The real record.** The history chart uses the place's nearest long daily record within 40 km, the same files as the Past tab, favouring one that reaches today. A season counts with 55 days of temperature and at least 14 in each month. The bar for the coming season sits halfway between the warming the model works out and what that station measured in the last ten years, plus the lean. The chance of a record-warm season comes from the same bar. It has not been tested on past years.
