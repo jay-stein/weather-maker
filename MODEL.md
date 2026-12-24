@@ -207,7 +207,7 @@ The page gives the odds of an event in any one year, in the climate of 1951 to 1
 
 **Events.** A run of 1, 2, 3, 4, 5 or 7 days at or above a temperature, the same for nights at or below one, or a rain total over that many days.
 
-**Why not count simulated years?** That was tried first. Against 155 long records, the simulated weather made single hot days about 1.8 times too rare at the 1 in 50 level and three-day hot spells about 4 times too rare. So the odds are anchored to real records instead.
+**Why not count simulated years?** That was tried first. Against 155 long records, three-day hot spells at the 1 in 50 level came out about 4 times too rare. Most of that is measurement. Official highs come from a thermometer that catches the very peak of the day, and this model learns from airport reports every half hour or hour. On the same days at the same airports, official summer highs average 0.5 °C more. With that gap taken off, single hot days come out right, and three-day spells are still about 1.8 times too rare at 1 in 50. Real records avoid both problems.
 
 **The curve.** The most extreme value of each year follows a generalised extreme value curve with three numbers:
 
@@ -385,6 +385,8 @@ Without that clue, it does worst where the sea holds most days mild but inland a
 
 - **Each place stands alone.** A front crossing Adelaide does not reach Melbourne the next day.
 - **Sudden changes** are still too rare: across the 190 main cities, days that warm 5 °C within an hour come about 18% too seldom, and those that cool as fast 17%.
+- **Highs are readings, not official maximums.** On average, official summer highs are about 0.5 °C above the highest airport report of the day (155 airports). "How freak was that?" uses official values, and the simulated weather does not.
+- **Three-day hot spells are slightly mild.** The hottest one of a year is about 0.2 °C cooler than in the same airports' own reports. A worldwide fix that ties neighbouring days closer together was tested. It gained only 0.1 °C and made the hottest single day 0.1 °C too cool, so it was left out (`build/spell_gap.py`).
 - **The library ends in 2024.** Truly new kinds of weather can't appear. Future days are today's days, shifted and stretched.
 - **Future wind, cloud and humidity** patterns are held as they are now.
 - **Hot-day counts follow the airport.** Where an official study uses another station, counts can differ a lot. Singapore is the clearest case: about 105 days above 35 °C late this century on the highest emissions, against 252 to 351 in the national study, whose baseline is already about 21 a year against fewer than one at the airport.

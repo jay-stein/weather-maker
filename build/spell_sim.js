@@ -1,0 +1,4 @@
+// Daily highs, lows and rain made for a list of places. usage: node spell_sim.js SITE KEYS.json OUT part parts YEARS
+const fs=require('fs'),path=require('path'),[,,SITE,KEYS,O,I,P,Y,G]=process.argv,S=path.resolve(SITE)+'/data/',E=require(path.resolve(SITE,'engine.js')),J=f=>JSON.parse(fs.readFileSync(f)),shape=J(S+'shape.json'),load=i=>(q=>q.buffer.slice(q.byteOffset,q.byteOffset+q.length))(fs.readFileSync(S+'days/'+i+'.bin'));
+JSON.parse(fs.readFileSync(KEYS)).forEach((k,i)=>{if(i%P!=I)return;const c=J(S+'air/'+k+'.json'),n=c.numbers,ids=[...new Set(n.near.flat().map(x=>x[0]))],p=E.prepare(E.gather(Object.fromEntries(ids.map(i=>[i,load(i)])),shape),n,null,c.trim),x=E.simulate(p,{year:2001,years:+Y,seed:77,linger:G&&G.split(',').map(Number),climates:[E.changes(c,n,0)]}).climates[0];
+ fs.writeFileSync(`${O}/${k}.f32`,Buffer.concat([x.hi,x.lo,x.rain].map(v=>Buffer.from(v.buffer,v.byteOffset,v.byteLength))))});
