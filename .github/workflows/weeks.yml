@@ -1,0 +1,32 @@
+# Puts the European Centre's newest 46-day forecast on the "next few weeks" page, once a day. See build/REFRESH.md.
+name: Next few weeks
+on:
+  schedule:
+    - cron: "17 7 * * *"   # 3:17 pm in Perth
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: weeks
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy==2.5.3 xarray==2026.12.0 zarr==3.5.0 icechunk==2.6.0
+      - run: python build/weeks_now.py . build/weeks/fit.npz build/weeks/test.json
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/weeks.json; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/weeks.json
+          git commit -m "Next few weeks: newest forecast"
+          for i in 1 2 3; do git pull --rebase && git push && break; [ $i = 3 ] && exit 1; sleep 10; done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"   # a push made with this token does not publish by itself

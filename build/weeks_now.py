@@ -33,5 +33,12 @@ for s, key in enumerate(F["key"]):
             rows.append([f(b), f(mid), f(mid - half), f(mid + half), p])   # usual, middle, 8 in 10 from, to, chance above usual in % (none where there is no skill)
         out.append(rows)
     places[str(key)] = out
+# Nothing goes out that is older than what is there, short of places or beyond belief.
+old = json.load(open(S + "/data/weeks.json"))["start"] if os.path.exists(S + "/data/weeks.json") else ""
+if str(start) < old: sys.exit(f"the newest forecast is from {start}, older than the page's, {old}")
+if str(start) == old: print("the page already has the newest forecast, from", start); sys.exit(0)
+if G.shape[1] < 50 or len(places) < 60: sys.exit(f"only {G.shape[1]} runs or {len(places)} places")
+bad = [k for k, r in places.items() if any(not -10 < q < 50 for v_ in (0, 1) for w_ in r[v_] for q in w_[1:4]) or any(h[1] <= l[1] for h, l in zip(r[0], r[1])) or any(w_[1] > 1000 for w_ in r[2])]
+if bad or abs(z[:7]).max() > 8: sys.exit(f"numbers beyond belief at {bad}, largest departure {abs(z[:7]).max():.1f}")
 json.dump(dict(start=str(start), runs=G.shape[1], first=1, tested=dict(starts=T["starts"], first=T["first"][:4], last=T["last"][:4], places=T["places"]), right=[[[test[a + 1, v_, k]["right"] for a in range(L)] for k in (0, 1)] for v_ in range(3)], show=[[int(show[:, v_, k].sum()) for k in (0, 1)] for v_ in range(3)], places=places), open(S + "/data/weeks.json", "w"), separators=(",", ":"))
 print("forecast from", start, len(places), "places", os.path.getsize(S + "/data/weeks.json"), "bytes; shown up to lead", [[int(show[:, v_, k].sum()) for k in (0, 1)] for v_ in range(3)]); [print(k, [[r[a] for a in (4, 11, 18, 25)] for r in places[k]]) for k in ("perth", "sydney", "melbourne", "darwin") if k in places]
