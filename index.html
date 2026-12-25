@@ -189,18 +189,16 @@ body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=repo
 <div class="period"><div class="ph"><h3 id="closerhead"></h3><div class="key"><span id="k0"></span><i id="ramp"></i><span id="k1"></span><span class="hint">Tap or drag on the year, or use the slider.</span></div></div><input type="range" id="from" min="0" max="351" value="190" aria-label="Which two weeks to look at"></div>
   <p class="note" id="closenote">Red is the chosen year. Blue is the same weather in today’s climate.</p>
   <div id="lead"><div class="chart" data-k="values"><h3 class="note">Temperature, °C. Dashes show what it feels like.</h3><svg id="close" height="240"></svg></div></div>
+  <div class="two" id="rest" style="gap:20px clamp(28px,5vw,64px);margin-top:18px">
+    <div class="chart" data-k="rain"><h3 class="note">Rain, mm in each 3 hours, and thunder</h3><svg id="c-rain" height="130"></svg></div><div class="chart" data-k="humidity"><h3 class="note">Humidity, %</h3><svg id="c-humidity" height="130"></svg></div>
+    <div class="chart" data-k="solar"><h3 class="note">Sunshine, W/m² on flat ground</h3><svg id="c-solar" height="130"></svg></div><div class="chart" data-k="wind"><h3 class="note">Wind, km/h. Red is gusts. Arrows point where it blows to.</h3><svg id="c-wind" height="130"></svg></div>
+  </div>
   <div id="seedbit">
   <div class="controls seedrow"><label for="seed">Weather number</label><input id="seed" type="number" min="1" max="999999" inputmode="numeric" value="1"><button id="link">Copy link</button></div>
   <p class="note" id="seedsay">This year grew from one random number. The same number always brings back the same weather.</p>
   <details class="fine" id="seedbox"><summary>What is a weather number?</summary><div><p>Programmers call it a <b>random seed</b>, the number that sets off the computer’s dice. Think of a pack of cards where every shuffle is numbered. The same number always gives the same shuffle, so it brings back exactly the same year.</p><ul><li><b>New weather</b> picks a number for you. You can also type any number you like.</li><li>A bigger number isn’t hotter or wetter. It is only a label.</li><li>To show someone this exact year, press <b>Copy link</b>, or tell them the place, the year and the number.</li></ul><p class="note">Change the place, the year or your weather mix, and the same number gives different weather. An update to the model can change it too.</p></div></details>
   <p class="note" id="seednote" aria-live="polite"></p>
   </div>
-  <details id="morebox"><summary>Show the other four charts too</summary><div>
-  <div class="two" id="rest" style="gap:20px clamp(28px,5vw,64px);margin-top:18px">
-    <div class="chart" data-k="rain"><h3 class="note">Rain, mm in each 3 hours, and thunder</h3><svg id="c-rain" height="130"></svg></div><div class="chart" data-k="humidity"><h3 class="note">Humidity, %</h3><svg id="c-humidity" height="130"></svg></div>
-    <div class="chart" data-k="solar"><h3 class="note">Sunshine, W/m² on flat ground</h3><svg id="c-solar" height="130"></svg></div><div class="chart" data-k="wind"><h3 class="note">Wind, km/h. Red is gusts. Arrows point where it blows to.</h3><svg id="c-wind" height="130"></svg></div>
-  </div>
-  </div></details>
 </div>
 </div>
 <div data-pg="watch">
@@ -574,11 +572,11 @@ body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=repo
 </main>
 <footer class="in note" style="padding-block:18px 60px;border-top:1px solid var(--line)">Created by <a href="https://github.com/jay-stein">Jay Stein</a>, built with <a href="https://claude.com/claude">Claude</a>. Made-up weather, except on the real past weather pages, and not a forecast. <a href="#/about.credits" id="tocredits">Credits</a>.</footer>
 <div class="in"><div id="msg" role="status">Loading…</div></div>
-<script src="engine.js?v=42"></script>
-<script src="freak.js?v=42"></script>
-<script src="season.js?v=42"></script><script src="lifepages.js?v=42"></script><script src="droughtpage.js?v=42"></script><script src="weeks.js?v=42"></script><script src="seasondraw.js?v=42"></script>
-<script src="station.js?v=42"></script>
-<script src="expert.js?v=42"></script>
-<script src="past.js?v=42"></script>
-<script src="app.js?v=42"></script>
+<script src="engine.js?v=43"></script>
+<script src="freak.js?v=43"></script>
+<script src="season.js?v=43"></script><script src="lifepages.js?v=43"></script><script src="droughtpage.js?v=43"></script><script src="weeks.js?v=43"></script><script src="seasondraw.js?v=43"></script>
+<script src="station.js?v=43"></script>
+<script src="expert.js?v=43"></script>
+<script src="past.js?v=43"></script>
+<script src="app.js?v=43"></script>
 </body></html>
