@@ -273,6 +273,16 @@ Chances came true about as often as claimed at every range. On 119 of 2026's rea
 
 The 8 in 10 ranges held 80 to 84% of days. The first week as a whole, starting two days after the forecast began, was on the right side of usual 84% of the time for highs and 76% for rain in the south, and 79% and 72% in the tropics.
 
+**Places a visitor adds.** They are not in `data/weeks.json`, so `weeks.js` takes the forecast for up to three listed places around them (weighted by one over distance squared), turns each into a departure from that place's monthly average in shares of its day-to-day spread, and puts that on the added place's own monthly average and spread. `build/days_near.py` tested this by treating each of the 62 places in turn as if it had been added. Typical miss of the high, by distance to the nearest listed place:
+
+| Days ahead | Own forecast, within 120 km | Copying the nearest | This method | Own forecast, 120 to 400 km | Copying the nearest | This method |
+|---|---|---|---|---|---|---|
+| 1 | 0.9 °C | 1.5 °C | 1.1 °C | 0.9 °C | 2.2 °C | 1.5 °C |
+| 5 | 1.3 °C | 1.8 °C | 1.4 °C | 1.3 °C | 2.2 °C | 1.6 °C |
+| 8 | 1.9 °C | 2.3 °C | 2.0 °C | 1.7 °C | 2.4 °C | 1.8 °C |
+
+Quoting the monthly average misses by 2.8 °C and 2.4 °C. Ranges are widened by what the test needed to hold 8 days in 10. Rain chances from neighbours helped within 120 km but barely beyond it, so rain is left out there, and past 400 km there is no forecast. The first week's warmth was on the right side of usual about 76% and 73% of the time. Weeks two to four, and weekly rain amounts, were not tested for added places. The test used places with good airport records, so averages typed in by hand will add some error of their own.
+
 **What it means for people.** Two pages count the season in things people plan around. `life.js` reads 60 made-up seasons for today's climate and 60 for the season ahead, half hour by half hour with humidity, wind and sun, and `lifepages.js` picks what matters at the place and writes the words.
 
 | Count | Threshold | Source |

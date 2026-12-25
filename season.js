@@ -46,14 +46,14 @@
     const list = Object.entries(Y).map(([y, o]) => ({ y: +y, t: o.n >= 55 && Math.min(...o.by) >= 14 ? o.t / o.n : null, top: o.n >= 78 ? o.top : null, low: o.n >= 78 ? o.low : null, rain: o.w >= 78 ? o.rain / o.w * 90 : null, count: Object.fromEntries(Object.entries(o.c).map(([k, v]) => { const n = /soak|wet/.test(k) ? o.w : o.n; return [k, n >= 78 ? v / n * 90 : null]; })) })).filter(o => o.t !== null || o.rain !== null); list.snowy = seen > 3650 ? cold / seen * 365.25 : null; return list;
   }
   /* Everything beyond the simulation. A part that will not load is left out of the report, not guessed. */
-  async function load(city, months, version, nearest, near) {   // near: the country of that closest place
+  async function load(city, months, version, nearest, near, around) {   // near: the country of that closest place. around: the listed places nearest a place that was added, closest first, as { key, name, km, read }
       // nearest: the closest listed place, for one that is not on the list
     meta ||= await need(`data/season/meta.json?v=${version}`, "json"); maps ||= new Int8Array(await need(`data/season/maps.bin?v=${version}`, "arrayBuffer"));
     let k = meta.keys.indexOf(city.key); const borrowed = k < 0; if (borrowed) k = meta.keys.indexOf(nearest);
     const f = k >> 6, buf = k < 0 ? null : (files[f] ||= await need(`data/season/p${f}.bin?v=${version}`, "arrayBuffer")), out = { meta, maps, mine: buf && unpack(buf, k & 63), borrowed, real: null, dry: null, au: null };
     if (k >= 0 && near === "Australia") try { const a = await need(`data/season/australia.json?v=${version}`, "json"), v = a.places[borrowed ? nearest : city.key]; if (v) out.au = { start: a.start, t: v[0].map(r => r.map(q => q / 10)), p: v[1].map(r => r.map(q => q / 100)) }; } catch (e) { out.au = null; }   // the Bureau's and the UK Met Office's runs, for Australia only (build/aus_apply.py)
     if (k >= 0) try { out.dry = (await need(`data/drought/${k >> 6}.json?v=${version}`, "json"))[k & 63]; } catch (e) { out.dry = null; }   // how dry the place already is (build/drought_build.py)
-    if (k >= 0 && near === "Australia") try { const w = await need(`data/weeks.json?v=${version}-${Math.floor(Date.now() / 864e5)}`, "json"); out.weeks = { w, key: borrowed ? nearest : city.key }; } catch (e) { out.weeks = null; }   // the next few weeks, for Australia only (build/weeks_now.py)
+    if (k >= 0 && near === "Australia") try { const w = await need(`data/weeks.json?v=${version}-${Math.floor(Date.now() / 864e5)}`, "json"); const hood = borrowed && root.Season.hood ? await Promise.all(root.Season.hood(around.filter(o => w.places[o.key])).map(async o => ({ key: o.key, name: o.name, km: o.km, numbers: (await o.read()).numbers }))) : null; if (!borrowed || hood && hood.length) out.weeks = { w, key: city.key, hood }; } catch (e) { out.weeks = null; }   // the next few weeks, for Australia only (build/weeks_now.py)
     try {
       index ||= await need(`data/past.json?v=${version}`, "json"); let best = null;
       for (const [id, km] of (index.places[city.key] || []).filter(p => p[1] <= 40)) { const v = await seasons(id, months), t = v.filter(o => o.t !== null), n = t.length + 4 * t.filter(o => o.y >= 2018).length; if (t.length >= 20 && (!best || n > best.n)) best = { n, id, km, years: v, name: index.stations[id][0].replace(/ Amo$/, "") || "the airport weather station" }; }   // long records win, and so do ones that reach today
@@ -124,7 +124,7 @@
     const ski = snowy && (real && real.years.snowy !== null ? real.years.snowy >= 3 : Math.min(...city.numbers.min) <= -4);   // ski fields only where snow is a regular part of winter
     const life = m.life && root.Season.lives ? root.Season.lives({ city, name, life: m.life, months: M, year: official.year, short, real, lean, fig, dryTime, snowy, ski }) : null; if (life) life.stand.forEach((o, i) => say(2 - i / 10, o[0], o[1]));
     const dry = x.dry && root.Season.drought ? root.Season.drought({ name, d: x.dry, next, usual, pile: G, len, months: M, year: official.year, short, fig, meta, dials: dryTime ? [] : DIAL, rank, official: (official.drought || []).filter(o => covers(o, city) && (!o.near || Math.hypot((city.lat - o.near[0]) * 111, (city.lon - o.near[1]) * 111 * Math.cos(city.lat * Math.PI / 180)) < o.near[2])).filter((o, i, v) => o.near || !v.some(q => q.near)) }) : null; if (dry && dry.stand) say(2.2, ...dry.stand);
-    const soon = x.weeks && root.Season.weeks ? root.Season.weeks({ name, ...x.weeks, south: city.lat <= -23.5, today, fig }) : null; if (soon && soon.stand) say(2.3, ...soon.stand);
+    const soon = x.weeks && root.Season.weeks ? root.Season.weeks({ name, ...x.weeks, numbers: city.numbers, south: city.lat <= -23.5, today, fig }) : null; if (soon && soon.stand) say(2.3, ...soon.stand);
     const stand = pick.sort((a, b) => b.w - a.w).slice(0, 5);
 
     // the numbers table
