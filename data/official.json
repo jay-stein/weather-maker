@@ -94,6 +94,14 @@
     1,
     1
    ]
+  },
+  "australia": {
+   "months": [
+    0,
+    1,
+    2
+   ],
+   "keep": 1
   }
  },
  "tests": {
@@ -103,7 +111,36 @@
   "rainShort": "Only the rare strong leans did better than a coin toss",
   "near": "We tested the temperature chances on 2019 to 2026. Near the equator, January to March chances of 60% to 70% came true about 7 times in 10.",
   "far": "We tested the temperature chances on 2019 to 2026. This far from the equator, January to March forecasts showed almost no skill. We halve the lean for that reason, and most of what is left is long-term warming.",
-  "rain": "Rain is harder. Over 2019 to 2026 the few strong rain leans did come true more often than not, but that is a short test with only one strong El Niño in it."
+  "rain": "Rain is harder. Over 2019 to 2026 the few strong rain leans did come true more often than not, but that is a short test with only one strong El Niño in it.",
+  "aus": {
+   "years": [
+    1994,
+    2017
+   ],
+   "bins": [
+    [
+     0.523,
+     0.53,
+     279
+    ],
+    [
+     0.573,
+     0.563,
+     215
+    ],
+    [
+     0.643,
+     0.747,
+     237
+    ],
+    [
+     0.741,
+     0.879,
+     66
+    ]
+   ],
+   "short": "Over 24 years, chances of 60% to 70% came true 75% of the time"
+  }
  },
  "world": [
   {

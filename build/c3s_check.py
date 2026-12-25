@@ -56,3 +56,8 @@ for k, what in enumerate(("TEMPERATURE", "RAIN")):
         b0 = err(base); print(f"  mix now          miss cut {cut(b0, none):.1%}")
         for add in ([] if "Europe" in base else [["Europe"]]) + [[n] for n in NEW] + ([list(NEW)] if len(NEW) > 1 else []):
             e = err(base + add); g = [cut(e, b0, d) for d in draws]; print(f"  mix + {' + '.join(add):16} against the mix now {cut(e, b0):+.1%} ({np.percentile(g, 10):+.1%} to {np.percentile(g, 90):+.1%}), better in {np.mean(np.array(g) > 0):.0%} of redraws and {int((e < b0).sum())} of {len(U)} years")
+        if z == "Australia" and not k:   # the report's rule there: every model and past El Ninos in equal shares. Do its chances come true?
+            from math import erf
+            f = np.mean([R[n][q] for n in R], 0); pl = lat[q]; sd = np.zeros(len(o))
+            for u in np.unique(pl): m = pl == u; sd[m] = [np.delete(o[m], i).std() for i in range(m.sum())]
+            p = np.array([0.5 * (1 + erf(v / 2 ** 0.5)) for v in f / sd]); c = np.maximum(p, 1 - p); hit = (p >= 0.5) == (o > 0); print(f"  all in equal shares: miss cut {1 - np.sqrt(((o - f) ** 2).mean() / (o ** 2).mean()):.1%}, best share to keep {(f * o).sum() / (f * f).sum():.2f}. Chances for tests.aus.bins:", [[round(float(c[g].mean()), 3), round(float(hit[g].mean()), 3), int(g.sum())] for a, b in zip((.5, .55, .6, .7, .8), (.55, .6, .7, .8, 1.01)) if (g := (c >= a) & (c < b)).sum() >= 30])

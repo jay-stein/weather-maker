@@ -223,6 +223,19 @@ The opening page (`season.js` writes it, `seasondraw.js` draws it). It covers Ja
 
 So the blend is used from January to March near the equator only, fading out between 20 and 27 degrees, with the rain stretched by 1.2 to be careful. The best guess for 2027 uses it too. Over 45 years, SEAS5 leaned the right way on temperature 68% of the time near the equator, 64% in Australia and 55% beyond the tropics. The 45-year tests are against each place's own trend. SEAS5's runs are a month older than NOAA's, and still did a little better near the equator.
 
+**The Bureau's and the UK's models, for Australia.** ACCESS-S2 (Bureau of Meteorology, [Wedd and others, 2022](https://publish.csiro.au/ES/fulltext/ES22026)) and GloSea6 (UK Met Office) come from the [Copernicus Climate Data Store](https://cds.climate.copernicus.eu/datasets/seasonal-monthly-single-levels). Both use 1 December starts. `build/c3s_check.py` adds each to the mix the report used before, as one more equal share. Change in the typical miss, January to March (80% range in brackets):
+
+| | Both, 1994 to 2017 | UK only, 2021 to 2026 |
+|---|---|---|
+| Temperature in Australia | 4.4% smaller (2.0 to 6.6%) | 3.5% smaller (1.8 to 5.0%) |
+| Temperature near the equator | 1.1% smaller (0.6 to 1.7%) | 1.0% bigger (0.5% smaller to 2.7% bigger) |
+| Temperature elsewhere | 1.7% smaller (0.4 to 2.9%) | 0.3% bigger (0.8% smaller to 1.4% bigger) |
+| Rain in Australia | 1.7% smaller (0.1 to 3.5%) | no clear change |
+
+The first test flatters the newcomers, because its NOAA runs are older than the ones the report uses. The second uses the fresher runs, but covers six years, and the Bureau's model has no December starts to test there. Only Australian temperature gained in both, so only that changed.
+
+In Australia the January to March lean is now the plain average of five things: NOAA, Europe, the Bureau, the UK and past El Niños. It is not halved there. Over the 24 years the full lean cut the typical miss by 8.6%, and the old rule by 2.7% in the south. Its chances came true at least as often as claimed: 57% given, 56% happened; 64%, 75%; 74%, 88%. The Bureau's and the UK's models share much of their code, so they are not fully independent. Their past runs cover 1993 to 2016, so `build/aus_apply.py` takes off 0.48 °C of world warming, made local, to set them beside the others. The UK's own forecasts for 2021 to 2026 sat 0.34 °C above its 1993 to 2016 average over Australia, so that is about right and if anything cautious.
+
 **Drought.** `droughtpage.js` asks if the 12 months to the end of the season will rank in the driest tenth on the place's own record, the Bureau of Meteorology's [level for a serious shortage](https://www.bom.gov.au/climate/drought/drought-definitions.html) (the driest twentieth is severe). Nine of those months are already measured. The other three come from the report's 120 seasons, scaled to the same rain record. Rain comes from a gauge where one is recent and long enough (1,225 places), then CHIRPS in Africa (300), then GPCP, whose cells are about 250 km wide (1,884). ERA5 fills the newest weeks, scaled to each place's usual, and days not yet measured get the usual rain. Satellite cells can take in wet mountains beside a dry town, as at Lima, so a cell is used only if its usual year is 0.6 to 1.67 times the place's own. That leaves 194 places with no drought page.
 
 `build/drought_build.py` replayed 1991 to 2026 at 3,345 places, borrowing the last three months from other years:

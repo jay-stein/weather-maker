@@ -82,7 +82,7 @@
       for (const r of d.runs) p.line(P(r), { c: mean(r) >= 0 ? "hot" : "cool", w: 0.9, o: 0.42 }); p.line(P(m), { c: "ink", w: 3 }); months(p, d.months, x, H - 6);
       key(p, 40, 12, [{ s: "Warmer run", c: "hot", w: 1.5 }, { s: "Cooler run", c: "cool", w: 1.5 }, { s: "Middle", c: "ink", w: 3 }]); d.runs[0].forEach((_, k) => p.tip(x(k) - (x(1) - x(0)) / 2, 20, x(1) - x(0), H - 40, `${LONG[(k + d.first) % 12]}: middle ${sign(m[k])} °C, 8 runs in 10 from ${sign(at(d.runs.map(r => r[k]), 0.1))} to ${sign(at(d.runs.map(r => r[k]), 0.9))} °C`));
     }],
-    swarm: [() => 190, (p, W, H, d) => {   // one row of dots for each model
+    swarm: [(W, d) => 95 * d.sets.length - (d.sets.length > 2 ? 110 : 0), (p, W, H, d) => {   // one row of dots for each model
       const all = d.sets.flatMap(q => q[1]), least = Math.min(...all), most = Math.max(...all), pad = (most - least) * 0.05 || 1, lo = Math.min(least - pad, d.zero - pad), hi = Math.max(most + pad, d.zero + pad), x = scale(lo, hi, 8, W - 8), base = H - 24, h = base / d.sets.length, pc = d.unit === "%";
       p.line([[x(d.zero), 4], [x(d.zero), base]], { c: "soft", dash: [3, 3] }); p.line([[8, base], [W - 8, base]], { c: "line" }); for (const t of ticks(lo, hi, 5)) p.text(clamp(x(t), 14, W - 16), base + 16, pc ? label(t) + "%" : plus(t) + "°", { a: "middle" });
       d.sets.forEach(([name, v], s) => {
