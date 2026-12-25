@@ -273,15 +273,22 @@ Chances came true about as often as claimed at every range. On 119 of 2026's rea
 
 The 8 in 10 ranges held 80 to 84% of days. The first week as a whole, starting two days after the forecast began, was on the right side of usual 84% of the time for highs and 76% for rain in the south, and 79% and 72% in the tropics.
 
-**Places a visitor adds.** They are not in `data/weeks.json`, so `weeks.js` takes the forecast for up to three listed places around them (weighted by one over distance squared), turns each into a departure from that place's monthly average in shares of its day-to-day spread, and puts that on the added place's own monthly average and spread. `build/days_near.py` tested this by treating each of the 62 places in turn as if it had been added. Typical miss of the high, by distance to the nearest listed place:
+**Places a visitor adds.** They are not in `data/weeks.json`. `weeks_now.py` also writes `data/spot.gz`: maps over Australia of how far each new forecast is from what the same model usually says in that cell, at that time of year and that many days ahead (0.5 degrees for the 15-day forecast, which cost 0.03 °C on the first day against its full 0.25, and 1.5 for the 46-day one). The usual comes from `build/days_grid.py` (565 past forecasts) and `build/weeks_grid.py` (1,204). `weeks.js` reads the maps at the exact latitude and longitude, between the four nearest cells, and puts that departure on the place's own monthly numbers. `build/spot_fit.py` learns how much of it to believe from the 62 listed places.
 
-| Days ahead | Own forecast, within 120 km | Copying the nearest | This method | Own forecast, 120 to 400 km | Copying the nearest | This method |
-|---|---|---|---|---|---|---|
-| 1 | 0.9 °C | 1.5 °C | 1.1 °C | 0.9 °C | 2.2 °C | 1.5 °C |
-| 5 | 1.3 °C | 1.8 °C | 1.4 °C | 1.3 °C | 2.2 °C | 1.6 °C |
-| 8 | 1.9 °C | 2.3 °C | 2.0 °C | 1.7 °C | 2.4 °C | 1.8 °C |
+Before v42 the page borrowed from up to three listed places nearby. `build/days_spot.py` compared the two by treating each listed place as if it had been added, scored in years left out of the fitting. Typical miss of the high:
 
-Quoting the monthly average misses by 2.8 °C and 2.4 °C. Ranges are widened by what the test needed to hold 8 days in 10. Rain chances from neighbours helped within 120 km but barely beyond it, so rain is left out there, and past 400 km there is no forecast. The first week's warmth was on the right side of usual about 76% and 73% of the time. Weeks two to four, and weekly rain amounts, were not tested for added places. The test used places with good airport records, so averages typed in by hand will add some error of their own.
+| Days ahead | Nearest listed place | Listed place's own correction | Borrowing from around it | Read at the spot |
+|---|---|---|---|---|
+| 1 | within 120 km | 0.9 °C | 1.1 °C | 1.1 °C |
+| 1 | 120 to 400 km | 0.9 °C | 1.5 °C | 1.1 °C |
+| 1 | over 400 km | 1.0 °C | 2.2 °C | 1.1 °C |
+| 5 | within 120 km | 1.3 °C | 1.4 °C | 1.4 °C |
+| 5 | 120 to 400 km | 1.3 °C | 1.6 °C | 1.4 °C |
+| 5 | over 400 km | 1.5 °C | 2.2 °C | 1.6 °C |
+
+Lows and rain improved too, most where places are far apart. With both places and years left out (`spot_fit.py`), chances of rain came true about as claimed for the first week, then a little less often than claimed when high (said 82%, came 69%, on day nine). The first week was on the right side of usual 77% (tropics) and 83% (south) of the time for highs. Weeks two to four (`build/spot_weeks.py`) scored about the same as at listed places, and their chances came true as claimed.
+
+Typed monthly highs are official averages. The page's own numbers come from airport reports every half hour or hour, which read 0.7 °C lower on average, so typed places are moved down by that before the fit and the correction puts it back. Averages typed wrongly, or from a cooler period, carry straight through.
 
 **What it means for people.** Two pages count the season in things people plan around. `life.js` reads 60 made-up seasons for today's climate and 60 for the season ahead, half hour by half hour with humidity, wind and sun, and `lifepages.js` picks what matters at the place and writes the words.
 

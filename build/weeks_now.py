@@ -12,7 +12,7 @@ def read(n):   # variable, run, day, place: between the four nearest cells
     return (1 - u) * (1 - v) * X[..., i0, j0] + (1 - u) * v * X[..., i0, j0 + 1] + u * (1 - v) * X[..., i0 + 1, j0] + u * v * X[..., i0 + 1, j0 + 1]
 for n in (-1, -2, -3):   # the newest may still be arriving
     G = read(n); start = d.init_time.values[n].astype("datetime64[D]").astype(object)
-    if np.isfinite(G).all(): break
+    if np.isfinite(G).all(): n46 = n; break
 else: sys.exit("the three newest forecasts all have gaps")
 if (D.date.today() - start).days > 7: sys.exit(f"the newest forecast is from {start}, over a week ago")
 doy = (start - D.date(start.year, 1, 1)).days; q = doy / 6; n0 = int(q); w = q - n0; n1 = (n0 + 1) % 61; at = lambda k: (1 - w) * F[k][:, :, n0].astype("f8") + w * F[k][:, :, n1].astype("f8")
@@ -63,5 +63,17 @@ if G.shape[1] < 50 or raw.shape[2] < 50 or len(places) < 60 or last < 5: sys.exi
 bad = [k for k, r in places.items() if any(not -10 < q < 50 for v_ in (0, 1) for w_ in r[v_] for q in w_[1:4]) or any(h[1] <= l[1] for h, l in zip(r[0], r[1])) or any(w_[1] > 1000 for w_ in r[2])] + [k for k, r in daily.items() if any(not (-12 < q[4] < q[0] < 52) for q in r)]
 if bad or abs(z[:7]).max() > 8: sys.exit(f"numbers beyond belief at {bad}, largest departure {abs(z[:7]).max():.1f}")
 tests = [[next(r["miss" if v_ < 2 else "cut"] for r in DT["rows"] if r["day"] == a and r["v"] == v_) for v_ in range(3)] for a in range(1, last + 1)]
+# The same two forecasts as maps over Australia, for places a visitor adds: departures from what the model usually says there (days_grid.py, weeks_grid.py), read by weeks.js at the exact spot with the settings from spot_fit.py.
+import gzip
+SP, CD, CW = json.load(open(W + "/spot.json")), np.load(W + "/days_grid.npz")["c"] / 100, np.load(W + "/weeks_grid.npz"); st = SP["step"]; angle = lambda t_: 2 * np.pi * ((t_ - D.date(t_.year, 1, 1)).days + 0.5) / 365.25; wave = lambda t_: np.array([1, np.cos(angle(t_)), np.sin(angle(t_)), np.cos(2 * angle(t_)), np.sin(2 * angle(t_))])
+big = [d15[q_].isel(init_time=n).sel(latitude=slice(-9, -45), longitude=slice(111, 156)).values[:, :, ::st, ::st] for q_ in ("temperature_2m", "precipitation_surface")]; X = np.stack([digest([g[:, :, r] for g in big], h15) for r in range(big[0].shape[2])], 2)   # variable, day, row, column
+usually = np.stack([np.tensordot(wave(day0 + D.timedelta(days=a)), CD[a], 1) for a in range(15)], 1); hi_, lo2, root = X[[0, 1, 3]] - usually; w46 = wave(start); Y = np.stack([d[k_].isel(init_time=n46, lead_time=slice(1, 47)).sel(latitude=slice(-9, -45), longitude=slice(111, 156)).transpose("ensemble_member", "lead_time", "latitude", "longitude").values for k_ in NAMES]).astype("f8"); Y[2] *= 86400
+Z = np.stack([np.stack([Y[0, :, a:a + 7].mean(1), Y[1, :, a - 1:a + 6].mean(1), np.sqrt(np.maximum(Y[2, :, a:a + 7].sum(1), 0))]).mean(1) for a in range(1, L + 1)]); Z = (Z - np.tensordot(w46, CW["mu"] / 100, 1)) / np.maximum(np.tensordot(w46, CW["sg"] / 100, 1), 0.05)   # lead, variable, row, column
+layout, body = [], b""
+for name, m_, unit, step_ in (("hi", hi_[1:], 0.2, st / 4), ("lo", lo2[1:], 0.2, st / 4), ("root", root[1:], 0.1, st / 4), ("share", X[2, 1:last + 1], 0.01, st / 4), ("hi46", Z[:, 0], 0.05, 1.5), ("lo46", Z[:, 1], 0.05, 1.5), ("wet46", Z[:, 2], 0.05, 1.5)):
+    if not np.isfinite(m_).all(): sys.exit(f"gaps in the map of {name}")
+    q_ = np.clip(np.round(m_ / unit), -127, 127).astype("i2"); layout.append([name, *q_.shape, unit, step_]); body += (np.diff(q_, axis=2, prepend=0) & 255).astype("u1").tobytes()
+f3 = lambda k_: [[[round(float(x), 3) for x in v] for v in r] for r in F[k_]]
+with open(S + "/data/spot.gz", "wb") as f_: f_.write(gzip.compress(json.dumps(dict(SP, start=str(start), daily=str(day0), layout=layout, share=f3("share"), steep=f3("steep"), wide=f3("miss")), separators=(",", ":")).encode() + b"\n" + body, 9, mtime=0))
 json.dump(dict(start=str(start), runs=G.shape[1], first=1, tested=dict(starts=T["starts"], first=T["first"][:4], last=T["last"][:4], places=T["places"]), right=[[[test[a + 1, v_, k]["right"] for a in range(L)] for k in (0, 1)] for v_ in range(3)], show=[[int(show[:, v_, k].sum()) for k in (0, 1)] for v_ in range(3)], places=places, daily=dict(start=str(day0), runs=raw.shape[2], tested=dict(starts=DT["starts"], first=DT["first"][:4], last=DT["last"][:4]), usual=next(r["usual"] for r in DT["rows"]), miss=tests, places=daily, week=fresh, weekright=DT["week"])), open(S + "/data/weeks.json", "w"), separators=(",", ":"))
 print("forecasts from", start, "and", day0, last, "days;", len(places), "places", os.path.getsize(S + "/data/weeks.json"), "bytes; shown up to lead", [[int(show[:, v_, k].sum()) for k in (0, 1)] for v_ in range(3)]); [print(k, [[r[a] for a in (4, 11, 18, 25)] for r in places[k]]) for k in ("perth", "sydney", "melbourne", "darwin") if k in places]
