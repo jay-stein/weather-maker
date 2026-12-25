@@ -53,7 +53,7 @@
     const f = k >> 6, buf = k < 0 ? null : (files[f] ||= await need(`data/season/p${f}.bin?v=${version}`, "arrayBuffer")), out = { meta, maps, mine: buf && unpack(buf, k & 63), borrowed, real: null, dry: null, au: null };
     if (k >= 0 && near === "Australia") try { const a = await need(`data/season/australia.json?v=${version}`, "json"), v = a.places[borrowed ? nearest : city.key]; if (v) out.au = { start: a.start, t: v[0].map(r => r.map(q => q / 10)), p: v[1].map(r => r.map(q => q / 100)) }; } catch (e) { out.au = null; }   // the Bureau's and the UK Met Office's runs, for Australia only (build/aus_apply.py)
     if (k >= 0) try { out.dry = (await need(`data/drought/${k >> 6}.json?v=${version}`, "json"))[k & 63]; } catch (e) { out.dry = null; }   // how dry the place already is (build/drought_build.py)
-    if (k >= 0 && near === "Australia") try { const w = await need(`data/weeks.json?v=${version}-${Math.floor(Date.now() / 864e5)}`, "json"); out.weeks = { w, v: w.places[borrowed ? nearest : city.key] }; } catch (e) { out.weeks = null; }   // the next few weeks, for Australia only (build/weeks_now.py)
+    if (k >= 0 && near === "Australia") try { const w = await need(`data/weeks.json?v=${version}-${Math.floor(Date.now() / 864e5)}`, "json"); out.weeks = { w, key: borrowed ? nearest : city.key }; } catch (e) { out.weeks = null; }   // the next few weeks, for Australia only (build/weeks_now.py)
     try {
       index ||= await need(`data/past.json?v=${version}`, "json"); let best = null;
       for (const [id, km] of (index.places[city.key] || []).filter(p => p[1] <= 40)) { const v = await seasons(id, months), t = v.filter(o => o.t !== null), n = t.length + 4 * t.filter(o => o.y >= 2018).length; if (t.length >= 20 && (!best || n > best.n)) best = { n, id, km, years: v, name: index.stations[id][0].replace(/ Amo$/, "") || "the airport weather station" }; }   // long records win, and so do ones that reach today
@@ -124,7 +124,7 @@
     const ski = snowy && (real && real.years.snowy !== null ? real.years.snowy >= 3 : Math.min(...city.numbers.min) <= -4);   // ski fields only where snow is a regular part of winter
     const life = m.life && root.Season.lives ? root.Season.lives({ city, name, life: m.life, months: M, year: official.year, short, real, lean, fig, dryTime, snowy, ski }) : null; if (life) life.stand.forEach((o, i) => say(2 - i / 10, o[0], o[1]));
     const dry = x.dry && root.Season.drought ? root.Season.drought({ name, d: x.dry, next, usual, pile: G, len, months: M, year: official.year, short, fig, meta, dials: dryTime ? [] : DIAL, rank, official: (official.drought || []).filter(o => covers(o, city) && (!o.near || Math.hypot((city.lat - o.near[0]) * 111, (city.lon - o.near[1]) * 111 * Math.cos(city.lat * Math.PI / 180)) < o.near[2])).filter((o, i, v) => o.near || !v.some(q => q.near)) }) : null; if (dry && dry.stand) say(2.2, ...dry.stand);
-    const soon = x.weeks && x.weeks.v && root.Season.weeks ? root.Season.weeks({ name, ...x.weeks, south: city.lat <= -23.5, today, fig }) : null; if (soon && soon.stand) say(2.3, ...soon.stand);
+    const soon = x.weeks && root.Season.weeks ? root.Season.weeks({ name, ...x.weeks, south: city.lat <= -23.5, today, fig }) : null; if (soon && soon.stand) say(2.3, ...soon.stand);
     const stand = pick.sort((a, b) => b.w - a.w).slice(0, 5);
 
     // the numbers table
@@ -144,7 +144,7 @@
     pages.push({ hero: true, blocks: [
       { kind: "chances", list: [{ a: "Warmer", b: "Cooler", p: warm, band: between(warmBand, warm), ends: warmBand }].concat(wet === null ? [] : [{ a: "Wetter", b: "Drier", p: wet, band: between(wetBand, wet), ends: wetBand, rain: true }]), note: `${extra < 0.5 || warm < 0.575 ? "Long-term warming lifts the temperature chance." : near(warm * 100) - near(extra * 100) < 10 ? "The forecast lean and long-term warming both push the temperature chance up." : extra < 0.5 + (warm - 0.5) / 2 ? "Most of the temperature chance is long-term warming." : "Part of the temperature chance is long-term warming."} Against the climate of the last few years, the chance of a warmer season is ${odds(extra)}. The marks on each bar show the fair range for the chance itself.` },
       { kind: "stand", title: "What stands out", list: stand }] });
-    if (soon) pages.push(soon.page);
+    if (soon) pages.push(...soon.pages);
     if (life) pages.push(...life.pages);
     if (dry) pages.push(dry.page);
     // 2. the runs

@@ -163,12 +163,20 @@
       d.list.forEach((o, i) => { const y = 24 + i * h, b = y + h * 0.68; p.text(0, y + h * 0.32, o.name, { c: "ink", bold: true, size: 13.5, halo: true }); p.text(W, y + h * 0.32, o.say, { a: "end", c: o.blank ? "soft" : "ink", size: 13.5, halo: true }); p.rect(x(o.a), b - 4.5, Math.max(3, x(o.b) - x(o.a)), 9, { c: o.blank ? "soft" : c, o: o.blank ? 0.18 : 0.28, r: 4 }); p.dot(x(o.u), b, 5, { c: "soft", hollow: true }); if (!o.blank) p.dot(x(o.n), b, 6, { c, ring: "bg" });
         p.tip(0, y, W, h, `${o.name}: ${o.blank ? "too far ahead to call" : `about ${num(o.n)}`}, 8 in 10 from ${num(o.a)} to ${num(o.b)}. Usually ${num(o.u)}.`); });
     }],
-    /* How often past forecasts picked the right side of usual, by how far ahead the seven days began. */
+    /* Single days: highs and lows with their ranges and the usual, over the chance of rain. */
+    daily: [() => 320, (p, W, H, d) => {
+      const n = d.list.length, x0 = 40, w = (W - x0) / n, X = i => x0 + (i + 0.5) * w, all = d.list.flatMap(o => o.r.slice(0, 8)), lo = Math.floor(Math.min(...all)) - 1, hi = Math.ceil(Math.max(...all)) + 2, y = scale(lo, hi, H - 116, 34), base = H - 42, wet = scale(0, 100, 0, 40), deg = v => minus(Math.round(v)) + "°", b = Math.min(12, w * 0.3);
+      yAxis(p, x0 - 6, W, y, ticks(lo, hi, 5), v => label(v) + "°"); key(p, 0, 12, [{ s: "High", kind: "dot", c: "hot" }, { s: "Low", kind: "dot", c: "cool" }, { s: "Usual", c: "soft", w: 2 }, { s: W < 420 ? "Rain" : "Chance of rain", kind: "band", c: "teal", o: 0.7 }]); p.line([[x0 - 6, base], [W, base]], { c: "line" });
+      d.list.forEach((o, i) => { const r = o.r, m = X(i); for (const [k, c] of [[0, "hot"], [4, "cool"]]) { p.rect(m - b / 2, y(r[k + 2]), b, y(r[k + 1]) - y(r[k + 2]), { c, o: 0.25, r: b / 2 }); p.line([[m - w * 0.36, y(r[k + 3])], [m + w * 0.36, y(r[k + 3])]], { c: "soft", w: 2, o: 0.7 }); p.dot(m, y(r[k]), 5, { c, ring: "bg" }); p.text(m, k ? y(r[5]) + 14 : y(r[2]) - 5, deg(r[k]), { a: "middle", c: "ink", bold: true, size: w < 38 ? 12 : 13.5, halo: true }); }
+        p.rect(m - w * 0.3, base - wet(r[8]), w * 0.6, Math.max(1, wet(r[8])), { c: "teal", o: 0.7, r: 2 }); p.text(m, base - wet(r[8]) - 4, r[8] < 5 ? "<5%" : Math.round(r[8] / 5) * 5 + "%", { a: "middle", size: w < 38 ? 11 : 12.5, halo: true }); p.text(m, H - 23, o.day, { a: "middle", c: "ink", bold: true, size: w < 38 ? 11.5 : 13 }); p.text(m, H - 7, o.n, { a: "middle" });
+        p.tip(m - w / 2, 20, w, H - 24, `${o.day} ${o.n}: high ${deg(r[0])} (${deg(r[1])} to ${deg(r[2])}), usually ${deg(r[3])}. Low ${deg(r[4])} (${deg(r[5])} to ${deg(r[6])}), usually ${deg(r[7])}. Chance of rain ${r[8]}%, usually ${r[9]}%`); });
+    }],
+    /* How often past forecasts picked the right side of usual, week by week. */
     trust: [() => 190, (p, W, H, d) => {
-      const n = d.at[3] - d.first + 1, right = W - 62, x = scale(0, n - 1, 44, right), y = scale(0.45, 0.9, H - 40, 22); yAxis(p, 38, right, y, [0.5, 0.6, 0.7, 0.8, 0.9], v => Math.round(v * 100) + "%", 0.5);
-      for (const [v, c] of [[d.t, "hot"], [d.r, "teal"]]) { p.line(v.slice(0, n).map((q, i) => [x(i), y(q)]), { c, w: 2.4 }); for (const a of d.at) p.dot(x(a - d.first), y(v[a - d.first]), 5, { c, ring: "bg" }); }
-      d.at.forEach((a, k) => { const X = x(a - d.first); p.text(X, H - 22, `Week ${k + 1}`, { a: k === 3 ? "end" : "middle", c: "ink", bold: true }); if (W > 480) p.text(X, H - 6, d.names[k], { a: k === 3 ? "end" : "middle" }); p.tip(X - 26, 20, 52, H - 60, `${d.names[k]}: right side of usual ${Math.round(d.t[a - d.first] * 100)}% of the time for warmth, ${Math.round(d.r[a - d.first] * 100)}% for rain`); });
-      ends(p, right + 8, [{ y: y(d.t[n - 1]), s: "Warmth", c: "hot", bold: true }, { y: y(d.r[n - 1]), s: "Rain", c: "teal", bold: true }], 15, 22, H - 34); p.text(44, y(0.5) + 14, "Coin toss");
+      const right = W - 62, x = scale(0, 3, 70, right - 24), y = scale(0.45, 0.9, H - 40, 22); yAxis(p, 38, right, y, [0.5, 0.6, 0.7, 0.8, 0.9], v => Math.round(v * 100) + "%", 0.5);
+      for (const [v, c] of [[d.t, "hot"], [d.r, "teal"]]) { p.line(v.map((q, i) => [x(i), y(q)]), { c, w: 2.4 }); v.forEach((q, i) => p.dot(x(i), y(q), 5, { c, ring: "bg" })); }
+      d.names.forEach((s, k) => { const X = x(k); p.text(X, H - 22, `Week ${k + 1}`, { a: "middle", c: "ink", bold: true }); if (W > 480) p.text(X, H - 6, s, { a: "middle" }); p.tip(X - 26, 20, 52, H - 60, `${s}: right side of usual ${Math.round(d.t[k] * 100)}% of the time for warmth, ${Math.round(d.r[k] * 100)}% for rain`); });
+      ends(p, right - 10, [{ y: y(d.t[3]), s: "Warmth", c: "hot", bold: true }, { y: y(d.r[3]), s: "Rain", c: "teal", bold: true }], 15, 22, H - 34); p.text(44, y(0.5) + 14, "Coin toss");
     }],
     /* Hours of the day across, months down: how often each hour suits being outside. */
     clock: [() => 172, (p, W, H, d) => {

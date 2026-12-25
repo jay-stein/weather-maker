@@ -259,6 +259,20 @@ The skill score is 0.53 (0.51 to 0.55), where 0 is no better than always saying 
 
 Chances came true about as often as claimed at every range. On 119 of 2026's real forecasts, warmth still helped to the third week and rain to the second, but weeks came out warmer than usual more often than the later chances said (58% against 52% for highs in the third week), because "usual" is 2006 to 2025 and the climate has warmed since the middle of it.
 
+**Single days, and the first week, for Australia.** These come from the European Centre's 15-day forecast (51 runs, about a day behind), because the 46-day copy is three to four days old. `build/days_past.py` reads every fourth forecast from October 2020 on, 566 in all, and `build/days_fit.py` fits a line at each place for highs and lows, and one logistic curve for rain of 1 mm or more. Every score below is from years left out of the fitting. Days are shown while the forecast cut the squared miss of both highs and lows by at least a quarter, which is ten days after it began.
+
+| Days after the forecast began | High, typical miss | Low, typical miss | Rain chance, skill over the usual chance |
+|---|---|---|---|
+| Quoting the usual | 2.6 °C | 2.4 °C | 0% |
+| 1 | 0.9 °C | 1.3 °C | 46% |
+| 2 | 1.0 °C | 1.3 °C | 45% |
+| 4 | 1.2 °C | 1.4 °C | 35% |
+| 6 | 1.5 °C | 1.6 °C | 24% |
+| 8 | 1.8 °C | 1.9 °C | 14% |
+| 10 | 2.1 °C | 2.1 °C | 8% |
+
+The 8 in 10 ranges held 80 to 84% of days. The first week as a whole, starting two days after the forecast began, was on the right side of usual 84% of the time for highs and 76% for rain in the south, and 79% and 72% in the tropics.
+
 **What it means for people.** Two pages count the season in things people plan around. `life.js` reads 60 made-up seasons for today's climate and 60 for the season ahead, half hour by half hour with humidity, wind and sun, and `lifepages.js` picks what matters at the place and writes the words.
 
 | Count | Threshold | Source |

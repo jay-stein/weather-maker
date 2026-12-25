@@ -1,8 +1,9 @@
 """Writes data/weeks.json: the next few weeks at Australian places, from the European Centre's newest 46-day forecast (101 runs a day, free, about three days behind).
-usage: weeks_now.py SITE FIT.npz TEST.json   FIT and TEST come from weeks_fit.py. Needs numpy, xarray, zarr and icechunk. No key.
+And day by day from its newest 15-day forecast (51 runs, about a day behind).
+usage: weeks_now.py SITE WEEKS_DIR   WEEKS_DIR (build/weeks) holds fit.npz and test.json from weeks_fit.py, and days.npz and days.json from days_fit.py. Needs numpy, xarray, zarr and icechunk. No key.
 Source: ECMWF, through dynamical.org's open copy on AWS (CC BY 4.0). Stops with an error, and leaves the old file alone, if the newest forecast is over a week old or has gaps."""
 import sys, os, json, datetime as D, numpy as np, icechunk, xarray as xr
-S, F, T = sys.argv[1], np.load(sys.argv[2]), json.load(open(sys.argv[3])); la, lo = F["lat"], F["lon"]
+S, W = sys.argv[1:3]; F, T = np.load(W + "/fit.npz"), json.load(open(W + "/test.json")); la, lo = F["lat"], F["lon"]
 store = icechunk.s3_storage(bucket="dynamical-ecmwf-ifs-ens", prefix="ecmwf-ifs-ens-forecast-46-day-daily-1-5-degree/v0.2.0.icechunk", region="us-west-2", anonymous=True)
 d = xr.open_zarr(icechunk.Repository.open(store).readonly_session("main").store, consolidated=False, chunks=None); NAMES = ["maximum_temperature_2m", "minimum_temperature_2m", "precipitation_surface"]
 i = np.clip((-9 - la) / 1.5, 0, 23.99); j = np.clip((lo - 111) / 1.5, 0, 29.99); i0, j0 = i.astype(int), j.astype(int); u, v = i - i0, j - j0
@@ -33,12 +34,34 @@ for s, key in enumerate(F["key"]):
             rows.append([f(b), f(mid), f(mid - half), f(mid + half), p])   # usual, middle, 8 in 10 from, to, chance above usual in % (none where there is no skill)
         out.append(rows)
     places[str(key)] = out
+logit = lambda p, e: np.log(np.clip(p, e, 1 - e) / (1 - np.clip(p, e, 1 - e)))
+# Day by day, while the forecast cut the squared miss of highs and of lows by a quarter or more in years left out of the fitting.
+from days_past import digest, source, read as places15
+DF, DT = np.load(W + "/days.npz"), json.load(open(W + "/days.json")); assert list(DF["key"]) == list(F["key"]); d15 = source(); h15 = d15.lead_time.values / np.timedelta64(1, "h")
+for n in (-1, -2, -3):
+    raw = places15(d15, n, la, lo); day0 = d15.init_time.values[n].astype("datetime64[D]").astype(object)
+    if np.isfinite(raw[0]).all() and np.isfinite(raw[1][1:]).all(): break
+else: sys.exit("the three newest 15-day forecasts all have gaps")
+Q = digest(raw, h15); good = {a: all(r["cut"] >= 0.25 for r in DT["rows"] if r["day"] == a and r["v"] < 2) for a in range(1, 15)}; last = next((a - 1 for a in range(1, 15) if not good[a]), 14); daily = {str(k): [] for k in F["key"]}
+for a in range(1, last + 1):
+    t_ = day0 + D.timedelta(days=a); u_ = DF["usual"][:, (t_ - D.date(t_.year, 1, 1)).days]; C = DF["coef"][a]; hi, lo_ = (C[v_][0] + C[v_][1] * Q[v_, a] + C[v_][2] * u_[v_] for v_ in (0, 1)); wet = 1 / (1 + np.exp(-(C[2][0] + C[2][1] * logit(Q[2, a], 0.02) + C[2][2] * logit(u_[2], 0.01)))); e = 1.2816 * DF["miss"][a]
+    for s, k in enumerate(daily): daily[k].append([round(float(x), 1) for x in (hi[s], hi[s] - e[0][s], hi[s] + e[0][s], u_[0][s], lo_[s], lo_[s] - e[1][s], lo_[s] + e[1][s], u_[1][s])] + [int(round(100 * float(np.clip(x, 0, 1)))) for x in (wet[s], u_[2][s])])
+# The first week as a whole, from the same newer forecast: usual, middle, from, to and chance, for weeks starting 1 to 8 days after it began.
+from math import erf
+fresh = {str(k): [[], [], []] for k in F["key"]}
+for a in range(1, 9):
+    dates = [(lambda q: (q - D.date(q.year, 1, 1)).days)(day0 + D.timedelta(days=a + g)) for g in range(7)]
+    for v_ in range(3):
+        b = DF["usual"][v_][dates].mean(0) if v_ < 2 else DF["usualrain"][dates[0]]; C = DF["wcoef"][a, v_]; mid = C[0] + C[1] * Q[v_ if v_ < 2 else 3, a:a + 7].mean(0) + C[2] * b; sd = DF["wmiss"][a, v_]; f = (lambda x: round(max(0, float(x)) ** 2)) if v_ == 2 else (lambda x: round(float(x), 1))
+        for s, k in enumerate(fresh): fresh[k][v_].append([f(b[s]), f(mid[s]), f(mid[s] - 1.2816 * sd[s]), f(mid[s] + 1.2816 * sd[s]), None if v_ == 2 and b[s] <= 1 else int(round(50 * (1 + erf((mid[s] - b[s]) / sd[s] / 2 ** 0.5))))])
 # Nothing goes out that is older than what is there, short of places or beyond belief.
-old = json.load(open(S + "/data/weeks.json"))["start"] if os.path.exists(S + "/data/weeks.json") else ""
-if str(start) < old: sys.exit(f"the newest forecast is from {start}, older than the page's, {old}")
-if str(start) == old: print("the page already has the newest forecast, from", start); sys.exit(0)
-if G.shape[1] < 50 or len(places) < 60: sys.exit(f"only {G.shape[1]} runs or {len(places)} places")
-bad = [k for k, r in places.items() if any(not -10 < q < 50 for v_ in (0, 1) for w_ in r[v_] for q in w_[1:4]) or any(h[1] <= l[1] for h, l in zip(r[0], r[1])) or any(w_[1] > 1000 for w_ in r[2])]
+if (D.date.today() - day0).days > 4: sys.exit(f"the newest 15-day forecast is from {day0}")
+old = json.load(open(S + "/data/weeks.json")) if os.path.exists(S + "/data/weeks.json") else {}; was = (old.get("start", ""), (old.get("daily") or {}).get("start", ""))
+if str(start) < was[0] or str(day0) < was[1]: sys.exit(f"the newest forecasts are from {start} and {day0}, older than the page's, {was}")
+if (str(start), str(day0)) == was: print("the page already has the newest forecasts, from", *was); sys.exit(0)
+if G.shape[1] < 50 or raw.shape[2] < 50 or len(places) < 60 or last < 5: sys.exit(f"too little: {G.shape[1]} and {raw.shape[2]} runs, {len(places)} places, {last} days")
+bad = [k for k, r in places.items() if any(not -10 < q < 50 for v_ in (0, 1) for w_ in r[v_] for q in w_[1:4]) or any(h[1] <= l[1] for h, l in zip(r[0], r[1])) or any(w_[1] > 1000 for w_ in r[2])] + [k for k, r in daily.items() if any(not (-12 < q[4] < q[0] < 52) for q in r)]
 if bad or abs(z[:7]).max() > 8: sys.exit(f"numbers beyond belief at {bad}, largest departure {abs(z[:7]).max():.1f}")
-json.dump(dict(start=str(start), runs=G.shape[1], first=1, tested=dict(starts=T["starts"], first=T["first"][:4], last=T["last"][:4], places=T["places"]), right=[[[test[a + 1, v_, k]["right"] for a in range(L)] for k in (0, 1)] for v_ in range(3)], show=[[int(show[:, v_, k].sum()) for k in (0, 1)] for v_ in range(3)], places=places), open(S + "/data/weeks.json", "w"), separators=(",", ":"))
-print("forecast from", start, len(places), "places", os.path.getsize(S + "/data/weeks.json"), "bytes; shown up to lead", [[int(show[:, v_, k].sum()) for k in (0, 1)] for v_ in range(3)]); [print(k, [[r[a] for a in (4, 11, 18, 25)] for r in places[k]]) for k in ("perth", "sydney", "melbourne", "darwin") if k in places]
+tests = [[next(r["miss" if v_ < 2 else "cut"] for r in DT["rows"] if r["day"] == a and r["v"] == v_) for v_ in range(3)] for a in range(1, last + 1)]
+json.dump(dict(start=str(start), runs=G.shape[1], first=1, tested=dict(starts=T["starts"], first=T["first"][:4], last=T["last"][:4], places=T["places"]), right=[[[test[a + 1, v_, k]["right"] for a in range(L)] for k in (0, 1)] for v_ in range(3)], show=[[int(show[:, v_, k].sum()) for k in (0, 1)] for v_ in range(3)], places=places, daily=dict(start=str(day0), runs=raw.shape[2], tested=dict(starts=DT["starts"], first=DT["first"][:4], last=DT["last"][:4]), usual=next(r["usual"] for r in DT["rows"]), miss=tests, places=daily, week=fresh, weekright=DT["week"])), open(S + "/data/weeks.json", "w"), separators=(",", ":"))
+print("forecasts from", start, "and", day0, last, "days;", len(places), "places", os.path.getsize(S + "/data/weeks.json"), "bytes; shown up to lead", [[int(show[:, v_, k].sum()) for k in (0, 1)] for v_ in range(3)]); [print(k, [[r[a] for a in (4, 11, 18, 25)] for r in places[k]]) for k in ("perth", "sydney", "melbourne", "darwin") if k in places]
