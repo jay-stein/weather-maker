@@ -30,3 +30,5 @@ About the 23rd of each month, once the forecasters have published. The report al
 After September the three months run into 2028, which `season.js`, `worker.js` and `outlook.json` cannot do yet.
 
 **Daily-life pages.** `life.js` and `lifepages.js` need no data, but read the two pages for Perth, a northern city and a tropical one. Check the wording suits the new season: school holidays, ski season (the southern card changes to snowmaking hours once the season starts after May), and frost.
+
+**The next few weeks (Australia).** This page goes stale fast, so it needs a run every day or two, not every month: `pip install numpy xarray zarr icechunk`, then `build/weeks_now.py SITE build/weeks/fit.npz build/weeks/test.json`, and commit `data/weeks.json`. The page hides itself once the forecast is more than ten days old. If ECMWF changes its model, rerun `build/weeks_past.py` and `build/weeks_fit.py` once Planette's copy has caught up.

@@ -248,6 +248,17 @@ The skill score is 0.53 (0.51 to 0.55), where 0 is no better than always saying 
 
 **Snow.** The report mentions snow only where the place's own record since 1950 has at least one likely snow day every two years: 1 mm or more of rain or melted snow with a high of 3 °C or less, or snow lying on a day of 8 °C or less, counted as a fifth of a day because it lingers. Ski fields need three a year. Without a record, the coldest month's average low decides (−2 °C, and −4 °C for skiing).
 
+**The next few weeks, for Australia.** `weeks.js` writes the page from `data/weeks.json`, which `build/weeks_now.py` makes from the European Centre's 46-day forecast: 101 runs a day at 1.5 degrees, read from [dynamical.org's open copy](https://registry.opendata.aws/) of the ECMWF Data Store, about three days behind. `build/weeks_past.py` and `build/weeks_fit.py` compare 1,204 of the same model's past forecasts (10 runs each, every six days, 2006 to mid 2025, from [Planette](https://registry.opendata.aws/ifs-s2s-forecast-data/)) with daily records at 62 Australian places. Each seven days is judged against the same dates in other years, within nine days. The share of the lean to believe is learned from the other years. A chance is given only while the lean cut the squared miss by at least 4%, and by at least 2% at the low end of the range over years.
+
+| Seven days starting | Warmth right side of usual, south | tropics | Rain, south | tropics |
+|---|---|---|---|---|
+| 5 days after the forecast began | 78% | 77% | 69% | 69% |
+| 12 days after the forecast began | 64% | 66% | 58% | 60% |
+| 19 days after the forecast began | 59% | 62% | 54% | 57% |
+| 26 days after the forecast began | 56% | 59% | 52% | 55% |
+
+Chances came true about as often as claimed at every range. On 119 of 2026's real forecasts, warmth still helped to the third week and rain to the second, but weeks came out warmer than usual more often than the later chances said (58% against 52% for highs in the third week), because "usual" is 2006 to 2025 and the climate has warmed since the middle of it.
+
 **What it means for people.** Two pages count the season in things people plan around. `life.js` reads 60 made-up seasons for today's climate and 60 for the season ahead, half hour by half hour with humidity, wind and sun, and `lifepages.js` picks what matters at the place and writes the words.
 
 | Count | Threshold | Source |
