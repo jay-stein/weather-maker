@@ -1,8 +1,8 @@
 """Fetches many past-forecast files from the Copernicus store a few at a time, over hours if need be. The store keeps queued requests, so this can stop and be run again: it saves what is ready and fills the free places in the queue.
-usage: c3s_queue.py DIR MINUTES PLACES   DIR/jobs.json keeps the list: {"want": [[centre, system, startmonth, firstyear, lastyear], ...], "jobs": {name: id}}. Writes DIR/CENTRE_sMONTH.npz, as c3s_runs.py does."""
+usage: c3s_queue.py DIR MINUTES PLACES   DIR/jobs.json keeps the list: {"want": [[centre, system, startmonth, firstyear, lastyear, optional tag for the file name], ...], "jobs": {name: id}}. Writes DIR/CENTRE_sMONTH.npz, as c3s_runs.py does."""
 import sys, os, json, time, tempfile, requests, numpy as np
 sys.argv, D, MIN, MAX = sys.argv[:1], sys.argv[1], float(sys.argv[2]), int(sys.argv[3]); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import c3s_runs as R
-F = D + "/jobs.json"; Q = json.load(open(F)); jobs = Q.setdefault("jobs", {}); end = time.time() + 60 * MIN; name = lambda w: f"{w[0]}_s{w[2]}"; save = lambda: json.dump(Q, open(F, "w"))
+F = D + "/jobs.json"; Q = json.load(open(F)); jobs = Q.setdefault("jobs", {}); end = time.time() + 60 * MIN; name = lambda w: f"{w[0]}{w[5] if len(w) > 5 else ''}_s{w[2]}"; save = lambda: json.dump(Q, open(F, "w"))
 def ask(w): return {"originating_centre": w[0], "system": str(w[1]), "variable": ["2m_temperature", "total_precipitation"], "product_type": ["monthly_mean"], "year": [str(y) for y in range(w[3], w[4] + 1)], "month": [f"{w[2]:02d}"], "leadtime_month": ["2", "3", "4"], "data_format": "grib"}
 def store(j, w):
     with tempfile.TemporaryDirectory() as T:
