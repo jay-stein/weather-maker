@@ -92,7 +92,7 @@ function colour(t) {
 }
 let kind = "", tab = "place", layer = "values", view = 0, clock = 9000, playing = 0, dials = {}, cycles = {}, land = "", wanted = "";
 let D, G, city, numbers, edited = false, seed = 1, last = null, stats = null, ask = 0, busy = false, timer = 0, downloads = null, libraryReady = false;
-const worker = new Worker("worker.js?v=43");
+const worker = new Worker("worker.js?v=44");
 const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, cycles, layer, numbers: edited ? numbers : null });
 
 // ---- climate ----
@@ -115,7 +115,7 @@ const SINCE = 0.11;
  * Together they beat NOAA alone in 7 of 8 years for temperature, and past El Ninos alone over 45 years for rain. Elsewhere they did not help, so nothing changes there. data/europe.json: three monthly leans (deg C / 100), then rain (%).
  * In Australia five things share the January to March temperature lean equally: NOAA, Europe, the Bureau of Meteorology, the UK Met Office and past El Ninos (build/c3s_check.py). Chances made that way came true at least as often as claimed over 24 years, so the lean is not halved there. data/australia.json: three monthly leans from each of Europe, the Bureau and the UK. */
 let seasonal = null, europe = {}, aussie = {}, seasonalReady = null;
-const loadSeasonal = () => (seasonalReady ||= Promise.all(["data/outlook.json?v=43", "data/europe.json?v=43", "data/australia.json?v=43"].map(u => fetch(u).then(r => r.json()).catch(() => ({})))).then(j => { [seasonal, europe, aussie] = j; }));
+const loadSeasonal = () => (seasonalReady ||= Promise.all(["data/outlook.json?v=44", "data/europe.json?v=44", "data/australia.json?v=44"].map(u => fetch(u).then(r => r.json()).catch(() => ({})))).then(j => { [seasonal, europe, aussie] = j; }));
 function leans() {   // how far the outlooks push each month's temperature here, deg C
   const c = city.cycles && city.cycles.nino, past = OUTLOOK.nino.map((v, m) => (c ? v / OUTLOOK.unit * (c.max[m] + c.min[m]) / 2 : 0)), ready = seasonal || {}, id = ready[city.key] ? city.key : (D.cities.concat(AIR).reduce((a, p) => (kmBetween(p, city) < kmBetween(a, city) ? p : a))).key, f = ready[id], E = OUTLOOK.europe, e = E && europe[id], A = OUTLOOK.australia, home = A && f && aussie[id];
   const edge = Math.max(0, Math.min(1, (Math.abs(city.lat) - 20) / 7)), months = past.map((p, m) => { const at = k => OUTLOOK[k].near[m] * (1 - edge) + OUTLOOK[k].far[m] * edge, k = e ? E.months.indexOf(m) : -1, extra = SINCE * (city.warm.max[m] + city.warm.min[m]) / 2, five = home ? A.months.indexOf(m) : -1; if (five >= 0) return A.keep * (p + (f[m] / 100 - extra) + home.reduce((s, q) => s + q[five] / 100 - extra, 0)) / (2 + home.length) - p; const w = f && f[m] != null ? k < 0 ? at("trust") : at("trust") * edge + E.share * (1 - edge) : 0; const lean = p + (w ? w * (f[m] / 100 - extra - p) : 0) + (k < 0 ? 0 : E.share * (1 - edge) * (e[k] / 100 - extra - p)); return lean * at("keep") - p; });
@@ -347,7 +347,7 @@ const nice = d => { const t = new Date(d + "T00:00Z"); return t.getUTCDate() + "
 function drawCity() {
   drawReport();
   const H = city.history, w = city.warm;
-  const row = rowOf(city.key), place = row.state ? `${row.name}, ${row.state}, ${row.country}` : row.name === row.country || row.name.startsWith(row.country) ? row.name : `${row.name}, ${row.country}`; $("title").textContent = place; document.querySelectorAll(".here").forEach(e => { e.textContent = placeName(); }); document.title = `${city.name}: Weather maker`; $("where").textContent = city.air ? (city.air.mine ? `From ${city.air.airport}` : `Measured at ${city.air.airport}`) : ""; $("where").hidden = !city.air; $("wxhead").textContent = `A year of made‑up weather in ${city.name}`; drawGuess(); if (tab === "future" && page === "season") drawSeason(); $("futhead").textContent = `${city.name} in the years ahead`; $("rechead").textContent = "What " + city.name + "’s records say";
+  const row = rowOf(city.key), place = row.state ? `${row.name}, ${row.state}, ${row.country}` : row.name === row.country || row.name.startsWith(row.country) ? row.name : `${row.name}, ${row.country}`; $("title").textContent = place; document.querySelectorAll(".here").forEach(e => { e.textContent = placeName(); }); document.title = `${city.name}: Weather maker`; $("where").textContent = city.air ? (city.air.mine ? `From ${city.air.airport}` : `Measured at ${city.air.airport}`) : ""; $("where").hidden = !city.air; $("wxhead").textContent = `A year of made‑up weather in ${city.name}`; drawGuess(); if (tab === "future" && page === "season") drawSeason(); if (tab === "future" && page === "weeks") drawWeeks(); $("futhead").textContent = `${city.name} in the years ahead`; $("rechead").textContent = "What " + city.name + "’s records say";
   $("rectext").textContent = `The hottest day in this record is ${H.hiday[0].toFixed(1)} °C${H.hiday[1] ? ", on " + nice(H.hiday[1]) : ""}. The coldest night is ${H.loday[0].toFixed(1)} °C${H.loday[1] ? ", on " + nice(H.loday[1]) : ""}. ${H.station === "airport reports" ? `No long public record was found, so this uses the airport’s own reports, ${H.first} to ${H.last}` : `Station: ${H.station}, ${H.first} to ${H.last}`}${["sydney", "melbourne", "perth", "tokyo", "beijing", "newyork", "losangeles", "anchorage", "reykjavik", "paris", "moscow", "london"].includes(city.key) || city.air ? "" : ", with gaps and some doubtful readings removed"}.${city.cover < 0.75 ? ` The page’s own numbers for ${city.name} rest on patchy airport reports: only ${Math.round(city.cover * 100)}% of days from ${city.period[0]} to ${city.period[1]} are complete. Treat them as rougher than most.` : ""}`;
   $("recnote").textContent = "Bars run from the average night to the average day in the simulation. " + (city.air && city.air.told ? "Dots are the highest and lowest of the practice run." : "Dots are the hottest and coldest days ever measured in that month at the station.");
   if (city.air && city.air.told) { $("rechead").textContent = "How far " + city.name + " might reach"; $("rectext").textContent = `There are no records here, because this place was described and not measured. The dots are the highest and lowest temperatures of each month in a 15-year practice run. The highest is ${H.hiday[0].toFixed(1)} °C and the lowest is ${H.loday[0].toFixed(1)} °C.`; }
@@ -386,7 +386,7 @@ function search(from = "find", to = "hits") {
 const BANDS = [["Freezing", 0, [58, 60, 140]], ["Very cold", 7, [66, 112, 190]], ["Cold", 13, [104, 165, 214]], ["Cool", 18, [160, 211, 205]], ["Comfortable", 24, [122, 186, 98]], ["Warm", 29, [247, 208, 84]], ["Hot", 35, [238, 128, 50]], ["Sweltering", 99, [172, 30, 46]]];   // each up to this many degrees
 const bandOf = t => BANDS.findIndex(b => t < b[1]);
 let PRINTS = null, SHAPE = null, rivals = null, rivalsFor = "", wall = "like";
-const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=43").then(r => r.json()), SHAPE || fetch("data/shape.json?v=43").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
+const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=44").then(r => r.json()), SHAPE || fetch("data/shape.json?v=44").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
 /* The usual temperature at each half hour, by the clock, for the middle of each month in year y. */
 function usual(c, y) {
   const n = c.numbers, g = growth(c, y), late = Math.round((n.noon - 12) * 2);
@@ -598,7 +598,7 @@ async function drawSeason() {   // asks the worker for the season, unless this p
   if (!city || !PAGES.future.season) return; const key = city.key + (edited ? JSON.stringify(numbers) : ""); if (season.key === key) { if (season.report && season.shown !== seasonLook()) showSeason(); return; }
   season.key = key; season.report = null; const id = ++season.ask; clearSeason(); const M = season.official.months.map(m => LONGMON[m]); $("seasonhero").innerHTML = `<section class="sky wait"><div><h1>The season ahead in ${esc(placeName())}</h1><p class="when">${M[0]} to ${M[2]} ${season.official.year}</p></div></section>`; $("seasonhero").querySelector("div").append($("seasonacts")); $("seasonwhen").textContent = "Working out 120 possible seasons…"; $("seasonpdf").disabled = true; $("seasonnote").textContent = "";
   try { await loadSeasonal(); } catch (e) { if (id === season.ask) { season.key = ""; $("seasonwhen").textContent = "The outlooks did not load. Check the connection and open this page again."; if (waiting) request(); } return; }
-  if (id !== season.ask) return; const close = D.cities.concat(AIR).reduce((a, p) => (kmBetween(p, city) < kmBetween(a, city) ? p : a)); season.more = Season.load(city, season.official.months, 42, close.key, close.country); season.more.catch(() => {});   // the forecasts load while the weather is being made; gotSeason() deals with a failure
+  if (id !== season.ask) return; const close = D.cities.concat(AIR).reduce((a, p) => (kmBetween(p, city) < kmBetween(a, city) ? p : a)); $("toweeks").hidden = close.country !== "Australia"; season.more = Season.load(city, season.official.months, 44, close.key, close.country); season.more.catch(() => {});   // the forecasts load while the weather is being made; gotSeason() deals with a failure
   const base = baseWorld(city, "ssp245"), nino = OUTLOOK.nino.map(v => v / OUTLOOK.unit);
   worker.postMessage({ type: "season", id, key: city.key, lat: city.lat, numbers, trim: edited ? null : city.trim, year: season.official.year, months: season.official.months, changes: [Freak.climate(Engine, city, numbers, Freak.past(city, 1991, 2020)), Engine.changes(city, numbers, world(NOW, "ssp245") - base), Engine.changes(city, numbers, OUTLOOK.world - base, { months: leans().months, wet: leans().wet }, { nino })] });
 }
@@ -614,10 +614,22 @@ async function showSeason() {
   const R = season.report; season.shown = seasonLook(); $("twinslot").append($("far")); await Season.show($("seasonout"), R, esc); if (R !== season.report) return;
   const sky = $("seasonout").querySelector(".sky"), words = document.createElement("div"), map = document.createElement("div"); map.append(sky.querySelector("#skymap"), sky.querySelector(".skykey")); words.append(...sky.children); words.querySelector(".lead").after($("seasonacts")); sky.append(words, map); $("seasonhero").replaceChildren(sky); seatTwin();
 }
-async function saveSeason() {
-  const R = season.report; if (!R) return; $("seasonpdf").disabled = true; $("seasonnote").textContent = "Making the PDF…";
-  try { const b = await Season.pdf(R, location.href), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `season-ahead-${R.name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "report"}.pdf`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $("seasonnote").textContent = "Saved to your downloads."; }
-  catch (e) { $("seasonnote").textContent = e.message; } $("seasonpdf").disabled = false;
+/* The next few weeks have a page of their own. They need no simulation, so they appear as soon as the files arrive. */
+let soon = { ask: 0, key: "", report: null, look: "" };
+const weeksLook = () => [$("weeksout").clientWidth, getComputedStyle(document.body).backgroundColor].join();
+async function drawWeeks() {
+  if (!city) return; const key = [city.key, Math.floor(Date.now() / 864e5), edited ? JSON.stringify(numbers) : ""].join(), name = placeName(); if (soon.key === key) { if (soon.report && soon.look !== weeksLook()) { soon.look = weeksLook(); Season.leaves($("weeksout"), soon.report, esc); } return; }
+  const id = ++soon.ask, me = city, say = (h, t) => { $("weekshead").textContent = h; $("weeksnote").textContent = t; }; soon.key = key; soon.report = null; $("weeksout").innerHTML = ""; $("weekspdf").disabled = true; $("weekspdf").hidden = false; say(`The next few weeks in ${name}`, "Fetching the newest forecast…");
+  try {
+    await airReady; if (id !== soon.ask) return; const close = D.cities.concat(AIR).reduce((a, p) => (kmBetween(p, me) < kmBetween(a, me) ? p : a)), R = await Season.soon(Object.assign({}, me, { numbers }), name, 44, close.key, close.country, Date.now()); if (id !== soon.ask) return;
+    if (!R) { $("weekspdf").hidden = true; return say(`The next few weeks in ${name}`, close.country === "Australia" ? "The newest forecast has not reached us, and the last one is too old to use. Please try again tomorrow." : "This page covers Australia only for now. The next few months cover everywhere."); }
+    soon.report = R; soon.look = weeksLook(); say(`The next few weeks in ${name}`, "Updated every day."); Season.leaves($("weeksout"), R, esc); $("weekspdf").disabled = false;
+  } catch (e) { if (id === soon.ask) { soon.key = ""; say(`The next few weeks in ${name}`, "The forecast did not load. Check the connection and open this page again."); } }
+}
+async function savePdf(R, button, note, file) {
+  if (!R) return; $(button).disabled = true; $(note).textContent = "Making the PDF…";
+  try { const b = await Season.pdf(R, location.href), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${file}-${R.name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "report"}.pdf`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $(note).textContent = "Saved to your downloads."; }
+  catch (e) { $(note).textContent = e.message; } $(button).disabled = false;
 }
 // ---- how freak was that? The odds come from freak.js ----
 let freak = { kind: "hot", run: 3, x: null, key: "" };
@@ -755,17 +767,17 @@ const PAGES = {
   weather: { year: "The year", watch: "Watch it", numbers: "In numbers", download: "Download" },
   climate: { colours: "In colour", freak: "How freak was that?", since: "Since 1950", type: "Climate type", rain: "Rain and the day", wind: "Wind", records: "Records" },
   past: { birthday: "Your birthdays", season: "A whole season", day: "Any day" },
-  future: { day: "Meet a day", season: "Season ahead", ahead: "Years ahead", twins: "Climate twins", world: "The world", where: "Who warms fastest" },
+  future: { day: "Meet a day", season: "Season ahead", weeks: "Next few weeks", ahead: "Years ahead", twins: "Climate twins", world: "The world", where: "Who warms fastest" },
   whatif: { mix: "Mix it", guess: `Best guess for ${OUTLOOK.year}`, does: "What changed", outside: "Step outside", dials: "Every dial" },
   about: { how: "How it works", trust: "How far to trust it", questions: "Questions", credits: "Credits" },
   setup: { all: "Set up" }, spread: { all: "Results" }, degree: { all: "Degree days" }, refs: { all: "Reference years" }, files: { all: "Files" }, method: { all: "Method" }
 };
 if (NOW > OUTLOOK.year) delete PAGES.whatif.guess;
 /* What is made up and what was measured, said in a line that stays in view. Every page is made up unless it is listed here. */
-const MODEL = "Usual patterns, modelled from past measurements", REAL = { "climate.colours": MODEL, "climate.type": MODEL, "climate.rain": MODEL, "climate.wind": MODEL, "climate.freak": "Odds worked out from real records. Not a forecast", "climate.since": "Measured years, then projections", "climate.records": "Real records beside made-up weather", "place.proof": "Real records beside made-up weather", "place.twin": "Made-up weather and real extremes. Not a forecast", "place.station": "", past: "Real weather, measured at the time. Only the pictures are drawn", "future.ahead": "Climate projections, not measurements", "place.map": MODEL, "future.season": "An outlook with chances, not an official forecast", "future.world": "Climate projections, not measurements", "future.where": "Climate projections, not measurements", "refs.all": "Real years are labelled. The rest is made up", "method.all": "", about: "" };
+const MODEL = "Usual patterns, modelled from past measurements", REAL = { "climate.colours": MODEL, "climate.type": MODEL, "climate.rain": MODEL, "climate.wind": MODEL, "climate.freak": "Odds worked out from real records. Not a forecast", "climate.since": "Measured years, then projections", "climate.records": "Real records beside made-up weather", "place.proof": "Real records beside made-up weather", "place.twin": "Made-up weather and real extremes. Not a forecast", "place.station": "", past: "Real weather, measured at the time. Only the pictures are drawn", "future.ahead": "Climate projections, not measurements", "place.map": MODEL, "future.season": "An outlook with chances, not an official forecast", "future.weeks": "An outlook with chances, not an official forecast", "future.world": "Climate projections, not measurements", "future.where": "Climate projections, not measurements", "refs.all": "Real years are labelled. The rest is made up", "method.all": "", about: "" };
 /* What visitors see: four parts and About. Each part holds groups, and each group holds pages from the list above. The pages keep their old addresses. */
 const PARTS = {
-  season: ["Season ahead", { "The report": ["future.season"], "What’s usual here": ["place.map", "climate.rain", "climate.wind", "climate.type", "climate.records"] }],
+  season: ["Season ahead", { "Next few weeks": ["future.weeks"], "Next few months": ["future.season"], "What’s usual here": ["place.map", "climate.rain", "climate.wind", "climate.type", "climate.records"] }],
   make: ["Make weather data", { "A made-up year": ["weather.year", "weather.watch", "weather.numbers", "weather.download"], "Change the weather": ["whatif.mix", "whatif.guess", "whatif.does", "whatif.outside", "whatif.dials"], "Your own place": ["place.station"], "Expert tools": ["setup.all", "spread.all", "degree.all", "refs.all", "files.all", "method.all"] }],
   climate: ["Climate change", { "Years ahead": ["future.ahead", "climate.since"], "Then and now": ["climate.freak", "future.day"], "Around the world": ["future.twins", "future.world", "future.where"] }],
   fun: ["Fun", { "Weather twin": ["place.twin"], "Relive a day": ["past.birthday", "past.day", "past.season"], "In colour": ["climate.colours"] }],
@@ -773,15 +785,15 @@ const PARTS = {
 };
 const TABBED = ["season", "make", "climate", "fun"];
 const exists = id => { const [t, p] = id.split("."); return !!(PAGES[t] && PAGES[t][p]); }, pagesIn = g => g.filter(exists);
-const partOf = id => { for (const k in PARTS) for (const g in PARTS[k][1]) if (PARTS[k][1][g].includes(id)) return [k, g]; return ["season", "The report"]; };
-const groupsIn = k => Object.entries(PARTS[k][1]).filter(([, g]) => pagesIn(g).length), firstOf = k => pagesIn(groupsIn(k)[0][1])[0], home = () => firstOf("season").split(".");
+const partOf = id => { for (const k in PARTS) for (const g in PARTS[k][1]) if (PARTS[k][1][g].includes(id)) return [k, g]; return ["season", "Next few months"]; };
+const groupsIn = k => Object.entries(PARTS[k][1]).filter(([, g]) => pagesIn(g).length), firstOf = k => (k === "season" && exists("future.season") ? "future.season" : pagesIn(groupsIn(k)[0][1])[0]), home = () => firstOf("season").split(".");
 let page = "season"; const lastPage = {};
 const TABS = { place: "Place", weather: "Weather", climate: "Climate", past: "Past", future: "Future", whatif: "What if", about: "About", setup: "Set up", spread: "Results", degree: "Degree days", refs: "Years", files: "Files", method: "Method" };
 /* The expert tools, for numbers and files. */
 const EXPERT = ["setup", "spread", "degree", "refs", "files", "method"], isExpert = t => EXPERT.includes(t); let expert = null, past = null;
 let TW = null;
 let TW2 = null;
-const loadTwins = () => (TW ||= fetch("data/twins.json?v=43").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v, hot: j.hot, cold: j.cold, rec: j.rec }; }).catch(() => (TW = null)));
+const loadTwins = () => (TW ||= fetch("data/twins.json?v=44").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v, hot: j.hot, cold: j.cold, rec: j.rec }; }).catch(() => (TW = null)));
 /* Climate twins: the places whose months of highs, lows and rain today are closest to what is projected here. Months are counted from midwinter, so hemispheres can match. */
 const kmBetween = (a, b) => { const q = Math.PI / 180, c = Math.sin(a.lat * q) * Math.sin(b.lat * q) + Math.cos(a.lat * q) * Math.cos(b.lat * q) * Math.cos((a.lon - b.lon) * q); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); };
 const fullName = c => [c.name.replace(/ \(.*/, ""), c.state, c.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
@@ -918,7 +930,7 @@ function drawOver() {
   drawSoak(); const gap = avg(t) - avg(c); $("daywarn").textContent = FD.path === "ssp126" ? "This is the path with strong cuts. Try high emissions to see what they avoid." : gap >= 2 ? `None of this is settled. With strong cuts to emissions, ${city.name} would have about ${Math.round(gap)} fewer days above ${x} °C each year than on this path.` : "None of this is settled. How hot it gets depends on what the world emits from here.";
 }
 function redraw() {   // hidden charts have no width, so they are drawn when their tab opens
-  if (!city) return; if (tab === "place") { drawPlace(); drawProof(); } if (tab === "future" && page === "season") drawSeason(); if (tab === "climate") { if (page === "freak") drawFreak(); drawClimate(); drawRose(); drawDay(); drawObs(); if (stats) drawRecord(); }
+  if (!city) return; if (tab === "place") { drawPlace(); drawProof(); } if (tab === "future" && page === "season") drawSeason(); if (tab === "future" && page === "weeks") drawWeeks(); if (tab === "climate") { if (page === "freak") drawFreak(); drawClimate(); drawRose(); drawDay(); drawObs(); if (stats) drawRecord(); }
   if (tab === "future") { if (FD) { drawFutureDay(); drawWeek(); } drawTwins(); drawWorld(); drawZonal(); } if (tab === "about") drawWind(); if (tab === "weather" && last) { drawClose(); drawSky(); }
 }
 /* The twin sits on the report, after its first page, and on a page of its own. */
@@ -959,7 +971,7 @@ function named() {   // keeps the year box, the slider and the reminder bar in s
 let lent = false;   // true while the page, not the visitor, chose 2050
 function setYear(y, wait = 0, ours = false) { lent = ours; kind = ""; if (guess) { guess = false; drawGuess(); drawMixer(); } $("year").value = y; named(); address(); drawWorld(); drawClimate(); drawTwins(); request(wait); }
 let AIR = [], PLACES = {}, ALL = [];                             // airports, and every place on the page
-const airReady = fetch("data/airports.json?v=43").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
+const airReady = fetch("data/airports.json?v=44").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
 /* Which places lend this one their days, most used first. */
 async function drawBorrow() {
   await airReady; const c = city, sum = {}; numbers.near.flat().forEach(([id, w]) => { const k = id.split("-")[0]; sum[k] = (sum[k] || 0) + w; });
@@ -991,7 +1003,7 @@ function drawReport() { const m = city && MINE.find(x => x.row.key === city.key)
 const opened = f => (/\.gz$/i.test(f.name) ? new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text() : f.text());
 /* A real file to try: five years of hourly readings from Geraldton Airport. */
 async function trySample() {
-  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=43"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
+  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=44"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
   $("stname").value = "Geraldton sample"; $("stlat").value = "-28.80"; $("stlon").value = "114.70"; for (const k of ["stclock", "stunit", "stwind"]) $(k).value = ""; makeStation(text);
 }
 async function makeStation(sample) {
@@ -1073,7 +1085,7 @@ async function hand(name, text, type) {
     else { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   } catch (e) { $("msg").textContent = "The file was not saved."; }
 }
-const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=43` : `data/city/${key}.json?v=43`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
+const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=44` : `data/city/${key}.json?v=44`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
 async function setCity(key, keep) {
   if (!rowOf(key)) await airReady; if (!rowOf(key)) { key = "singapore"; keep = null; }
   wanted = key; $("city").value = rowOf(key).air ? "" : key; let next;
@@ -1107,7 +1119,7 @@ function startExpert() {
 }
 
 async function start() {
-  [D, G, season.official] = await Promise.all(["data/cities.json?v=43", "data/gmst.json", "data/official.json?v=43"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  [D, G, season.official] = await Promise.all(["data/cities.json?v=44", "data/gmst.json", "data/official.json?v=44"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
   Object.assign(OUTLOOK, season.official.outlook); if (Date.now() > Date.parse(season.official.ends) + 864e5) delete PAGES.future.season;   // that season is over
   const regions = [...new Set(D.cities.map(c => c.region))].sort();
   $("city").innerHTML = regions.map(g => `<optgroup label="${esc(g)}">${D.cities.filter(c => c.region === g).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}, ${esc(c.country)}</option>`).join("")}</optgroup>`).join("").replaceAll(">Singapore, Singapore<", ">Singapore<").replaceAll(">Kuwait City, Kuwait<", ">Kuwait City<");
@@ -1160,7 +1172,7 @@ async function start() {
   $("next").onclick = () => turn($("next").dataset.t, $("next").dataset.p); $("tocredits").onclick = e => { e.preventDefault(); turn("about", "credits"); }; $("totrust").onclick = e => { e.preventDefault(); turn("about", "trust"); }; $("tomethod").onclick = e => { e.preventDefault(); turn("method", "all"); };
   $("tabs").onkeydown = e => { const K = TABBED, i = K.indexOf(e.target.dataset.t) + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0); if (K[i] && K[i] !== e.target.dataset.t) { open(firstOf(K[i])); $("tabs").querySelector("[aria-selected=true]").focus(); } };
   $("normal").onclick = () => { dials = {}; cycles = {}; mixed(); setYear(NOW); };
-  $("seasonpdf").onclick = saveSeason; $("toseason").onclick = () => show("future", true, "season"); tap("freakkind", b => { freak.kind = b.k; drawFreak(); }); tap("freakruns", b => { freak.run = +b.r; drawFreak(); }); $("freakat").oninput = e => { freak.x = +e.target.value; drawFreak(); }; $("freakrec").onclick = () => { freak.x = city.freak.top[freak.kind + freak.run][0]; drawFreak(); };
+  $("seasonpdf").onclick = () => savePdf(season.report, "seasonpdf", "seasonnote", "season-ahead"); $("weekspdf").onclick = () => savePdf(soon.report, "weekspdf", "weeksnote", "next-few-weeks"); $("toweeks").onclick = () => { open("future.weeks"); scrollTo({ top: 0 }); }; $("tomonths").onclick = () => { open("future.season"); scrollTo({ top: 0 }); }; $("toseason").onclick = () => show("future", true, "season"); tap("freakkind", b => { freak.kind = b.k; drawFreak(); }); tap("freakruns", b => { freak.run = +b.r; drawFreak(); }); $("freakat").oninput = e => { freak.x = +e.target.value; drawFreak(); }; $("freakrec").onclick = () => { freak.x = city.freak.top[freak.kind + freak.run][0]; drawFreak(); };
   $("guessgo").onclick = () => setGuess(!guess); $("guesssee").onclick = () => { show("weather", true, "year"); scrollTo(0, 0); }; $("guessmade").textContent = OUTLOOK.made; document.querySelectorAll(".gy").forEach(e => { e.textContent = OUTLOOK.year; });
   addEventListener("popstate", () => { const a = readAddress(); past.fromAddress(); if (tab === "past" && a.t === "past") past.draw(); if (a.w !== seed) { seed = a.w; kind = ""; request(); } if (a.t !== tab || (a.g || Object.keys(PAGES[tab])[0]) !== page) show(a.t, false, a.g); if (a.o !== guess) { setGuess(a.o); return; } if (+$("year").value !== a.y || $("path").value !== a.p) { $("path").value = a.p; $("year").value = a.y; named(); drawWorld(); drawClimate(); request(); } if (a.c && a.c !== city.key) setCity(a.c); });
   $("years").onchange = () => { view = 0; request(); };

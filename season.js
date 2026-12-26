@@ -53,7 +53,6 @@
     const f = k >> 6, buf = k < 0 ? null : (files[f] ||= await need(`data/season/p${f}.bin?v=${version}`, "arrayBuffer")), out = { meta, maps, mine: buf && unpack(buf, k & 63), borrowed, real: null, dry: null, au: null };
     if (k >= 0 && near === "Australia") try { const a = await need(`data/season/australia.json?v=${version}`, "json"), v = a.places[borrowed ? nearest : city.key]; if (v) out.au = { start: a.start, t: v[0].map(r => r.map(q => q / 10)), p: v[1].map(r => r.map(q => q / 100)) }; } catch (e) { out.au = null; }   // the Bureau's and the UK Met Office's runs, for Australia only (build/aus_apply.py)
     if (k >= 0) try { out.dry = (await need(`data/drought/${k >> 6}.json?v=${version}`, "json"))[k & 63]; } catch (e) { out.dry = null; }   // how dry the place already is (build/drought_build.py)
-    if (k >= 0 && near === "Australia") try { const w = await need(`data/weeks.json?v=${version}-${Math.floor(Date.now() / 864e5)}`, "json"); const spots = borrowed ? root.Season.spots(await new Response((await fetch(`data/spot.gz?v=${version}-${Math.floor(Date.now() / 864e5)}`)).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()) : null; if (!borrowed || spots.start === w.start && spots.daily === w.daily.start) out.weeks = { w, key: city.key, spots, place: borrowed ? { lat: city.lat, lon: city.lon, told: !!(city.air && city.air.told) } : null }; } catch (e) { out.weeks = null; }   // the next few weeks, for Australia only (build/weeks_now.py)
     try {
       index ||= await need(`data/past.json?v=${version}`, "json"); let best = null;
       for (const [id, km] of (index.places[city.key] || []).filter(p => p[1] <= 40)) { const v = await seasons(id, months), t = v.filter(o => o.t !== null), n = t.length + 4 * t.filter(o => o.y >= 2018).length; if (t.length >= 20 && (!best || n > best.n)) best = { n, id, km, years: v, name: index.stations[id][0].replace(/ Amo$/, "") || "the airport weather station" }; }   // long records win, and so do ones that reach today
@@ -70,6 +69,15 @@
   }
   const between = ([a, b], p) => { const lo = Math.min(near(a * 100), near(p * 100)), hi = Math.max(near(b * 100), near(p * 100)), end = v => (v >= 95 ? "over 90%" : v <= 5 ? "under 10%" : v + "%"); return end(lo) === end(hi) ? end(lo) : `${lo <= 5 ? "under 10%" : lo + "%"} to ${end(hi)}`; };
   const STRONG = [1958, 1966, 1973, 1983, 1988, 1992, 1998, 2016, 2024];   // years after a strong El Nino began (NOAA's Oceanic Nino Index at 1.5 or more)
+
+  const fig = (draw, title, note, data, o = {}) => ({ kind: "fig", draw, title, note, data, ...o });
+  /* The next few weeks, for Australia only (build/weeks_now.py, weeks.js): a report of its own, or null where there is none. nearest and near as in load(). */
+  async function soon(city, name, version, nearest, near, today) {
+    if (near !== "Australia") return null; const at = `?v=${version}-${Math.floor(today / 864e5)}`, w = await need("data/weeks.json" + at, "json"), known = !!w.places[city.key]; let spots = null;
+    if (!known) { const r = await fetch("data/spot.gz" + at); if (!r.ok) throw new Error("spot.gz"); spots = root.Season.spots(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); if (spots.start !== w.start || spots.daily !== w.daily.start) throw new Error("The two files are from different days"); }
+    const pages = root.Season.weeks({ name, w, key: city.key, spots, place: known ? null : { lat: city.lat, lon: city.lon, told: !!(city.air && city.air.told) }, numbers: city.numbers, south: city.lat <= -23.5, today, fig }), d = new Date(today + 8 * 36e5);
+    return pages && { name, span: `as of ${d.getUTCDate()} ${LONG[d.getUTCMonth()]} ${d.getUTCFullYear()}`, stripes: null, pages };
+  }
 
   /* m: the worker's answer. x: what load() gave. lean: how far each month of the year leans, deg C and share of rain. */
   function report(city, name, m, x, official, lean, today) {
@@ -110,7 +118,6 @@
     const budget = [["Luck of the weather", luck, "luck"], ["The lean could be wrong", 1.28 * Math.hypot(0.5 * shift, 0.1)], ["Local warming could be faster or slower", 1.28 * 0.25 * Math.abs(mean(T1) - mean(T0))], ["El Niño could be stronger or weaker", 1.28 * 0.5 * Math.abs(perNino)], ["The world could be warmer or cooler", 0.12 * city.warm.mean], ["Only 120 seasons were made", luck / Math.sqrt(120)]].sort((a, b) => b[1] - a[1]), all = Math.hypot(...budget.map(b => b[1])), share = luck * luck / (all * all);
     const test = au ? official.tests.aus.bins : tropic ? meta.test.near : meta.test.far, grade = au ? "Fair" : tropic ? "Fair to good" : "Weak to fair";
 
-    const fig = (draw, title, note, data, o = {}) => ({ kind: "fig", draw, title, note, data, ...o });
     // what stands out, best first
     const pick = [], say = (w, big, text) => pick.push({ w, big, text }), rec = H && H.record;
     if (mine) say(Math.abs(hotAll - total / 2) / (total / 2) + 0.55, `${Math.max(hotAll, total - hotAll)} of ${total}`, `forecast runs give ${name} a ${hotAll > total / 2 ? "warmer" : "cooler"} season than ${au ? "usual for their models lately" : "their models’ last eight forecasts did"}: ${listed(sets.map((q, i) => `${hotAll > total / 2 ? hots[i] : q[1].length - hots[i]} of ${q[1].length} from ${from[q[0]]}`))}.${tropic || au ? "" : " We trust only part of that lean."}`);
@@ -124,7 +131,6 @@
     const ski = snowy && (real && real.years.snowy !== null ? real.years.snowy >= 3 : Math.min(...city.numbers.min) <= -4);   // ski fields only where snow is a regular part of winter
     const life = m.life && root.Season.lives ? root.Season.lives({ city, name, life: m.life, months: M, year: official.year, short, real, lean, fig, dryTime, snowy, ski }) : null; if (life) life.stand.forEach((o, i) => say(2 - i / 10, o[0], o[1]));
     const dry = x.dry && root.Season.drought ? root.Season.drought({ name, d: x.dry, next, usual, pile: G, len, months: M, year: official.year, short, fig, meta, dials: dryTime ? [] : DIAL, rank, official: (official.drought || []).filter(o => covers(o, city) && (!o.near || Math.hypot((city.lat - o.near[0]) * 111, (city.lon - o.near[1]) * 111 * Math.cos(city.lat * Math.PI / 180)) < o.near[2])).filter((o, i, v) => o.near || !v.some(q => q.near)) }) : null; if (dry && dry.stand) say(2.2, ...dry.stand);
-    const soon = x.weeks && root.Season.weeks ? root.Season.weeks({ name, ...x.weeks, numbers: city.numbers, south: city.lat <= -23.5, today, fig }) : null; if (soon && soon.stand) say(2.3, ...soon.stand);
     const stand = pick.sort((a, b) => b.w - a.w).slice(0, 5);
 
     // the numbers table
@@ -144,7 +150,6 @@
     pages.push({ hero: true, blocks: [
       { kind: "chances", list: [{ a: "Warmer", b: "Cooler", p: warm, band: between(warmBand, warm), ends: warmBand }].concat(wet === null ? [] : [{ a: "Wetter", b: "Drier", p: wet, band: between(wetBand, wet), ends: wetBand, rain: true }]), note: `${extra < 0.5 || warm < 0.575 ? "Long-term warming lifts the temperature chance." : near(warm * 100) - near(extra * 100) < 10 ? "The forecast lean and long-term warming both push the temperature chance up." : extra < 0.5 + (warm - 0.5) / 2 ? "Most of the temperature chance is long-term warming." : "Part of the temperature chance is long-term warming."} Against the climate of the last few years, the chance of a warmer season is ${odds(extra)}. The marks on each bar show the fair range for the chance itself.` },
       { kind: "stand", title: "What stands out", list: stand }] });
-    if (soon) pages.push(...soon.pages);
     if (life) pages.push(...life.pages);
     if (dry) pages.push(dry.page);
     // 2. the runs
@@ -193,6 +198,6 @@
     return { name, span, issued, city: { lat: city.lat, lon: city.lon }, stripes: H && H.pts.map(o => o.v), old: age > 40 ? `This report uses outlooks read ${age} days ago. Newer ones will be better.` : "", lead: `${lead} ${rainy}`, borrowed: x.borrowed, meta, maps: x.maps, pages, facts: `${mine ? total : meta.runs + meta.europe.runs} forecast runs from ${many} models, ${billion} billion model values${H ? `, ${H.pts.length} real seasons` : ""} and 120 possible ones` };
   }
 
-  root.Season = { report, load, chance, pair, mean, LONG };
+  root.Season = { report, load, soon, chance, pair, mean, LONG };
   if (typeof module !== "undefined") module.exports = root.Season;
 })(typeof self !== "undefined" ? self : globalThis);

@@ -259,6 +259,8 @@ The skill score is 0.53 (0.51 to 0.55), where 0 is no better than always saying 
 
 Chances came true about as often as claimed at every range. On 119 of 2026's real forecasts, warmth still helped to the third week and rain to the second, but weeks came out warmer than usual more often than the later chances said (58% against 52% for highs in the third week), because "usual" is 2006 to 2025 and the climate has warmed since the middle of it.
 
+**Down to luck.** The page "Next few weeks" calls a week down to luck by the same rule: from the first week that cuts the squared miss by less than 4% (or under 2% at the low end of the range over years), every later week is luck too and shows only the usual. Outside the tropics, warmth beats luck for weeks starting up to 23 days after the forecast began and rain up to 13. In the tropics it is all 38 days tested for warmth and 19 for rain. The page counts from tomorrow, so an older forecast reaches luck sooner.
+
 **Single days, and the first week, for Australia.** These come from the European Centre's 15-day forecast (51 runs, about a day behind), because the 46-day copy is three to four days old. `build/days_past.py` reads every fourth forecast from October 2020 on, 566 in all, and `build/days_fit.py` fits a line at each place for highs and lows, and one logistic curve for rain of 1 mm or more. Every score below is from years left out of the fitting. Days are shown while the forecast cut the squared miss of both highs and lows by at least a quarter, which is ten days after it began.
 
 | Days after the forecast began | High, typical miss | Low, typical miss | Rain chance, skill over the usual chance |

@@ -155,13 +155,13 @@
       d.list.forEach((o, i) => { const y = 24 + i * h, c = o.cold ? "cool" : "hot", b = y + h * 0.62; p.text(0, y + h * 0.3, o.name, { c: "ink", bold: true, size: 13.5, halo: true }); p.text(W, y + h * 0.3, `${num(o.n)} (${num(o.a)}–${num(o.b)})`, { a: "end", c: "ink", size: 13.5, halo: true }); p.rect(x(o.a), b - 4, Math.max(3, x(o.b) - x(o.a)), 8, { c, o: 0.26, r: 4 }); for (const v of o.past) p.dot(x(clamp(v, 0, d.len)), b + 9, 2.4, { c: "gold", o: 0.8 }); p.dot(x(o.u), b, 5, { c: "soft", hollow: true }); p.dot(x(o.n), b, 6, { c, ring: "bg" });
         p.tip(0, y, W, h, `${o.name}: ${o.n} ${unit} this season, 8 seasons in 10 from ${o.a} to ${o.b}. Usually ${o.u}.${o.past.length ? ` The last ten years really had ${Math.round(Math.min(...o.past))} to ${Math.round(Math.max(...o.past))}.` : ""}`); });
     }],
-    /* The next few weeks, one row each: usual (hollow), the forecast's middle (solid) and its range. Weeks too far ahead to call show only the usual range, in grey. */
+    /* The next few weeks, one row each: usual (hollow), the forecast's middle (solid) and its range. Weeks that are down to luck show only the usual range, in grey. */
     ahead: [(W, d) => d.list.length * 50 + 40, (p, W, H, d) => {
       const h = (H - 40) / d.list.length, all = d.list.flatMap(o => [o.a, o.b, o.u]), lo = d.hot ? Math.min(...all) - 0.5 : 0, hi = Math.max(...all) + (d.hot ? 0.5 : 1), x = scale(lo, hi, 8, W - 14), end = H - 20, c = d.hot ? "hot" : "teal", num = v => label(d.hot ? +v.toFixed(1) : Math.round(v)) + d.list[0].unit;
       for (const t of ticks(lo, hi, W < 420 ? 4 : 5)) { p.line([[x(t), 22], [x(t), end]], { c: "line" }); p.text(clamp(x(t), 8, W - 16), H - 5, label(t) + (d.hot ? "°" : ""), { a: "middle" }); }
       key(p, 0, 12, [{ s: "Forecast", kind: "dot", c }, { s: "Usual", kind: "dot", c: "soft", hollow: true }]);
       d.list.forEach((o, i) => { const y = 24 + i * h, b = y + h * 0.68; p.text(0, y + h * 0.32, o.name, { c: "ink", bold: true, size: 13.5, halo: true }); p.text(W, y + h * 0.32, o.say, { a: "end", c: o.blank ? "soft" : "ink", size: 13.5, halo: true }); p.rect(x(o.a), b - 4.5, Math.max(3, x(o.b) - x(o.a)), 9, { c: o.blank ? "soft" : c, o: o.blank ? 0.18 : 0.28, r: 4 }); p.dot(x(o.u), b, 5, { c: "soft", hollow: true }); if (!o.blank) p.dot(x(o.n), b, 6, { c, ring: "bg" });
-        p.tip(0, y, W, h, `${o.name}: ${o.blank ? "too far ahead to call" : `about ${num(o.n)}`}, 8 in 10 from ${num(o.a)} to ${num(o.b)}. Usually ${num(o.u)}.`); });
+        p.tip(0, y, W, h, `${o.name}: ${o.blank ? o.say.toLowerCase() : `about ${num(o.n)}`}, 8 in 10 from ${num(o.a)} to ${num(o.b)}. Usually ${num(o.u)}.`); });
     }],
     /* Single days: highs and lows with their ranges and the usual, over the chance of rain. */
     daily: [() => 320, (p, W, H, d) => {
@@ -171,12 +171,10 @@
         p.rect(m - w * 0.3, base - wet(r[8]), w * 0.6, Math.max(1, wet(r[8])), { c: "teal", o: 0.7, r: 2 }); p.text(m, base - wet(r[8]) - 4, r[8] < 5 ? "<5%" : Math.round(r[8] / 5) * 5 + "%", { a: "middle", size: w < 38 ? 11 : 12.5, halo: true }); p.text(m, H - 23, o.day, { a: "middle", c: "ink", bold: true, size: w < 38 ? 11.5 : 13 }); p.text(m, H - 7, o.n, { a: "middle" });
         p.tip(m - w / 2, 20, w, H - 24, `${o.day} ${o.n}: high ${deg(r[0])} (${deg(r[1])} to ${deg(r[2])}), usually ${deg(r[3])}. Low ${deg(r[4])} (${deg(r[5])} to ${deg(r[6])}), usually ${deg(r[7])}. Chance of rain ${r[8]}%, usually ${r[9]}%`); });
     }],
-    /* How often past forecasts picked the right side of usual, week by week. */
-    trust: [() => 190, (p, W, H, d) => {
-      const right = W - 62, x = scale(0, 3, 70, right - 24), y = scale(0.45, 0.9, H - 40, 22); yAxis(p, 38, right, y, [0.5, 0.6, 0.7, 0.8, 0.9], v => Math.round(v * 100) + "%", 0.5);
-      for (const [v, c] of [[d.t, "hot"], [d.r, "teal"]]) { p.line(v.map((q, i) => [x(i), y(q)]), { c, w: 2.4 }); v.forEach((q, i) => p.dot(x(i), y(q), 5, { c, ring: "bg" })); }
-      d.names.forEach((s, k) => { const X = x(k); p.text(X, H - 22, `Week ${k + 1}`, { a: "middle", c: "ink", bold: true }); if (W > 480) p.text(X, H - 6, s, { a: "middle" }); p.tip(X - 26, 20, 52, H - 60, `${s}: right side of usual ${Math.round(d.t[k] * 100)}% of the time for warmth, ${Math.round(d.r[k] * 100)}% for rain`); });
-      ends(p, right - 10, [{ y: y(d.t[3]), s: "Warmth", c: "hot", bold: true }, { y: y(d.r[3]), s: "Rain", c: "teal", bold: true }], 15, 22, H - 34); p.text(44, y(0.5) + 14, "Coin toss");
+    /* Week by week, did past forecasts beat luck? One row each for days, nights and rain. Grey cells are down to luck. */
+    luck: [(W, d) => d.rows.length * 76 + 40, (p, W, H, d) => {
+      const n = d.weeks.length, w = W / n, h = (H - 40) / d.rows.length, small = w < 100; d.weeks.forEach((s, i) => { p.text((i + 0.5) * w, 13, `Week ${i + 1}`, { a: "middle", c: "ink", bold: true }); p.text((i + 0.5) * w, 30, small ? s : "from " + s, { a: "middle", size: 12 }); });
+      d.rows.forEach((r, k) => { const y = 40 + k * h; p.text(0, y + 17, r.name, { c: "ink", bold: true, size: 13.5 }); r.v.forEach((q, i) => { const on = r.beats[i], t = y + 24, b = h - 30; p.rect(i * w + 1.5, t, w - 3, b, { c: on ? r.c : "soft", o: on ? 0.14 + 0.5 * Math.max(0, Math.min(1, (q - 0.5) / 0.35)) : 0.13, r: 4 }); p.text((i + 0.5) * w, t + b / 2 - 2, Math.round(q * 100) + "%", { a: "middle", c: on ? "ink" : "soft", bold: true, size: 15 }); p.text((i + 0.5) * w, t + b / 2 + 14, on ? (small ? "Better" : "Better than luck") : small ? "Luck" : "Down to luck", { a: "middle", c: on ? "ink" : "soft", size: 12 }); p.tip(i * w, t, w, b, `${r.name}, week ${i + 1}: right ${Math.round(q * 100)}% of the time, ${on ? "better than luck" : "down to luck"}`); }); });
     }],
     /* Hours of the day across, months down: how often each hour suits being outside. */
     clock: [() => 172, (p, W, H, d) => {
@@ -231,8 +229,9 @@
   const tall = (b, W) => DRAW[b.draw][0](W, b.data), split = s => s.split("**").map((t, i) => [t, i % 2 === 1]);
 
   // ---- on the page ----
-  async function show(box, R, esc) {
-    await loadCoast(); const dark = (c => c.length > 2 && +c[0] + +c[1] + +c[2] < 330)((getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [])), pencil = document.createElement("canvas").getContext("2d"), wide = (s, o = {}) => { pencil.font = `${o.bold ? 600 : 400} ${o.size || 12.5}px ${o.title ? "Archivo" : getComputedStyle(document.body).fontFamily}`; return pencil.measureText(s).width; };
+  /* Everything but the first page's sky. first: words to go above the pages. */
+  function leaves(box, R, esc, first = "") {
+    const dark = (c => c.length > 2 && +c[0] + +c[1] + +c[2] < 330)((getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [])), pencil = document.createElement("canvas").getContext("2d"), wide = (s, o = {}) => { pencil.font = `${o.bold ? 600 : 400} ${o.size || 12.5}px ${o.title ? "Archivo" : getComputedStyle(document.body).fontFamily}`; return pencil.measureText(s).width; };
     const W = Math.min(box.clientWidth || 340, 860), two = W >= 660, half = two ? (W - 32) / 2 : W; let n = 0;
     const svg = (b, w, what) => { const h = Math.round(tall(b, w)), p = svgPen(dark, wide); DRAW[b.draw][1](p, w, h, b.data, R); return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(what)}">${p.out.join("")}</svg>`; }, rich = t => split(t).map(([s, b]) => (b ? `<b>${esc(s)}</b>` : esc(s))).join("");
     const fig = (b, w) => `<figure>${`<figcaption><span>Figure ${++n}</span><b>${esc(b.title)}</b></figcaption>`}${svg(b, w, b.title + ". " + b.note)}<p class="note">${esc(b.note)}</p></figure>`;
@@ -243,14 +242,18 @@
       tech: b => `<p class="hood">${rich(b.text)}</p>`, foot: b => `<p><b>${esc(b.text)}</b></p>`,
       table: b => `${b.title ? `<h3 style="margin-top:30px">${esc(b.title)}</h3>` : ""}<div class="wide"><table class="cmp seasontable${b.wide || b.cols ? " words" : ""}"><thead><tr>${b.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map((c, i) => (i ? `<td>${i === (b.strong ?? (b.wide ? 1 : 2)) ? `<b>${esc(c)}</b>` : esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr>`).join("")}</tbody></table></div>${b.note ? `<p class="note">${esc(b.note)}</p>` : ""}`,
       list: b => `<h3>${esc(b.title)}</h3><ul class="said">${b.items.map(o => `<li>${o.lead ? `<b>${o.url ? `<a href="${esc(o.url)}">${esc(o.lead)}</a>` : esc(o.lead)}.</b> ` : ""}${esc(o.text)}</li>`).join("")}</ul>${b.note ? `<p>${esc(b.note)}</p>` : ""}` };
-    let out = `<section class="sky"><div id="skymap"></div><div class="skykey"><span>−3°</span><i></i><span>+3 °C</span></div><h1>The season ahead in ${esc(R.name)}</h1><p class="when">${esc(R.span)}</p><p class="lead">${esc(R.lead)}</p><p class="facts">${esc(R.facts)}. The map is the average of the forecast runs against the last eight years’.</p></section>${R.old ? `<p><b>${esc(R.old)}</b></p>` : ""}${R.borrowed ? `<p class="note">NOAA’s runs are taken from the nearest place on our list.</p>` : ""}`;
+    let out = first;
     for (const page of R.pages) {
       out += `<section class="leaf">${page.hero ? "" : `<div class="ribbon" aria-hidden="true">${ribbon(R).map(c => `<i style="background:rgb(${c})"></i>`).join("")}</div><p class="kick">${esc(page.kicker)}</p><h3 class="head">${esc(page.title)}</h3><p>${esc(page.intro)}</p>`}`;
       for (let i = 0; i < page.blocks.length; i++) { const b = page.blocks[i], c = page.blocks[i + 1]; if (b.kind !== "fig") out += block[b.kind](b); else if (b.half && c && c.half) { out += `<div class="pairs">${fig(b, half)}${fig(c, half)}</div>`; i++; } else out += fig(b, W); }
       out += "</section>";
     }
-    box.innerHTML = out + `<div class="tipbox" hidden></div>`; const sky = worldMap(R, "t", 3, Math.min(1500, Math.round(W * 2)), { stops: GLOW, back: null, coast: "rgba(255,255,255,.6)" }); sky.setAttribute("role", "img"); sky.setAttribute("aria-label", `World map of forecast temperature, centred on ${R.name}`); box.querySelector("#skymap").append(sky);
+    box.innerHTML = out + `<div class="tipbox" hidden></div>`;
     const tip = box.querySelector(".tipbox"), over = e => { const t = e.target.closest && e.target.closest("[data-tip]"); tip.hidden = !t; if (!t) return; tip.textContent = t.dataset.tip; const r = box.getBoundingClientRect(), q = t.getBoundingClientRect(), w = tip.offsetWidth; tip.style.left = clamp(q.left + q.width / 2 - r.left - w / 2, 0, Math.max(0, r.width - w)) + "px"; tip.style.top = Math.max(0, q.top - r.top - tip.offsetHeight - 6) + "px"; }; box.onpointermove = over; box.onpointerdown = over; box.onpointerleave = () => (tip.hidden = true);
+  }
+  async function show(box, R, esc) {
+    await loadCoast(); const W = Math.min(box.clientWidth || 340, 860); leaves(box, R, esc, `<section class="sky"><div id="skymap"></div><div class="skykey"><span>−3°</span><i></i><span>+3 °C</span></div><h1>The season ahead in ${esc(R.name)}</h1><p class="when">${esc(R.span)}</p><p class="lead">${esc(R.lead)}</p><p class="facts">${esc(R.facts)}. The map is the average of the forecast runs against the last eight years’.</p></section>${R.old ? `<p><b>${esc(R.old)}</b></p>` : ""}${R.borrowed ? `<p class="note">NOAA’s runs are taken from the nearest place on our list.</p>` : ""}`);
+    const sky = worldMap(R, "t", 3, Math.min(1500, Math.round(W * 2)), { stops: GLOW, back: null, coast: "rgba(255,255,255,.6)" }); sky.setAttribute("role", "img"); sky.setAttribute("aria-label", `World map of forecast temperature, centred on ${R.name}`); box.querySelector("#skymap").append(sky);
   }
 
   // ---- as a PDF: A4, vector charts, real text, links that work ----
@@ -260,7 +263,7 @@
   const loadKit = () => (kit ||= Promise.all([script("pdf/jspdf.umd.min.js"), font("pdf/report-regular.ttf"), font("pdf/report-semibold.ttf"), font("pdf/report-title.ttf")]).catch(e => { kit = null; throw e; }));
   async function pdf(R, address) {
     const [, plain, bold, title] = await loadKit(); await loadCoast(); const d = new root.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true }), L = 18, W = 174, FULL = 660, U = W / FULL, GAP = 20, TOP = 18, END = 279, NIGHT = [20, 18, 27], C = Object.fromEntries(Object.entries(COLOUR).map(([k, v]) => [k, rgb(v[0])]));
-    for (const [f, data, name, style] of [["r", plain, "S", "normal"], ["b", bold, "S", "bold"], ["t", title, "T", "normal"]]) { d.addFileToVFS(f + ".ttf", data); d.addFont(f + ".ttf", name, style); } d.setProperties({ title: `Season ahead: ${R.name}, ${R.span}`, author: "Weather maker", subject: "Season-ahead report" });
+    for (const [f, data, name, style] of [["r", plain, "S", "normal"], ["b", bold, "S", "bold"], ["t", title, "T", "normal"]]) { d.addFileToVFS(f + ".ttf", data); d.addFont(f + ".ttf", name, style); } d.setProperties({ title: `${R.pages[0].hero ? "Season ahead" : "Next few weeks"}: ${R.name}, ${R.span}`, author: "Weather maker", subject: R.span });
     let y = 0, dry = false, small = 1, n = 0; const high = pt => pt * 0.3528 * 1.3;
     /* Words, wrapped. o: size, c (colour), x, w, after, lead and url (bold, maybe linked, words to start with), title, bold. **Bold** parts are allowed. */
     const write = (text, o = {}) => {
@@ -293,5 +296,5 @@
     const N = d.getNumberOfPages(); for (let i = 1; i <= N; i++) { d.setPage(i); d.setFont("S", "normal"); d.setFontSize(8.5); d.setTextColor(...C.soft); d.textWithLink("Made with Weather maker, by Jay Stein, built with Claude", L, 288, { url: address }); d.text(`${R.name}, ${R.span}   ${i} of ${N}`, L + W, 288, { align: "right" }); }
     return d.output("blob");
   }
-  Object.assign(root.Season, { show, pdf });
+  Object.assign(root.Season, { show, leaves, pdf });
 })(typeof self !== "undefined" ? self : globalThis);
