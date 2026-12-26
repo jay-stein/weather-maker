@@ -154,7 +154,7 @@ So a normal distribution is used, but only for small or slow things. It never de
 
 ## Chance and seeds
 
-The model is random but repeatable. A seed (the **weather number** on the page) starts a small pseudo-random generator, mulberry32. Temperature, rain, wind wobble, thunder, gusts and direction each get their own stream made from the same seed. So changing one does not disturb the others.
+The model is random but repeatable. A seed (the **seed number** on the page) starts a small pseudo-random generator, mulberry32. Temperature, rain, wind wobble, thunder, gusts and direction each get their own stream made from the same seed. So changing one does not disturb the others.
 
 The same place, settings, seed and version give the same year. The same seed is also used for today's climate and the future one, so the two can be compared day by day with chance held still. A seed does not carry over between places in any useful way: seed 5 in Perth and seed 5 in Sydney are not the same weather system.
 
