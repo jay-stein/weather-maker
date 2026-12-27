@@ -239,6 +239,22 @@ The first test flatters the newcomers, because its NOAA runs are older than the 
 
 In Australia the January to March lean is now the plain average of five things: NOAA, Europe, the Bureau, the UK and past El Niños. It is not halved there. Over the 24 years the full lean cut the typical miss by 8.6%, and the old rule by 2.7% in the south. Its chances came true at least as often as claimed: 57% given, 56% happened; 64%, 75%; 74%, 88%. The Bureau's and the UK's models share much of their code, so they are not fully independent. Their past runs cover 1993 to 2016, so `build/aus_apply.py` takes off 0.48 °C of world warming, made local, to set them beside the others. The UK's own forecasts for 2021 to 2026 sat 0.34 °C above its 1993 to 2016 average over Australia, so that is about right and if anything cautious.
 
+**The same test for later seasons, for Australia.** Run in December 2026 on 1993 or 1994 to 2016, at 34 or 35 places, each with starts one month before the season. "Miss cut" is how much smaller the typical temperature miss is than assuming a usual season.
+
+| Season | Miss cut: NOAA and past El Niños | All five, not halved | Bureau and UK added to the first mix | Better in this share of redraws | Better years | All five beat the mix without the Bureau and UK, share of redraws | Europe's model alone, miss cut | Use the Bureau and UK? |
+|---|---|---|---|---|---|---|---|---|
+| February to April | 8.2% | 14.5% | +5.7% | 100% | 15 of 23 | 80% | 16.3% | yes |
+| March to May | 7.7% | 14.2% | +5.6% | 99% | 13 of 24 | 77% | 19.3% | yes |
+| April to June | 6.7% | 15.7% | +7.6% | 96% | 12 of 24 | 76% | 22.5% | yes |
+| May to July | 6.9% | 15.3% | +7.9% | 98% | 15 of 24 | 90% | 19.1% | yes |
+| June to August | 11.6% | 15.9% | +4.7% | 100% | 16 of 24 | 97% | 16.1% | yes |
+| July to September | 9.9% | 9.6% | +0.1% | 50% | 13 of 24 | 28% | 6.5% | no |
+| August to October | 8.5% | 10.5% | +2.1% | 98% | 17 of 24 | 70% | 9.0% | yes |
+| September to November | 8.7% | 10.6% | +2.1% | 95% | 13 of 24 | 73% | 9.2% | yes |
+| October to December | 9.5% | 12.6% | +3.2% | 100% | 15 of 24 | 84% | 11.9% | yes |
+
+They helped in eight of the nine, most from February to August. In July to September they added nothing, so that season should go back to the older mix. The gains from August to November are about 2%, and with nine seasons tested one of the smaller ones could be luck. The Bureau's and UK's own part is less certain than the whole: once Europe's model is in the mix, they added more in 70% to 97% of redraws. Europe's model alone beat all five in the first five of these seasons, by up to 7 points, which a future version could look into. As with January to March, the NOAA runs in this test are older than the ones the report uses, which flatters the newcomers. Each monthly refresh repeats its season's test before anything changes.
+
 **Drought.** `droughtpage.js` asks if the 12 months to the end of the season will rank in the driest tenth on the place's own record, the Bureau of Meteorology's [level for a serious shortage](https://www.bom.gov.au/climate/drought/drought-definitions.html) (the driest twentieth is severe). Nine of those months are already measured. The other three come from the report's 120 seasons, scaled to the same rain record. Rain comes from a gauge where one is recent and long enough (1,225 places), then CHIRPS in Africa (300), then GPCP, whose cells are about 250 km wide (1,884). ERA5 fills the newest weeks, scaled to each place's usual, and days not yet measured get the usual rain. Satellite cells can take in wet mountains beside a dry town, as at Lima, so a cell is used only if its usual year is 0.6 to 1.67 times the place's own. That leaves 194 places with no drought page.
 
 `build/drought_build.py` replayed 1991 to 2026 at 3,345 places, borrowing the last three months from other years:
