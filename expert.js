@@ -74,7 +74,7 @@ const NUDGE = { warm: ["Warmer or colder, °C", 0.1, "Added to every reading"], 
 const OCEAN = { nino: "El Niño", iod: "Indian Ocean dipole", nao: "North Atlantic Oscillation" };
 function drawSetup() {
   if (!app.city()) return; const D = app.dials(), C = app.cycles(), lim = app.limits();
-  $("xplace").textContent = `${app.city().name}, set up by numbers`;
+  $("xplace").textContent = `Many possible years for ${app.city().name}`;
   $("xmain").innerHTML = box("x-year", "Climate of the year", app.year(), app.now, 2150, 1) + `<label>Emissions<select id="x-path">${Object.entries(app.paths).map(([k, n]) => `<option value="${k}"${k === app.path() ? " selected" : ""}>${n}</option>`).join("")}</select></label><label>World warming<select id="x-world">${[["low", "Low estimate"], ["best", "Best estimate"], ["high", "High estimate"]].map(([k, n]) => `<option value="${k}"${k === set.world ? " selected" : ""}>${n}</option>`).join("")}</select></label><label>Each year runs<select id="x-from">${Object.entries(START).map(([k, n]) => `<option value="${k}"${+k === set.from ? " selected" : ""}>${n[0]}</option>`).join("")}</select></label>` + box("x-count", "Simulated years", set.count, 10, 500, 10, "10 to 500") + box("x-seed", "Seed number", app.seed(), 1, 999999, 1, "Same number, same years");
   $("xwhat").innerHTML = Object.entries(NUDGE).map(([k, n]) => box("x-d-" + k, n[0], D[k] || 0, lim[k][0], lim[k][1], n[1], n[2])).join("") + Object.entries(OCEAN).map(([k, n]) => box("x-c-" + k, n, C[k] || 0, -3, 3, 0.1, "1 is a usual-sized event")).join("");
   $("xmonths").innerHTML = `<p class="note">Extra warmth, °C</p><div class="cells">${MON.map((m, i) => `<label>${m}<input type="number" id="x-w-${i}" value="${set.warm[i]}" min="-10" max="10" step="0.1" inputmode="text"></label>`).join("")}</div><p class="note">Extra rain, %</p><div class="cells">${MON.map((m, i) => `<label>${m}<input type="number" id="x-r-${i}" value="${set.rain[i]}" min="-80" max="100" step="5" inputmode="text"></label>`).join("")}</div>`;
@@ -212,7 +212,7 @@ function saveGrid() { const k = $("xvar").value, v = full.year[k], rows = [["Yea
 function draw() {
   const t = app.tab(); if (!app.expert(t) || !app.city()) return; if (!run || run.q.key !== app.city().key) { document.querySelectorAll(".xneeds").forEach(e => { e.hidden = true; }); document.querySelectorAll(".xwait").forEach(e => { e.hidden = false; }); drawStale(); return; }
   document.querySelectorAll(".xneeds").forEach(e => { e.hidden = false; }); document.querySelectorAll(".xwait").forEach(e => { e.hidden = true; });
-  if (t === "setup") drawBrief(); if (t === "spread") drawSpread(); if (t === "degree") drawDegree(); if (t === "refs") { drawReal(); drawPicks(); } if (t === "files") { drawPicks(); }
+  drawBrief(); drawSpread(); drawDegree(); drawReal(); drawPicks();
   drawStale();
 }
 /* Called when an expert page opens, or the place changes while one is open. */
@@ -230,7 +230,7 @@ const points = () => { keep(); drawPoints(); if (run) { count(); draw(); } };
 for (const [k, id] of [["heat", "xheat"], ["cool", "xcool"], ["hot", "xhot"], ["cold", "xcold"]]) $(id).onchange = e => { set[k] = number(e.target, set[k]); points(); };
 $("xavg").onchange = e => { set.avg = e.target.value; points(); };
 $("xpoints").onclick = e => { const b = e.target.closest("button"); if (!b) return; const p = POINTS[b.dataset.k]; set.heat = p[1]; set.cool = p[2]; set.avg = p[3]; $("xheat").value = set.heat; $("xcool").value = set.cool; $("xavg").value = set.avg; points(); };
-$("xlook").onchange = e => { look = e.target.value; picks = null; drawSpread(); }; $("xjudge").onchange = e => { look = e.target.value; picks = null; if (pick === "typical") pick = "p10"; drawPicks(); };
+$("xlook").onchange = e => { look = e.target.value; picks = null; draw(); }; $("xjudge").onchange = e => { look = e.target.value; picks = null; if (pick === "typical") pick = "p10"; draw(); };
 $("xpicks").onclick = e => { const b = e.target.closest("button"); if (b) { pick = b.dataset.k; drawPicks(); } };
 $("xyears").onclick = saveYears; $("xdaily").onclick = saveDays; $("xhalf").onclick = saveHalf; $("xgrid").onclick = saveGrid;
 addEventListener("resize", () => draw());

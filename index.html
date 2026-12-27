@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Weather maker</title>
-<meta name="claude:search" content="Weather maker: pick a place and read what its season ahead could be like, with chances, daily life, farming, drought and a PDF. Also makes synthetic half-hourly weather data for 3,600 places, and shows how climate change could alter each one to 2150. Also: seasonal outlook, weather generator, climate explorer.">
+<title>Weather maker: realistic made-up weather data, and climate for almost anywhere</title>
+<meta name="claude:search" content="Weather maker: a synthetic weather generator and climate explorer. Makes half-hourly made-up weather data for 3,600 places, shows what each climate is like and how it could change to 2150, and has a season-ahead report with a PDF.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap">
 <link rel="icon" href="data:,">
@@ -75,7 +75,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 .wrap #win{position:absolute;top:0;bottom:0;border:2px solid var(--ink);border-radius:4px;box-shadow:0 0 0 1px var(--bg),inset 0 0 0 1px var(--bg);pointer-events:none}#strip{touch-action:pan-y}
 @media(max-width:600px){#strip{height:124px}}
 .period{margin:14px 0 6px}.ph{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;margin-bottom:10px}.ph .key{margin:0}.ph .key i{width:clamp(60px,18vw,220px)}.period h3{font-size:22px}#p-weather .controls{margin:14px 0}
-@media(max-width:600px){#p-weather #kinds,#p-weather #layers,#spots{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-4vw}#p-weather #kinds button,#p-weather #layers button,#spots button{flex:none;padding:0 11px}#p-weather .first{flex-wrap:nowrap;align-items:center;gap:8px}#again{flex:none}#p-weather .first,#p-weather .controls{margin:10px 0!important}.hint{display:none}#p-weather .key{margin-top:4px}.period{margin-top:8px}.period h3{font-size:18px}.ph{flex-wrap:nowrap;margin-bottom:8px}.ph .key{gap:6px;flex-wrap:nowrap;white-space:nowrap}#p-weather .pane-note{margin:6px 0 0}}
+@media(max-width:600px){#p-weather #kinds,#p-weather #layers,#p-weather #kinds,#spots{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-4vw}#p-weather #kinds button,#p-weather #layers button,#spots button{flex:none;padding:0 11px}#p-weather .first{flex-wrap:nowrap;align-items:center;gap:8px}#again{flex:none}#p-weather .first,#p-weather .controls{margin:10px 0!important}.hint{display:none}#p-weather .key{margin-top:4px}.period{margin-top:8px}.period h3{font-size:18px}.ph{flex-wrap:nowrap;margin-bottom:8px}.ph .key{gap:6px;flex-wrap:nowrap;white-space:nowrap}#p-weather .pane-note{margin:6px 0 0}}
 #p-weather h3.note{margin-top:8px}
 .ownform input,.ownform select{width:100%;font:16px "Source Sans 3",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:0 10px}.ownform input[type=file]{padding:8px}#stbar,#tebar{width:min(100%,420px);height:12px;accent-color:var(--hot)}#minebox{margin-top:16px;background:var(--band);border-radius:12px;padding:16px 20px}.fine{border:0!important;margin-top:8px}.seedrow{margin-top:12px;align-items:center;flex-wrap:nowrap;gap:10px}#seednote:empty{display:none}.seedrow label{font-weight:600}.seedrow input{width:6.2em;margin:0;font:16px "Source Sans 3",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:0 10px}.fine summary{font-size:16px;padding:8px 0}
 #printcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px 26px}#printcards figure{margin:0}#printcards figcaption{display:flex;justify-content:space-between;align-items:center;min-height:32px;font-size:17px}#printcards figcaption button{min-height:32px;min-width:44px;border:0;background:none;font-size:22px;color:var(--soft)}#printcards .me b{color:var(--hot)}
@@ -112,14 +112,50 @@ details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{bord
 @media(max-width:820px){#seasonhero .sky{grid-template-columns:minmax(0,1fr);min-height:0}}
 #report #far{margin:44px 0 0;max-width:1080px}#report>.in{padding-bottom:48px}:is(#seasonout,#weeksout) .leaf:first-of-type .ribbon{display:none}#far:focus{outline:none}.doors{padding-block:clamp(30px,4vw,48px)}.doors h2{font-size:clamp(23px,2.6vw,28px);margin-bottom:8px}.doors button{border:2px solid var(--ink);background:none;min-height:48px}
 body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=report] #p-future{padding:0}body[data-view=report] .groups{padding-bottom:14px}body[data-view=report] #p-future>.in{display:none}
+
+/* ---- the clearer layout: a home page, two ways in, and one level of menu ---- */
+.top{padding:10px 0;position:sticky;top:0;z-index:6}.brand{gap:8px 26px}.logo{margin-right:0}.tabs{position:static;background:none;display:flex;gap:4px;margin:0 auto 0 0;border:0}.tabs button{background:none;color:#fff;border-radius:8px;min-height:44px;padding:0 14px;font:600 17px/1.2 Archivo,sans-serif;white-space:nowrap}.tabs button[aria-current]{background:#fff;color:#14121b}.finder{flex:0 1 270px}
+@media(max-width:760px){.top{padding:4px 0 8px}.brand{gap:4px 10px}.logo{flex:1 1 auto}.brand .finder{order:0;flex:0 1 180px}.tabs{order:3;flex:1 1 100%;display:grid;grid-template-columns:auto 1fr auto;margin:0;gap:4px}.tabs button{padding:0 12px;font-size:16px;text-align:center;border:1px solid #57536a}.tabs button[aria-current]{border-color:#fff}}
+.inside{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding-top:12px}#back{border:0;background:none;padding:0;color:var(--hot);min-height:44px}#pages{display:flex;flex-wrap:wrap;gap:0 20px}#pages button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--soft);padding:0;min-height:44px}#pages button[aria-pressed=true]{color:var(--ink);border-color:var(--hot)}#jumpbox{display:none}
+@media(max-width:760px){.inside{justify-content:space-between;flex-wrap:nowrap}body[data-area=explore] #pages{display:none}body[data-area=explore] #jumpbox{display:flex;align-items:center;gap:8px;font-weight:400}#jumpto{max-width:56vw}#back{flex:none}}
+.linky{border:0;background:none;padding:0;color:var(--hot);text-decoration:underline;text-underline-offset:3px;font-weight:400;text-align:left;font-size:inherit}
+body:is([data-view=home],[data-view=make],[data-view=report]) :is(#who,#onward){display:none}body:is([data-view=hub],[data-view=page][data-area=make]) #onward{display:none}body[data-view=home] #state{display:none}body[data-view=report] .inside{padding-bottom:8px}
+#p-home{padding:0}.hero{background:#14121b;color:#fff;padding-block:clamp(26px,5vw,64px)}.hero>.in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:34px clamp(30px,5vw,70px);align-items:center}.hero h1{font-size:clamp(33px,5vw,56px)}.hero .lead{font-size:20px;line-height:1.45;margin:16px 0 22px}.hero .note{color:#c8c3ce}.hero .finder{max-width:460px}.hero .finder input{min-height:54px;font-size:18px;margin-top:6px}.demo{margin:0}.demo figcaption{margin-bottom:12px}.demo figcaption b{display:block;font:600 21px/1.3 Archivo,sans-serif}.demo figcaption span{color:#c8c3ce}.demo canvas{display:block;width:100%;height:clamp(150px,24vh,220px);image-rendering:pixelated;background:#2b2835}.demo .months{color:#c8c3ce;padding:0}.demo .note{margin:10px 0 14px}.demo button{background:none;border:2px solid #fff;color:#fff}
+.entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 clamp(30px,5vw,70px);padding-block:clamp(30px,4vw,56px)}.entries section{border-top:4px solid var(--hot);padding:18px 0 26px}.entries h2{margin:4px 0 10px}.entries ul{list-style:none;padding:0;margin:14px 0 0}.entries li{margin:0}.entries .linky{min-height:44px}
+#homeseason>.in{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between;padding-block:clamp(24px,3vw,40px)}#homeseason>.in>div{flex:1 1 420px}#homeseason h2{font-size:clamp(23px,2.8vw,31px);margin:4px 0 8px}#homeseason p{margin-bottom:0}#homeseason button{border:2px solid var(--ink);background:none;min-height:48px}
+#hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(30px,4vw,48px) clamp(30px,5vw,70px)}#hub h2{font-size:clamp(23px,2.6vw,29px);margin-bottom:8px}#hub ul{list-style:none;padding:0;margin:0}#hub li{margin:0;max-width:none;border-top:1px solid var(--line)}#hub li button{display:grid;width:100%;border:0;border-radius:0;background:none;padding:11px 0;text-align:left;font-size:17px;color:var(--hot)}#hub li span{font-weight:400;color:var(--soft);font-size:16px}
+.steps{position:sticky;top:var(--head,64px);z-index:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--bg);padding:10px 0;margin:8px 0 10px;border-bottom:1px solid var(--line)}.steps a{color:var(--ink);text-decoration:none;font-weight:600;font-size:clamp(13px,1.5vw,17px);line-height:1.2;min-height:44px;display:flex;align-items:center;gap:8px}.steps b,.step h2 b{flex:none;display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:var(--bg);font:600 14px/1 Archivo,sans-serif}.steps a[aria-current] b{background:var(--hot)}@media(max-width:600px){.steps a{flex-direction:column;gap:3px;text-align:center}}
+.step,#p-weather :is(#lead,#standout),.pane[id]{scroll-margin-top:calc(var(--head,64px) + 66px)}.step h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.bench{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:20px clamp(28px,4vw,56px);align-items:start;margin-top:14px}.settings{display:grid;gap:30px}@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr);gap:30px}}
+.picked{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;font-weight:600;font-size:18px}.settings #whenbox{justify-items:stretch}.settings select{width:100%}#pathbox{margin-top:12px}.settings .set{margin:0 0 8px;font-size:16px}.settings details{margin-top:0}.settings #s-adjust>.seg{margin-bottom:16px}.settings details .set{margin-top:14px}.settings .mix{padding:16px}.settings .mix h3{font-size:22px}.settings .mix>p{min-height:0;font-size:16px}.settings .dials,.settings .cycles{grid-template-columns:minmax(0,1fr)}
+#seedbit{display:flex;gap:10px;align-items:center;margin:0}#seedbit label{font-weight:600}#seedbit input{width:5.6em;padding:0 8px;min-height:44px}#p-weather .first{margin:0 0 12px!important;flex-wrap:wrap!important;align-items:center}#seedbox{border:0!important;margin:0 0 10px}@media(max-width:480px){#seedbit{gap:8px}#seedbit input{width:4.9em}#seedbit button{padding:0 9px}}
+#p-weather #layers,#p-weather #kinds,#spots{flex-wrap:wrap!important;overflow:visible!important;margin-right:0!important}#p-weather #strip{height:clamp(150px,28vh,250px)}.howto{margin-top:10px}.standout{margin-top:20px;border-left:5px solid var(--hot);background:light-dark(#f4f1ee,#221f28);padding:14px 18px 8px}.standout ul{list-style:none;padding:0;margin:8px 0 0}.standout li{display:flex;gap:14px;justify-content:space-between;align-items:baseline;margin-bottom:8px;max-width:none}.standout li button{flex:none}
+.tells{color:var(--ink);font-size:16px;margin:2px 0 6px}.slide{margin:14px 0 6px}.chart h3{font-size:17px}.more{margin-top:26px}.more h3{margin-bottom:6px}.more .linky{margin-left:14px}
+body[data-view=many] :is(#who,#onward),body:not([data-view=many]) #xsteps{display:none}#xsteps{margin-block:0}
 </style></head><body>
-<header class="top"><div class="in brand"><a class="logo" id="logo" href="#">Weather maker</a><div class="finder"><input type="search" id="find" placeholder="Your city, town or airport" aria-label="Find a place" autocomplete="off" enterkeyhint="go"><div class="seg" id="hits"></div></div><button id="toabout">About</button></div></header>
-<nav class="tabs" aria-label="Main sections"><div class="in" role="tablist" id="tabs"></div><p class="made"><span class="in" id="made"></span></p></nav>
-<nav class="groups in" aria-label="In this section"><div class="seg" id="groups"></div></nav>
-<nav class="pages in" aria-label="Pages"><div id="pages"></div></nav>
+<header class="top"><div class="in brand"><a class="logo" id="logo" href="#">Weather maker</a><nav class="tabs" id="tabs" aria-label="Main menu"></nav><div class="finder"><input type="search" id="find" placeholder="Change place" aria-label="Change place" autocomplete="off" enterkeyhint="go"><div class="seg" id="hits"></div></div></div></header>
+<p class="made"><span class="in" id="made"></span></p>
+<nav class="in inside" id="inside" aria-label="In this section"><button id="back"></button><div id="pages"></div><label id="jumpbox"><select id="jumpto" aria-label="Go to another page about this place"></select></label></nav>
 <div class="in who" id="who"><div><h1 id="title">Loading…</h1><p class="big" id="kind"></p><p class="note" id="where" hidden style="margin-top:2px"></p></div><label id="whenbox">Climate of<select id="when"></select></label></div>
 <div class="state" id="state" hidden><div class="in"><span id="statetext"></span><button id="normal">Back to normal</button></div></div>
 <main>
+<section class="pane" id="p-home" role="tabpanel" hidden><div data-pg="main">
+<div class="hero"><div class="in"><div>
+  <h1>Make realistic weather for almost anywhere</h1>
+  <p class="lead">Weather Maker creates weather that never happened, but could have: a full year, every half hour. It also shows what a place’s climate is like and how it’s changing.</p>
+  <div class="finder"><label for="homefind">Start with a place</label><input type="search" id="homefind" placeholder="City, town or airport" autocomplete="off" enterkeyhint="go"><div class="seg" id="homehits"></div></div>
+  <p class="note" id="homecount"></p></div>
+  <figure class="demo"><figcaption><b id="demohead">A made-up year</b><span id="demosay">Making it now…</span></figcaption><canvas id="demostrip" width="365" height="48" role="img" aria-label="Temperature for every half hour of a made-up year"></canvas><div class="months" id="demomonths"></div><p class="note">Each column is one day, from midnight at the top to midnight at the bottom. Blue is cold and red is hot.</p><div class="seg"><button id="demoagain">Make another</button><button id="demogo">Open this year</button></div></figure>
+</div></div>
+<div class="in entries">
+  <section><p class="kick">For the curious</p><h2>Explore weather and climate</h2><p>See what’s usual in <span class="here">your city</span>, what the coming months could bring and how its climate is changing.</p><button class="main" id="toexplore">Explore <span class="here">your city</span></button>
+    <ul><li><button class="linky" data-go="future.ahead">What will the climate be like in 2050?</button></li><li><button class="linky" data-go="past.birthday">What was the weather on my birthdays?</button></li><li><button class="linky" data-go="climate.freak">How freak was that heatwave?</button></li></ul></section>
+  <section><p class="kick">For analysts, engineers and researchers</p><h2>Generate weather data</h2><p>Make half-hourly temperature, rain, humidity, wind and sunlight to test a building, an energy system or a plan.</p><button class="main" id="togenerate">Generate data for <span class="here">your city</span></button>
+    <ul><li><button class="linky" data-go="setup.all">Run up to 500 possible years</button></li><li><button class="linky" data-go="place.station">Add my own place or station</button></li><li><button class="linky" data-go="place.proof">Check how accurate it is</button></li></ul></section>
+</div>
+<div class="tint" id="homeseason"><div class="in"><div><p class="kick" id="homespan"></p><h2>The season ahead in <span class="here">your city</span></h2><p>A free report on how warm and wet the next few months could be, and what that means for people, farms and sport. It gives chances, not a daily forecast.</p></div><button id="homereport">Read the report</button></div></div>
+</div></section>
+<section class="pane" id="p-explore" role="tabpanel" hidden><div class="in"><div data-pg="all"><div id="hub"></div></div></div></section>
 <section class="pane" id="p-place" role="tabpanel"><div class="in">
 <div data-pg="map">
 <svg id="map" viewBox="0 0 360 140" role="img" aria-label="World map with a red dot on the chosen city. Tap to pick the nearest city." style=""></svg>
@@ -173,56 +209,83 @@ body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=repo
 </div>
 </div></section>
 <section class="pane" id="p-weather" role="tabpanel" hidden><div class="in">
-  <h2 id="wxhead"></h2>
-  <p style="margin:10px 0 0" id="wxsay"></p>
-  <div class="controls first"><button class="main" id="again">New weather</button><div class="seg" id="kinds" role="group" aria-label="Unusual years"></div></div>
-  <div id="seedbit">
-  <div class="controls seedrow"><label for="seed">Seed number</label><input id="seed" type="number" min="1" max="999999" inputmode="numeric" value="1"><button id="link">Copy link</button></div>
+<div data-pg="year">
+<h1 id="wxhead"></h1>
+<p class="big" style="margin:8px 0 0">Set it up, look it over and download it, all on this page.</p>
+<nav class="steps" id="steps" aria-label="Steps on this page"><a href="#s-choose"><b>1</b>Choose</a><a href="#s-adjust"><b>2</b>Adjust</a><a href="#s-see"><b>3</b>Look</a><a href="#s-compare"><b>4</b>Compare</a><a href="#s-download"><b>5</b>Download</a></nav>
+<div class="bench">
+<div class="settings">
+  <section id="s-choose" class="step"><h2><b>1</b>Choose a place and climate</h2>
+    <p class="picked"><span id="pickedplace"></span><button id="changeplace">Change place</button></p>
+    <div id="whenseat"></div>
+    <label id="pathbox" hidden>If the world goes for<select id="wpath"></select></label>
+    <p class="note" style="margin:10px 0 0">Not listed? <button class="linky" data-go="place.station">Add your own place</button></p>
+  </section>
+  <section id="s-adjust" class="step"><h2><b>2</b>Adjust it, if you like</h2>
+    <h3 class="set">What kind of year?</h3><div class="seg" id="kinds" role="group" aria-label="What kind of year"></div>
+    <details id="changebox"><summary>Make it hotter, wetter or windier</summary><div>
+      <div class="seg" id="nudges" role="group" aria-label="Changes"></div>
+      <div class="mix"><h3 id="mixname" aria-live="polite"></h3><p id="mixtext"></p>
+        <div class="pair"><span>Usual</span><canvas id="s-now" width="365" height="48" role="img" aria-label="Temperature for every half hour of the usual year"></canvas><span>Yours</span><canvas id="s-mix" width="365" height="48" role="img" aria-label="Temperature for every half hour of your year"></canvas><i></i><div class="months" id="mixmonths"></div></div>
+        <div class="seg" style="margin:14px 0 0"><button id="surprise">🎲 Surprise me</button><button id="unmix">Undo all changes</button></div></div>
+      <p class="note" style="margin-top:10px">These changes are imaginary, not projections.</p>
+    </div></details>
+    <details id="scenebox"><summary>Ready-made scenes and El Niño</summary><div>
+      <h3 class="set">Scenes</h3><div class="seg" id="presets" role="group" aria-label="Scenes"></div>
+      <h3 class="set">Ocean and wind cycles</h3><div class="seg" id="events" role="group" aria-label="Climate cycles"></div><p class="note" id="ocean" style="margin-top:10px"></p>
+    </div></details>
+    <details id="dialbox"><summary>Fine controls</summary><div>
+      <div class="dials" id="dials"></div><h3 id="cychead"></h3>
+      <p class="note" style="margin-top:8px">Some years are pushed one way by slow swings in the ocean and air. These add the push that each place’s own records show.</p>
+      <div class="cycles" id="cycles"></div><p class="note" id="cycnote"></p>
+    </div></details>
+  </section>
+</div>
+<section id="s-see" class="step"><h2><b>3</b>Look at your year</h2>
+  <div class="controls first"><button class="main" id="again">New weather</button><div id="seedbit"><label for="seed">Seed number</label><input id="seed" type="number" min="1" max="999999" inputmode="numeric" value="1"><button id="link">Copy link</button></div></div>
+  <p style="margin:0 0 4px" id="wxsay"></p>
   <details class="fine" id="seedbox"><summary>What is a seed number?</summary><div><p>This year grew from one random number, the seed that sets off the computer’s dice. Think of a pack of cards where every shuffle is numbered. The same number always gives the same shuffle, so it brings back exactly the same year.</p><ul><li><b>New weather</b> picks a seed for you. You can also type any number you like.</li><li>A bigger number isn’t hotter or wetter. It is only a label.</li><li>To show someone this exact year, press <b>Copy link</b>, or tell them the place, the year and the seed number.</li></ul><p class="note">Change the place, the year or your weather mix, and the same seed gives different weather. An update to the model can change it too.</p></div></details>
   <p class="note" id="seednote" aria-live="polite"></p>
+  <div class="seg" id="layers" role="group" aria-label="What to show"></div><div class="seg" id="which" role="group" aria-label="Which year to show" style="margin-top:8px"></div>
+  <div class="wrap" style="margin-top:16px"><canvas id="strip" width="365" height="48" role="img" aria-label="The chosen weather for every half hour of the year. Days run left to right, midnight at the top to midnight at the bottom."></canvas><div id="waves"></div><div id="win"></div><div class="mark" id="mark"></div><div class="tip" id="tip"></div></div>
+  <div class="months" id="months"></div>
+  <div class="key"><span id="k0"></span><i id="ramp"></i><span id="k1"></span></div>
+  <p class="note howto" id="howto">Each column is one day, from midnight at the top to midnight at the bottom. Red bars above mark heatwaves and blue bars below mark cold spells. Tap anywhere to look closer.</p>
+  <div class="standout"><h3>What stands out this year</h3><ul id="standout"></ul></div>
+</section>
+</div>
+<section class="step gap" id="s-close">
+  <div class="ph"><h2 id="closerhead"></h2></div>
+  <p class="big" id="fortnight" style="margin:8px 0 12px"></p>
+  <div class="seg" id="spots" role="group" aria-label="Jump to a big moment"></div>
+  <label class="slide">Move through the year<input type="range" id="from" min="0" max="351" value="190" aria-label="Which two weeks to look at"></label>
+  <p class="note" id="closenote">Red is your year. Blue is the same weather in today’s climate, without your changes.</p>
+  <div id="lead"><div class="chart" data-k="values"><h3>Temperature, °C</h3><p class="note tells" id="say-values"></p><svg id="close" height="240"></svg></div></div>
+  <div class="two" id="rest" style="gap:26px clamp(28px,5vw,64px);margin-top:22px">
+    <div class="chart" data-k="rain"><h3>Rain, mm in each 3 hours</h3><p class="note tells" id="say-rain"></p><svg id="c-rain" height="130"></svg></div><div class="chart" data-k="humidity"><h3>Humidity, %</h3><p class="note tells" id="say-humidity"></p><svg id="c-humidity" height="130"></svg></div>
+    <div class="chart" data-k="solar"><h3>Sunshine, W/m² on flat ground</h3><p class="note tells" id="say-solar"></p><svg id="c-solar" height="130"></svg></div><div class="chart" data-k="wind"><h3>Wind, km/h</h3><p class="note tells" id="say-wind"></p><svg id="c-wind" height="130"></svg></div>
   </div>
-<div data-pg="year">
-  <div class="controls" style="margin-top:0"><div class="seg" id="layers" role="group" aria-label="What to show"></div><div class="seg" id="which" role="group" aria-label="Which year to show"></div></div>
-</div>
-</div>
-<div data-pg="year">
-<div class="wrap"><canvas id="strip" width="365" height="48" role="img" aria-label="The chosen weather for every half hour of the year. Days run left to right, midnight at the top to midnight at the bottom."></canvas><div id="waves"></div><div id="win"></div><div class="mark" id="mark"></div><div class="tip" id="tip"></div></div>
-<div class="months" id="months"></div>
-</div>
-<div class="in"><div class="seg" id="spots" data-pg="year watch" role="group" aria-label="Jump to a big moment"></div>
-<div data-pg="year">
-<div class="period"><div class="ph"><h3 id="closerhead"></h3><div class="key"><span id="k0"></span><i id="ramp"></i><span id="k1"></span><span class="hint">Tap or drag on the year, or use the slider.</span></div></div><input type="range" id="from" min="0" max="351" value="190" aria-label="Which two weeks to look at"></div>
-  <p class="note" id="closenote">Red is the chosen year. Blue is the same weather in today’s climate.</p>
-  <div id="lead"><div class="chart" data-k="values"><h3 class="note">Temperature, °C. Dashes show what it feels like.</h3><svg id="close" height="240"></svg></div></div>
-  <div class="two" id="rest" style="gap:20px clamp(28px,5vw,64px);margin-top:18px">
-    <div class="chart" data-k="rain"><h3 class="note">Rain, mm in each 3 hours, and thunder</h3><svg id="c-rain" height="130"></svg></div><div class="chart" data-k="humidity"><h3 class="note">Humidity, %</h3><svg id="c-humidity" height="130"></svg></div>
-    <div class="chart" data-k="solar"><h3 class="note">Sunshine, W/m² on flat ground</h3><svg id="c-solar" height="130"></svg></div><div class="chart" data-k="wind"><h3 class="note">Wind, km/h. Red is gusts. Arrows point where it blows to.</h3><svg id="c-wind" height="130"></svg></div>
-  </div>
-</div>
-</div>
-<div data-pg="watch">
-<div class="in">
-  <div id="wxtop"><div id="skytop"><h2 class="gap" id="skyhead">Watch the weather</h2>
-  <div class="play"><button id="play">Play</button><input type="range" id="clock" min="0" max="17519" value="9000" aria-label="Time of year shown in the sky"></div></div></div>
-</div>
-<div id="wxsky"><canvas id="sky" role="img" aria-label="A drawn sky showing sun, cloud, rain or snow, and wind at the chosen time"></canvas></div>
-<div class="in">
-  <div id="wxnow"><div class="now" id="now" aria-live="off"></div></div>
-</div></div>
-<div class="in">
-<div data-pg="numbers">
-<h2 >The whole year</h2>
-  <p style="margin:12px 0 4px" id="spells"></p><p class="note" id="spellnote"></p>
-  <div class="figs" id="figs"></div>
-  <p class="note" id="figsnote"></p>
-  <p class="note"><span>On “The year” page, each column is a day, with midnight at the top. Red bars above the picture mark heatwaves and blue bars below mark cold waves.</span></p>
-</div>
-<div data-pg="download">
-<h2 >Take it with you</h2>
-  <div class="controls"><label>Length<select id="years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label><button id="save" hidden>Download CSV</button></div>
-  <p class="note">Half-hourly temperature, feels like, humidity, wet bulb, rain, thunder, wind, gusts, wind direction, sunlight, cloud and snow. The file is named “made-up”, and every row says so, because none of it was measured.</p>
-</div>
-</div></section>
+  <details id="watchbox" class="gap"><summary>Watch it play out in the sky</summary><div>
+    <h3 id="skyhead">Watch the weather</h3>
+    <div class="play"><button id="play">Play</button><input type="range" id="clock" min="0" max="17519" value="9000" aria-label="Time of year shown in the sky"></div>
+    <canvas id="sky" role="img" aria-label="A drawn sky showing sun, cloud, rain or snow, and wind at the chosen time" style="margin-top:12px"></canvas>
+    <div class="now" id="now" aria-live="off"></div>
+  </div></details>
+</section>
+<section class="step gap" id="s-compare"><h2><b>4</b>Compare it with a usual year</h2>
+  <div class="two" style="margin-top:14px"><div><h3>Temperature, month by month</h3><p class="note tells" id="apartsay"></p><svg id="apart" height="230" role="img" aria-label="How much warmer or cooler each month is than usual"></svg><p class="note">Bars up are warmer than usual here today. Bars down are cooler.</p></div>
+  <div><h3>Rain, month by month</h3><p class="note tells" id="wetsay"></p><svg id="wetter" height="230" role="img" aria-label="Rain each month in this year and in a usual year"></svg><p class="note">Blue is this year and grey is a usual year, in mm.</p></div></div>
+  <div id="whatbox" hidden><h3 class="gap">What your settings change, on average</h3><p class="note">Averages over 20 years, so luck in any one year is smoothed out.</p><div class="figs" id="whatfigs"></div>
+    <h3 class="note">Average rain each month, mm. Grey is usual, blue is with your settings.</h3><svg id="mixrain" height="190"></svg></div>
+  <details class="gap"><summary>All the numbers for a year like this</summary><div><p id="spells"></p><p class="note" id="spellnote"></p><div class="figs" id="figs"></div><p class="note" id="figsnote"></p></div></details>
+</section>
+<section class="step gap" id="s-download"><h2><b>5</b>Download it</h2>
+  <div class="controls"><label>Length<select id="years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5">5 years</option></select></label><button class="main" id="save" hidden>Download CSV</button></div>
+  <p>You get one row for every half hour, with temperature, rain, humidity, wind, sunlight and more. It opens in Excel.</p>
+  <details><summary>What is in the file?</summary><div><p>Half-hourly temperature, feels like, humidity, wet bulb, rain, thunder, wind, gusts, wind direction, sunlight, cloud and snow. The file is named “made-up”, and every row says so, because none of it was measured.</p></div></details>
+  <div class="hood more"><h3>Need more than one possible year?</h3><p>Run up to 500 with these same settings. See the range from year to year, count heating and cooling degree days, and pick reference years.</p><button id="tomany">Run many years</button> <button class="linky" data-go="place.proof">How accurate is it?</button></div>
+</section>
+</div></div></section>
 <section class="pane" id="p-climate" role="tabpanel" hidden><div class="in">
 <div data-pg="colours">
 <div id="prints"><h2 id="printhead"></h2>
@@ -257,7 +320,7 @@ body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=repo
 </div>
 <div data-pg="rain">
 <div class="two">
-    <div><h3>Rain through the year</h3><p class="note" id="rainnote"></p><svg id="rainyear" height="230"></svg></div>
+    <div><h3>Rain through the year</h3><p class="note" id="rainnote"></p><p class="tells" id="rainsay"></p><svg id="rainyear" height="230"></svg></div>
     <div><h3>The day, from cool to warm</h3><p class="note" id="daynote"></p><svg id="dayline" height="230"></svg></div>
   </div>
 </div>
@@ -371,6 +434,7 @@ body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=repo
     <label>Emissions<select id="path"><option value="ssp126">Strong cuts (SSP1-2.6)</option><option value="ssp245" selected>Middle, closest to where we’re heading (SSP2-4.5)</option><option value="high">High (CMIP7 High)</option><option value="ssp585">Very high, now unlikely (SSP5-8.5)</option></select></label>
   </div>
   <p class="big" id="futtext"></p>
+  <p><button id="futmake">Generate weather for this climate</button></p>
   <div class="figs" id="futfigs"></div>
 </div>
 </div>
@@ -406,10 +470,6 @@ body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=repo
 </div>
 </div></section>
 <section class="pane" id="p-whatif" role="tabpanel" hidden><div class="in">
-<div data-pg="mix">
-<h2>Mix your own weather</h2>
-  <p style="margin-top:10px">Tap anything below, as often as you like, and stack them up. This is for fun: the mixes are imaginary, not projections.</p>
-</div>
 <div data-pg="guess">
 <h2>The best guess for <span class="gy"></span></h2>
   <p class="big" style="margin-top:12px">A very strong El Niño is under way in the Pacific. Forecasters expect it to fade by about May, and the world to have its warmest year on record.</p>
@@ -428,40 +488,6 @@ body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=repo
   <li><b>World temperature:</b> the UK Met Office <a href="https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2027-heading-for-a-global-temperature-record">expects 1.70 °C</a> above 1850–1900 (1.58 to 1.82). About 0.27 °C of that is El Niño’s own share. The page takes that out, and adds El Niño place by place instead, as each place’s records show.</li></ul>
   <p>The outlooks were read on <span id="guessmade"></span>. They are refreshed about once a month.</p></div></details>
   <details><summary>How good is a guess like this?</summary><div><p>It leans the odds. It can’t say what any day or week will bring. We tried the temperature part on 2019 to 2026, at about 700 places around the world. Near the equator it cut the typical miss in a month’s average by about 9% from January to March, and 3% from April to June. Elsewhere it cut it by 2% or less. For rain, there was almost nothing to gain.</p></div></details>
-</div>
-<div data-pg="mix dials"><div class="mix">
-    <h3 id="mixname" aria-live="polite"></h3>
-    <p id="mixtext"></p>
-    <div class="pair"><span>Usual</span><canvas id="s-now" width="365" height="48" role="img" aria-label="Temperature for every half hour of the usual year"></canvas><span>Mix</span><canvas id="s-mix" width="365" height="48" role="img" aria-label="Temperature for every half hour of your mix"></canvas><i></i><div class="months" id="mixmonths"></div></div>
-    <div class="controls" style="margin:14px 0 0"><button class="main" id="surprise">🎲 Surprise me</button><button id="unmix">Start again</button></div>
-  </div></div>
-<div data-pg="mix">
-<h3 class="set">Nudge it</h3><div class="seg" id="nudges" role="group" aria-label="Nudges"></div>
-  <h3 class="set">Set a scene</h3><div class="seg" id="presets" role="group" aria-label="Scenes"></div>
-  <h3 class="set">Stir the oceans</h3><div class="seg" id="events" role="group" aria-label="Climate cycles"></div>
-  <p class="note" id="ocean" style="margin-top:10px"></p>
-</div>
-<div data-pg="does">
-<h2>What your mix does</h2>
-  <div class="figs" id="whatfigs"></div>
-  <h3 class="note" style="margin-top:20px">Rain each month, mm. Grey is usual, blue is your mix.</h3><svg id="mixrain" height="190"></svg>
-</div>
-</div>
-<div data-pg="outside"><div class="in">
-<h2>Step outside</h2>
-  <p style="margin-top:10px">Jump to the big moments of your mixed year.</p>
-  <div class="seg" id="jumps" role="group" aria-label="Big moments"></div>
-  <div id="mixtop" class="stage"></div>
-</div><div id="mixsky"></div>
-<div class="in"><div id="mixnow"></div></div>
-</div>
-<div class="in">
-<div data-pg="dials">
-<h2 class="gap">Every dial</h2><div class="dials" id="dials"></div>
-<h2 class="gap" id="cychead">Climate cycles</h2>
-
-    <p>Some years are pushed one way by slow swings in the ocean and air. These dials add the push that each city’s own records show. In neutral, you get ordinary year-to-year luck.</p>
-    <div class="cycles" id="cycles"></div><p class="note" id="cycnote"></p>
 </div>
 </div></section>
 <section class="pane" id="p-about" role="tabpanel" hidden><div class="in">
@@ -488,7 +514,7 @@ body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=repo
 </div>
 <div data-pg="questions">
 <h2 style="margin-bottom:14px">Questions people ask</h2>
-  <details><summary>Is the weather random?</summary><div><p style="margin-top:8px">Partly. A place’s climate numbers are fixed. Which real days are borrowed, and in what order, is up to chance. That is why each year comes out different, as real years do.</p><p>The chance is steered by the <b>seed number</b> at the top of the “A made-up year” pages. The same place, year, settings and number give the same weather every time. The number is also in the page’s link and in the name of any file you save. After an update to the model, an old number can give different weather.</p><p>Some of that chance follows a bell curve, such as slow drifts and wobbles in the wind. Daily temperatures don’t. Their surprises come from real days, because hot spikes and cool changes are lopsided. Wind follows a Weibull curve, and rare extremes follow extreme value theory. <a href="https://github.com/jay-stein/weather-maker/blob/main/MODEL.md">The full modelling guide</a> has every step, the formulas, and what is and isn’t new here.</p></div></details>
+  <details><summary>Is the weather random?</summary><div><p style="margin-top:8px">Partly. A place’s climate numbers are fixed. Which real days are borrowed, and in what order, is up to chance. That is why each year comes out different, as real years do.</p><p>The chance is steered by the <b>seed number</b> beside New weather on the Generate data page. The same place, year, settings and number give the same weather every time. The number is also in the page’s link and in the name of any file you save. After an update to the model, an old number can give different weather.</p><p>Some of that chance follows a bell curve, such as slow drifts and wobbles in the wind. Daily temperatures don’t. Their surprises come from real days, because hot spikes and cool changes are lopsided. Wind follows a Weibull curve, and rare extremes follow extreme value theory. <a href="https://github.com/jay-stein/weather-maker/blob/main/MODEL.md">The full modelling guide</a> has every step, the formulas, and what is and isn’t new here.</p></div></details>
   <details><summary>Is past warming counted twice?</summary><div><p>No. Each profile comes from about 2010 to 2024, so it already holds the warming up to then. For any year you pick, the page adds only the warming since the average of those years.</p></div></details>
   <details><summary>How does “Describe a place” work?</summary><div><p style="margin-top:8px">The page looks for the four places that suit yours best. One degree of difference in the monthly temperatures counts the same as 200 km of distance. It mixes their other numbers, such as how much days vary, humidity, rain and wind. Then it puts your monthly temperatures in and adjusts for your clues.</p><p>We tested it on 121 airports by hiding everything but their monthly highs and lows. A typical miss for days above 35 °C was about 3 a year, for the coldest night of a year 1.1 °C, for yearly rain 11% and for average wind 13%. Typing a record high and low cut the miss on the coldest night to 0.9 °C, and a right wind clue cut the wind miss to 9%. No clue made the ordinary daily highs and lows better.</p><p>We also tried 20 random Australian towns with long Bureau of Meteorology records. Days above 35 °C were within 5 a year of the real count in 13 of them. Using the nearest airport instead managed 7. The weak spots were small islands, capes and south coast towns, where the sea calms most days but a hot wind from inland can still bring 40 °C. Esperance came out with 2 such days a year instead of 10. Typing how many days a year pass 35 °C, which many Bureau pages list, brought it to 12, and put 19 of the 20 towns within 5 days.</p></div></details>
   <details><summary>How does “Add your own station” work?</summary><div><p style="margin-top:8px">The page reads your file, fills gaps of up to three hours, and drops readings that jump and jump back. It then measures the same numbers it keeps for every airport: usual highs and lows, how much they vary, how long warm and cool spells last, and the shape of the day. It finds places with similar months to borrow whole days from, and does a practice run to check the result.</p><p>In a test, 24 airports were loaded as if they were someone’s own files, one reading an hour. Usual highs were off by 0.2 °C against years left out of the file, the same as this page’s own fitting. With only two years in the file it was 0.3 °C. Quick changes come out too rarely, because hourly readings hide some of them: 5 °C falls within an hour came 11 times a year against 16.</p><p>All of this happens on your device. Only the public airport data is fetched. The site’s owner never sees your file.</p></div></details>
@@ -534,35 +560,37 @@ body[data-view=report] :is(#who,#state,#onward){display:none}body[data-view=repo
 <h3 style="margin-top:18px">Real days are borrowed from</h3><p id="borrow"></p></div>
 </div>
 </div></section>
+<nav class="steps in" id="xsteps" aria-label="Steps on this page"><a href="#p-setup"><b>1</b>Set up</a><a href="#p-spread"><b>2</b>Range</a><a href="#p-degree"><b>3</b>Degree days</a><a href="#p-refs"><b>4</b>Pick a year</a><a href="#p-files"><b>5</b>Download</a></nav>
 <section class="pane" id="p-setup" role="tabpanel" hidden><div class="in"><div data-pg="all">
-<h2 id="xplace"></h2>
-<p style="margin-top:10px">Type the numbers, then run many possible years at once. <a href="#/method" id="tomethod">How it works and what it can’t do</a>.</p>
+<h1 id="xplace"></h1>
+<p class="big" style="margin-top:10px">Run 10 to 500 possible years at once, then see the range and download them. Your place, climate and changes carry over from One year. <a href="#/method" id="tomethod">How it works and what it can’t do</a>.</p>
 <div class="xform" id="xmain"></div>
-<details><summary>What if: change the weather</summary><div><p class="note">These changes are imaginary, on top of the climate chosen above.</p><div class="xform" id="xwhat"></div></div></details>
-<details><summary>Month by month</summary><div id="xmonths"></div></details>
+<details><summary>Change the weather (optional)</summary><div><p class="note">These changes are imaginary, on top of the climate chosen above.</p><div class="xform" id="xwhat"></div></div></details>
+<details><summary>Change single months (optional)</summary><div id="xmonths"></div></details>
+<div class="xold" hidden><span>The settings have changed since these years were made.</span><button class="xrerun">Run again</button></div>
 <div class="xruns"><button class="main" id="xgo">Run these settings</button><button id="xreset">Reset</button><progress id="xbar" max="1" value="0" hidden></progress><span class="note" id="xnote" aria-live="polite"></span></div>
-<div class="xneeds" hidden><h3>What came out</h3><p class="note" id="xsum" style="margin:6px 0"></p><div class="scroll"><table id="xbrief"></table></div>
-<p class="note" style="margin-top:10px">POE is the probability of exceedance. A 10% POE is beaten in one year out of ten, 50% is the middle year, and 90% is beaten in nine years out of ten.</p></div>
+<div class="xneeds" hidden><h3>What came out</h3><p class="note" id="xsum" style="margin:6px 0"></p><p class="note">POE is the probability of exceedance. A 10% POE is beaten in one year out of ten, 50% is the middle year, and 90% is beaten in nine years out of ten.</p><div class="scroll"><table id="xbrief"></table></div>
+</div>
 </div></div></section>
 <section class="pane" id="p-spread" role="tabpanel" hidden><div class="in"><div data-pg="all">
-<h2>How much one year differs from the next</h2><div class="controls"><label>Judge years by<select id="xlook"></select></label></div><div class="xold" hidden><span>The settings have changed since these years were made.</span><button class="xrerun">Run again</button></div><p class="xwait">Making the years…</p>
+<div class="step"><h2><b>2</b>How much one year differs from the next</h2></div><div class="controls"><label>Judge years by<select id="xlook"></select></label></div>
 <div class="xneeds" hidden><p class="big" id="xhisttext"></p><svg id="xhist" height="320" role="img" aria-label="How many simulated years gave each value"></svg><p class="note" id="xhistkey" style="margin-top:10px"></p></div>
 </div></div></section>
 <section class="pane" id="p-degree" role="tabpanel" hidden><div class="in"><div data-pg="all">
-<h2>Heating and cooling degree days</h2><p style="margin-top:10px">A day that averages 4 °C above the cooling set point adds 4 cooling degree days. Heating works the same way below its set point. The totals roughly follow the energy used to heat and cool buildings.</p>
+<div class="step"><h2><b>3</b>Heating and cooling degree days</h2></div><p style="margin-top:10px">A day that averages 4 °C above the cooling set point adds 4 cooling degree days. Heating works the same way below its set point. The totals roughly follow the energy used to heat and cool buildings.</p>
 <div class="xform"><label>Heating set point, °C<input type="number" id="xheat" min="-10" max="30" step="0.1"></label><label>Cooling set point, °C<input type="number" id="xcool" min="0" max="40" step="0.1"></label><label>Hot day, above °C<input type="number" id="xhot" min="0" max="55" step="0.5"></label><label>Cold night, below °C<input type="number" id="xcold" min="-50" max="30" step="0.5" inputmode="text"></label></div>
-<label style="max-width:420px">Day’s average from<select id="xavg"></select></label><div class="seg" id="xpoints" role="group" aria-label="Common set points" style="margin:14px 0"></div><div class="xold" hidden><span>The settings have changed since these years were made.</span><button class="xrerun">Run again</button></div><p class="xwait">Making the years…</p>
+<label style="max-width:420px">Day’s average from<select id="xavg"></select></label><div class="seg" id="xpoints" role="group" aria-label="Common set points" style="margin:14px 0"></div>
 <div class="xneeds" hidden><div class="figs" id="xdegfigs" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div><svg id="xdegchart" height="280" role="img" aria-label="Heating and cooling degree days in each month"></svg><p class="note" style="margin-top:8px">Blue is heating, red is cooling, in the middle year. Thin lines span 8 years out of 10.</p><details><summary>The numbers, month by month</summary><div class="scroll"><table id="xdegtable"></table></div></details></div>
 </div></div></section>
 <section class="pane" id="p-refs" role="tabpanel" hidden><div class="in"><div data-pg="all">
-<h2>Reference years</h2><p style="margin-top:10px">A reference year is one year of weather used to test a building, a battery or a plan. Real ones hold what did happen. Simulated ones add what could.</p><div class="xold" hidden><span>The settings have changed since these years were made.</span><button class="xrerun">Run again</button></div><p class="xwait">Making the years…</p>
-<div class="xneeds" hidden><h3>Pick a simulated year</h3><div class="controls" style="margin:12px 0"><label>Judge years by<select id="xjudge"></select></label></div><div class="seg" id="xpicks" role="group" aria-label="Which year"></div><p id="xyearsay" style="margin:14px 0 6px"></p><svg id="xyear" height="250" role="img" aria-label="High and low of every day of the chosen year"></svg><p class="note" style="margin-top:8px">Each bar runs from the night’s low to the day’s high. Red bars are days above your hot-day mark. Download it on the Files page.</p><details><summary>This year in numbers</summary><div class="scroll"><table id="xyeartable"></table></div></details>
+<div class="step"><h2><b>4</b>Pick a reference year</h2></div><p style="margin-top:10px">A reference year is one year of weather used to test a building, a battery or a plan. Real ones hold what did happen. Simulated ones add what could.</p>
+<div class="xneeds" hidden><h3>Pick a simulated year</h3><div class="controls" style="margin:12px 0"><label>Judge years by<select id="xjudge"></select></label></div><div class="seg" id="xpicks" role="group" aria-label="Which year"></div><p id="xyearsay" style="margin:14px 0 6px"></p><svg id="xyear" height="250" role="img" aria-label="High and low of every day of the chosen year"></svg><p class="note" style="margin-top:8px">Each bar runs from the night’s low to the day’s high. Red bars are days above your hot-day mark. Download it in the next step.</p><details><summary>This year in numbers</summary><div class="scroll"><table id="xyeartable"></table></div></details>
 <h3 class="gap">The real years</h3><p class="note" id="xnoreal"></p><div id="xrealbox"><div class="scroll"><table id="xreal"></table></div><p class="note" style="margin-top:10px">CDD’s POE is the share of simulated years with more cooling degree days than that real year. They are compared in today’s climate, which is a little warmer than most of the real years were. Years with too many missing days are left out.</p></div></div>
 </div></div></section>
 <section class="pane" id="p-files" role="tabpanel" hidden><div class="in"><div data-pg="all">
-<h2 style="margin-bottom:16px">Files</h2><div class="xold" hidden><span>The settings have changed since these years were made.</span><button class="xrerun">Run again</button></div><p class="xwait">Making the years…</p>
+<div class="step"><h2><b>5</b>Download</h2></div>
 <div class="xneeds" hidden><h3>All the simulated years</h3><div class="controls" style="margin:12px 0"><button id="xyears">Yearly summary</button><button id="xdaily">Every day</button></div>
-<h3 class="gap">One reference year: <span id="xpicked"></span></h3><p class="note" style="margin-top:6px">Choose which one on the Years page.</p><div class="controls" style="margin:12px 0"><button id="xhalf">Everything, half-hourly</button></div>
+<h3 class="gap">One reference year: <span id="xpicked"></span></h3><p class="note" style="margin-top:6px">Choose which one in step 4.</p><div class="controls" style="margin:12px 0"><button id="xhalf">Everything, half-hourly</button></div>
 <div class="controls" style="margin:12px 0"><label>One column at a time<select id="xvar"></select></label><button id="xgrid">One row a day, 48 columns</button></div>
 <p class="note">All files are CSV, in local standard time, with 365 days in every year. All but the last kind start with lines that record your settings.</p></div>
 </div></div></section>
