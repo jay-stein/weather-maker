@@ -162,7 +162,9 @@ Results can change when the model or its data is updated. For work that must be 
 
 ## Climate change and what-ifs
 
-- **World warming** follows the IPCC's assessed figures to 2100, through a two-layer energy-balance model. Beyond 2100 it leans on the few climate models that ran on. Nothing after 2100 is an IPCC product.
+- **World warming** follows the IPCC's assessed figures to 2100, through a two-layer energy-balance model. Beyond 2100 it leans on the few climate models that ran on. Nothing after 2100 is an IPCC product. The High path is the exception, described next.
+- **The High path** is "High" from the scenarios made for the next round of climate models: ScenarioMIP for CMIP7, [van Vuuren and others, 2026](https://doi.org/10.5194/gmd-19-2627-2026), with emissions from GCAM ([George and others, 2026](https://zenodo.org/records/24045910)). It supposes that climate policies are rolled back. In December 2026 it replaced SSP3-7.0, which reached 4.1 °C here in 2100. `build/high.py` takes the year-by-year warming from the paper's own [published runs](https://github.com/chrisroadmap/cmip7-scenariomip) of the FaIR simple climate model (841 versions; MIT licence, Benjamin Sanderson). It joins them to the Middle path's history at 2023, where the scenarios start. It then scales the warming after 2023 to land on the 2100 figures [Carbon Brief](https://www.carbonbrief.org/explainer-the-cmip7-emissions-scenarios-and-how-they-explore-future-climate-change) gives for FaIR: 3.3 °C, with a 5–95% range of 2.6 to 4.4. The scaling is small: 0.97 for the best estimate, 1.06 for the low end and 0.96 for the high end. The raw runs give 3.45 °C, and the GCAM authors 3.4.
+- **The paths are not on quite the same footing.** In FaIR, SSP3-7.0 reaches 3.7 °C in 2100, not 4.1. So about half of the drop from the old High path is lower emissions, and the rest is the change of simple model. The gap between Middle and High is probably a little too small for the same reason. Local patterns still come from CMIP6 models, because few CMIP7 runs exist yet.
 - **Local warming** uses pattern scaling: degrees of local change for each degree of world warming, by month, separately for days and nights. It is the middle of 13 CMIP6 models.
 - **Spread and rain** also scale with world warming, from 11 and 13 models.
 - **Downpours** grow by 7% for each degree, while smaller falls shrink or grow to keep the month's total.
@@ -531,7 +533,7 @@ Without that clue, it does worst where the sea holds most days mild but inland a
 | Direction | `directions`, `bent` | `build/windbank.py`, `roses.py`, `turnmap.js` |
 | Thunder | `stormy` | `build/thunderfit.py`, `stormpool.py`, `stormlevel.js` |
 | Snow | `snowpack` | `build/snow.py` |
-| Climate change | `changes` | `build/gmst.py`, `pattern.py`, `spread.py`, `cycles.py` |
+| Climate change | `changes` | `build/gmst.py`, `high.py`, `pattern.py`, `spread.py`, `cycles.py` |
 | A visitor's own file, or typed monthly temperatures | `station.js` | worked out in the browser |
 
 To run it in Node: `const E = require("./engine.js")`, then see `build/jumprun.js` for a short working example.

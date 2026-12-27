@@ -29,7 +29,7 @@ There is no build step or server. To try it on your own computer, run `python3 -
 | `data/land.json` | Outline for the map (Natural Earth) |
 | `data/days/` | The shared real days: one file for each month of each of 300 airports (about 530,000 days in all). A page loads only the 96 or so that one place borrows from |
 | `data/shape.json` | The average shape of a day and the ten ways it usually varies |
-| `data/gmst.json` | World warming by year for four emissions paths |
+| `data/gmst.json` | World warming by year for four emissions paths (`build/gmst.py`, `extend.py`, then `high.py`) |
 | `build/` | The Python scripts that made the data, for reference |
 
 ## The numbers
@@ -80,7 +80,8 @@ Wind speeds follow a Weibull curve with each city's own shape for each month. Th
 
 ## Projections
 
-- World warming to 2100: a two-layer energy-balance model tuned to IPCC AR6 WGI Table SPM.1. After 2100 it is adjusted towards the CMIP6 models that ran on to 2150 (seven for SSP1-2.6, six for SSP5-8.5). SSP2-4.5 and SSP3-7.0 have too few long runs, so they use adjustments borrowed from those two. Nothing after 2100 is an IPCC product.
+- World warming to 2100: a two-layer energy-balance model tuned to IPCC AR6 WGI Table SPM.1. After 2100 it is adjusted towards the CMIP6 models that ran on to 2150 (seven for SSP1-2.6, six for SSP5-8.5). SSP2-4.5 has too few long runs, so it uses an adjustment borrowed from those two. Nothing after 2100 is an IPCC product.
+- The High path is not from the IPCC's set. It is the High scenario of ScenarioMIP for CMIP7 ([van Vuuren and others, 2026](https://doi.org/10.5194/gmd-19-2627-2026)), added by `build/high.py`, which replaced SSP3-7.0 in December 2026. MODEL.md says how.
 - Local warming by month, day and night: 13 CMIP6 models. Change in day-to-day spread: 11 models. Change in rain: the median of 13 models.
 - Relative humidity, wind and cloud are held as they are today.
 - `build/regional.py` compares the result with published projections for Singapore and Perth.

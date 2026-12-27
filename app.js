@@ -83,7 +83,7 @@ const CYCLES = {   // two ends, name, units, what it is
   iod: ["Negative dipole", "Positive dipole", "Indian Ocean dipole", "Positive means the western Indian Ocean is warmer than usual and the east cooler. It is strongest from about August to November.", "°C between the two sides of the ocean"],
   nao: ["Weak westerlies", "Strong westerlies", "North Atlantic Oscillation", "The pressure gap between the Azores and Iceland. When it is wide, Atlantic winds push mild, wet air into northern Europe. It matters most in winter.", "hPa of pressure gap"]
 };
-const PATHS = { ssp126: "Strong cuts", ssp245: "Middle path", ssp370: "High", ssp585: "Very high" };
+const PATHS = { ssp126: "Strong cuts", ssp245: "Middle path", high: "High", ssp585: "Very high" };
 const STOPS = [[-35, 22, 28, 92], [-12, 38, 88, 180], [4, 134, 180, 226], [17, 244, 239, 228], [26, 245, 178, 104], [34, 222, 84, 40], [43, 142, 18, 32], [54, 52, 4, 16]];
 function colour(t) {
   let i = 1; while (i < STOPS.length - 1 && t > STOPS[i][0]) i++;
@@ -92,7 +92,7 @@ function colour(t) {
 }
 let kind = "", tab = "place", layer = "values", view = 0, clock = 9000, playing = 0, dials = {}, cycles = {}, land = "", wanted = "";
 let D, G, city, numbers, edited = false, seed = 1, last = null, stats = null, ask = 0, busy = false, timer = 0, downloads = null, libraryReady = false;
-const worker = new Worker("worker.js?v=46");
+const worker = new Worker("worker.js?v=47");
 const state = () => ({ city: city.key, year: +$("year").value, path: $("path").value, seed, from: +$("from").value, years: +$("years").value, dials, cycles, layer, numbers: edited ? numbers : null });
 
 // ---- climate ----
@@ -115,7 +115,7 @@ const SINCE = 0.11;
  * Together they beat NOAA alone in 7 of 8 years for temperature, and past El Ninos alone over 45 years for rain. Elsewhere they did not help, so nothing changes there. data/europe.json: three monthly leans (deg C / 100), then rain (%).
  * In Australia five things share the January to March temperature lean equally: NOAA, Europe, the Bureau of Meteorology, the UK Met Office and past El Ninos (build/c3s_check.py). Chances made that way came true at least as often as claimed over 24 years, so the lean is not halved there. data/australia.json: three monthly leans from each of Europe, the Bureau and the UK. */
 let seasonal = null, europe = {}, aussie = {}, seasonalReady = null;
-const loadSeasonal = () => (seasonalReady ||= Promise.all(["data/outlook.json?v=46", "data/europe.json?v=46", "data/australia.json?v=46"].map(u => fetch(u).then(r => r.json()).catch(() => ({})))).then(j => { [seasonal, europe, aussie] = j; }));
+const loadSeasonal = () => (seasonalReady ||= Promise.all(["data/outlook.json?v=47", "data/europe.json?v=47", "data/australia.json?v=47"].map(u => fetch(u).then(r => r.json()).catch(() => ({})))).then(j => { [seasonal, europe, aussie] = j; }));
 function leans() {   // how far the outlooks push each month's temperature here, deg C
   const c = city.cycles && city.cycles.nino, past = OUTLOOK.nino.map((v, m) => (c ? v / OUTLOOK.unit * (c.max[m] + c.min[m]) / 2 : 0)), ready = seasonal || {}, id = ready[city.key] ? city.key : (D.cities.concat(AIR).reduce((a, p) => (kmBetween(p, city) < kmBetween(a, city) ? p : a))).key, f = ready[id], E = OUTLOOK.europe, e = E && europe[id], A = OUTLOOK.australia, home = A && f && aussie[id];
   const edge = Math.max(0, Math.min(1, (Math.abs(city.lat) - 20) / 7)), months = past.map((p, m) => { const at = k => OUTLOOK[k].near[m] * (1 - edge) + OUTLOOK[k].far[m] * edge, k = e ? E.months.indexOf(m) : -1, extra = SINCE * (city.warm.max[m] + city.warm.min[m]) / 2, five = home ? A.months.indexOf(m) : -1; if (five >= 0) return A.keep * (p + (f[m] / 100 - extra) + home.reduce((s, q) => s + q[five] / 100 - extra, 0)) / (2 + home.length) - p; const w = f && f[m] != null ? k < 0 ? at("trust") : at("trust") * edge + E.share * (1 - edge) : 0; const lean = p + (w ? w * (f[m] / 100 - extra - p) : 0) + (k < 0 ? 0 : E.share * (1 - edge) * (e[k] / 100 - extra - p)); return lean * at("keep") - p; });
@@ -386,7 +386,7 @@ function search(from = "find", to = "hits") {
 const BANDS = [["Freezing", 0, [58, 60, 140]], ["Very cold", 7, [66, 112, 190]], ["Cold", 13, [104, 165, 214]], ["Cool", 18, [160, 211, 205]], ["Comfortable", 24, [122, 186, 98]], ["Warm", 29, [247, 208, 84]], ["Hot", 35, [238, 128, 50]], ["Sweltering", 99, [172, 30, 46]]];   // each up to this many degrees
 const bandOf = t => BANDS.findIndex(b => t < b[1]);
 let PRINTS = null, SHAPE = null, rivals = null, rivalsFor = "", wall = "like";
-const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=46").then(r => r.json()), SHAPE || fetch("data/shape.json?v=46").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
+const loadPrints = () => Promise.all([PRINTS || fetch("data/prints.json?v=47").then(r => r.json()), SHAPE || fetch("data/shape.json?v=47").then(r => r.json())]).then(([p, s]) => { PRINTS = p; SHAPE = s; return true; }).catch(() => false);
 /* The usual temperature at each half hour, by the clock, for the middle of each month in year y. */
 function usual(c, y) {
   const n = c.numbers, g = growth(c, y), late = Math.round((n.noon - 12) * 2);
@@ -420,7 +420,7 @@ async function drawPrints() {
   $("printcards").innerHTML = list.map((k, i) => got[i] ? `<figure${i ? "" : ' class="me"'}><figcaption><b>${esc(rowOf(k).name.replace(/ \(.*/, ""))}</b>${i ? `<button data-off="${k}" aria-label="Remove ${esc(rowOf(k).name)}">×</button>` : ""}</figcaption><div class="print">${axes}<canvas role="img"></canvas></div><div class="months">${MON.map(m => `<span>${m[0]}</span>`).join("")}</div><p class="note"></p></figure>` : "").join("");
   [...$("printcards").querySelectorAll("figure")].forEach((f, n) => { const c = got.filter(Boolean)[n], s = paintPrint(f.querySelector("canvas"), c, y); f.querySelector("canvas").setAttribute("aria-label", BANDS.map((b, i) => [b[0], s[i]]).filter(b => b[1] > 0.01).map(b => `${b[0]} ${Math.round(100 * b[1])}%`).join(", ")); f.querySelector("p").textContent = most(s) + "."; });
   const now = y > NOW ? paintPrint(document.createElement("canvas"), city, NOW) : null, then = now && paintPrint(document.createElement("canvas"), city, y), pc = v => Math.round(100 * v) + "%";
-  $("printnote").textContent = now ? `In ${y} with ${{ ssp126: "strong cuts", ssp245: "the middle emissions path", ssp370: "high emissions", ssp585: "very high emissions" }[$("path").value]}, ${city.name} is usually hot or sweltering ${pc(then[6] + then[7])} of the time, against ${pc(now[6] + now[7])} now, and comfortable ${pc(then[4])}, against ${pc(now[4])}.` : "The dark lines are sunrise and sunset. Tap 2100 to see where the colours go as the world warms.";
+  $("printnote").textContent = now ? `In ${y} with ${{ ssp126: "strong cuts", ssp245: "the middle emissions path", high: "high emissions", ssp585: "very high emissions" }[$("path").value]}, ${city.name} is usually hot or sweltering ${pc(then[6] + then[7])} of the time, against ${pc(now[6] + now[7])} now, and comfortable ${pc(then[4])}, against ${pc(now[4])}.` : "The dark lines are sunrise and sunset. Tap 2100 to see where the colours go as the world warms.";
   $("addrival").hidden = list.length > 3; if ($("wallbox").open) drawWall();
 }
 async function drawWall() {
@@ -653,7 +653,7 @@ function drawFreak() {
   $("freakx").textContent = kind === "wet" ? `${mark} in ${runs === 1 ? "a day" : runs + " days"}` : kind === "hot" ? (runs === 1 ? `A day of ${mark}` : `${runs} days in a row of ${mark}`) : runs === 1 ? `A night of ${mark}` : `${runs} nights in a row of ${mark}`;
   $("freakrec").hidden = !rec || Math.abs(rec[0] - freak.x) < 0.05; if (rec) $("freakrec").textContent = `Use the ${kind === "wet" ? "wettest" : kind === "hot" ? "hottest" : "coldest"} measured: ${freakNum(rec[0])} ${kind === "wet" ? "mm" : "°C"}, ${rec[1]}`;
   const mean = city.warm.mean, P = Freak.past(city, 1951, 1980), g0 = growth(city, NOW), g1 = growth(city, 2050), now = { here: g0 * mean, world: g0 }, ahead = { here: g0 * mean, world: g1, from: Engine.changes(city, numbers, g0), to: Engine.changes(city, numbers, g1) };
-  const O = [P, now, ahead].map(w => Freak.odds(city, numbers, kind, runs, freak.x, w)), T = [["1951–1980", "your grandparents’ climate"], ["Now", "today’s climate"], ["2050", { ssp126: "with strong emission cuts", ssp245: "on a middle path", ssp370: "with high emissions", ssp585: "with very high emissions" }[$("path").value]]];
+  const O = [P, now, ahead].map(w => Freak.odds(city, numbers, kind, runs, freak.x, w)), T = [["1951–1980", "your grandparents’ climate"], ["Now", "today’s climate"], ["2050", { ssp126: "with strong emission cuts", ssp245: "on a middle path", high: "with high emissions", ssp585: "with very high emissions" }[$("path").value]]];
   $("freakodds").innerHTML = O.map((o, k) => `<div${k === 1 ? ' class="on"' : ""}><span>${T[k][0]}</span><b>${oneIn(o.p)}</b><small>${o.p > 0.4 ? "" : o.hi < 0.0015 ? "Even at best, about 1 in 1,000 or rarer." : `Could be 1 in ${freakYears(o.hi)} to ${o.lo < 0.001 ? "over 1,000" : "1 in " + freakYears(o.lo)}.`}</small><canvas width="150" height="240" role="img" aria-label="${Math.round(o.p * 1000)} of 1,000 possible years"></canvas></div>`).join("");
   const css = getComputedStyle(document.documentElement), ink = document.createElement("i"); document.body.append(ink); const col = v => { ink.style.color = `var(${v})`; return getComputedStyle(ink).color; }, on = col("--hot"), off = col("--line"); 
   if (!drawFreak.order) { let s = 77; const u = () => (s = (s * 16807) % 2147483647) / 2147483647; drawFreak.order = Array.from({ length: 1000 }, (_, q) => [u(), q]).sort((a, b) => a[0] - b[0]).map(v => v[1]); }
@@ -719,22 +719,22 @@ function warmedTo(c, y, path) {   // the smoothed level in any year: a straight 
 }
 function drawSince() {
   const S = city.since, box = $("since"); const none = !S || S.length < 60; $("nosince").hidden = !none; box.hidden = none; if (none) return;
-  const svg = $("sincechart"), last = 1949 + S.length, V = S.map(v => v / 100), paths = [["ssp370", "High emissions"], ["ssp126", "Strong cuts"]], tops = paths.map(([p]) => warmedTo(city, 2100, p)), lo = Math.floor(Math.min(...V, 0) * 2 - 0.2) / 2, hi = Math.ceil(Math.max(...V, ...tops) * 2 + 0.2) / 2;
+  const svg = $("sincechart"), last = 1949 + S.length, V = S.map(v => v / 100), paths = [["high", "High emissions"], ["ssp126", "Strong cuts"]], tops = paths.map(([p]) => warmedTo(city, 2100, p)), lo = Math.floor(Math.min(...V, 0) * 2 - 0.2) / 2, hi = Math.ceil(Math.max(...V, ...tops) * 2 + 0.2) / 2;
   const f = frame(svg, 1949, 2101, lo, hi, { left: 40, right: 12, step: hi - lo > 7 ? 2 : 1 }), w = (f.X(2) - f.X(1)), most = Math.max(...V.map(Math.abs));
   const bars = V.map((v, i) => `<rect x="${(f.X(1950 + i) - w * 0.42).toFixed(1)}" width="${(w * 0.84).toFixed(1)}" y="${f.Y(Math.max(v, 0)).toFixed(1)}" height="${Math.max(0.6, Math.abs(f.Y(v) - f.Y(0))).toFixed(1)}" fill="${v < 0 ? "var(--cool)" : "var(--hot)"}" opacity="${(0.35 + 0.65 * Math.abs(v) / most).toFixed(2)}"/>`).join("");
   const run = p => { const o = []; for (let y = last - 4; y <= 2100; y++) o.push([f.X(y), f.Y(warmedTo(city, Math.max(y, last + 1), p))]); return o.slice(5); };
   const mark = born ? `<line x1="${f.X(born)}" x2="${f.X(born)}" y1="14" y2="${f.base - 20}" stroke="var(--ink)" stroke-dasharray="4 4"/><text class="b" x="${f.X(born) + (born > 2000 ? -6 : 6)}" y="26" text-anchor="${born > 2000 ? "end" : "start"}">${born}: you</text>` : "";
-  svg.innerHTML = f.s + bars + `<line x1="${f.X(1949)}" x2="${f.X(2101)}" y1="${f.Y(0)}" y2="${f.Y(0)}" stroke="var(--soft)"/>` + line(run("ssp370"), "var(--hot)", 3) + line(run("ssp126"), "var(--ink)", 3, 'stroke-dasharray="7 5"') + paths.map(([, name], i) => `<text class="b" x="${f.X(2099)}" y="${f.Y(tops[i]) + (i ? 20 : -9)}" text-anchor="end">${name}</text>`).join("") + [1950, 1975, 2000, 2025, 2050, 2075, 2100].filter((_, i) => f.w > 480 || i % 2 === 0).map(y => `<text x="${f.X(y)}" y="${f.base}" text-anchor="${y === 2100 ? "end" : y === 1950 ? "start" : "middle"}">${y}</text>`).join("") + mark + `<line id="sinceat" y1="14" y2="${f.base - 20}" stroke="var(--soft)" visibility="hidden"/>`;
+  svg.innerHTML = f.s + bars + `<line x1="${f.X(1949)}" x2="${f.X(2101)}" y1="${f.Y(0)}" y2="${f.Y(0)}" stroke="var(--soft)"/>` + line(run("high"), "var(--hot)", 3) + line(run("ssp126"), "var(--ink)", 3, 'stroke-dasharray="7 5"') + paths.map(([, name], i) => `<text class="b" x="${f.X(2099)}" y="${f.Y(tops[i]) + (i ? 20 : -9)}" text-anchor="end">${name}</text>`).join("") + [1950, 1975, 2000, 2025, 2050, 2075, 2100].filter((_, i) => f.w > 480 || i % 2 === 0).map(y => `<text x="${f.X(y)}" y="${f.base}" text-anchor="${y === 2100 ? "end" : y === 1950 ? "start" : "middle"}">${y}</text>`).join("") + mark + `<line id="sinceat" y1="14" y2="${f.base - 20}" stroke="var(--soft)" visibility="hidden"/>`;
   $("sincehead").textContent = `${city.name} since 1950`;
   const ten = V.slice(-10).reduce((a, b) => a + b, 0) / 10, order = V.map((v, i) => [v, 1950 + i]).sort((a, b) => b[0] - a[0]), late = order.slice(0, 10).filter(x => x[1] >= 2005).length;
   let t = `The years ${last - 9} to ${last} were ${deg1(ten)} ${ten < 0 ? "cooler" : "warmer"} than the average of 1951 to 1980. The warmest was ${order[0][1]}${late >= 6 ? `, and ${late === 10 ? "all ten" : `${late} of the ten`} warmest have come since 2005` : ""}.`;
   if (born) {
     const now = warmedTo(city, NOW, "ssp245"), then = warmedTo(city, born), d = now - then, old = born + 80, a = NOW - born; t = a < 8 ? `You were born into a ${city.name} that was already ${deg1(then)} warmer than the average of 1951 to 1980.` : `Since you were born, a usual year in ${city.name} has ${Math.abs(d) < 0.05 ? "hardly changed" : `become about ${deg1(d)} ${d < 0 ? "cooler" : "warmer"}`}.`;
-    if (old > NOW + 4 && old <= 2100) { const x = warmedTo(city, old, "ssp126") - now, y = warmedTo(city, old, "ssp370") - now; t += ` By the time you turn 80, in ${old}, it could be another ${deg1(y)} warmer with high emissions, or ${x < 0.05 ? "about the same as now" : `${deg1(x)} warmer`} with strong cuts.`; }
+    if (old > NOW + 4 && old <= 2100) { const x = warmedTo(city, old, "ssp126") - now, y = warmedTo(city, old, "high") - now; t += ` By the time you turn 80, in ${old}, it could be another ${deg1(y)} warmer with high emissions, or ${x < 0.05 ? "about the same as now" : `${deg1(x)} warmer`} with strong cuts.`; }
   }
   $("sincetext").textContent = t;
   $("sincekey").textContent = "Each bar is one year’s average temperature against the average of 1951 to 1980, °C. Lines show the middle estimate for two paths the world could take. Real years will jump around them.";
-  svg.onpointermove = svg.onpointerdown = e => { const r = svg.getBoundingClientRect(), y = Math.max(1950, Math.min(2100, Math.round(1949 + (e.clientX - r.left - f.X(1949)) / w))), L = $("sinceat"); L.setAttribute("x1", f.X(y)); L.setAttribute("x2", f.X(y)); L.setAttribute("visibility", "visible"); const s = v => `${v < 0 ? "−" : "+"}${deg1(v)}`; $("sincesay").textContent = y <= last ? `${y}: ${s(V[y - 1950])}` : `${y}: ${s(warmedTo(city, y, "ssp126"))} with strong cuts, ${s(warmedTo(city, y, "ssp370"))} with high emissions`; };
+  svg.onpointermove = svg.onpointerdown = e => { const r = svg.getBoundingClientRect(), y = Math.max(1950, Math.min(2100, Math.round(1949 + (e.clientX - r.left - f.X(1949)) / w))), L = $("sinceat"); L.setAttribute("x1", f.X(y)); L.setAttribute("x2", f.X(y)); L.setAttribute("visibility", "visible"); const s = v => `${v < 0 ? "−" : "+"}${deg1(v)}`; $("sincesay").textContent = y <= last ? `${y}: ${s(V[y - 1950])}` : `${y}: ${s(warmedTo(city, y, "ssp126"))} with strong cuts, ${s(warmedTo(city, y, "high"))} with high emissions`; };
 }
 function drawObs() {
   const svg = $("obs"), H = city.history, Y = H.years; $("obshead").textContent = "Measured so far in " + city.name;
@@ -793,7 +793,7 @@ const TABS = { place: "Place", weather: "Weather", climate: "Climate", past: "Pa
 const EXPERT = ["setup", "spread", "degree", "refs", "files", "method"], isExpert = t => EXPERT.includes(t); let expert = null, past = null;
 let TW = null;
 let TW2 = null;
-const loadTwins = () => (TW ||= fetch("data/twins.json?v=46").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v, hot: j.hot, cold: j.cold, rec: j.rec }; }).catch(() => (TW = null)));
+const loadTwins = () => (TW ||= fetch("data/twins.json?v=47").then(r => r.json()).then(j => { const s = atob(j.base64), v = new Int8Array(s.length); for (let i = 0; i < s.length; i++) v[i] = s.charCodeAt(i); return { keys: j.keys, v, hot: j.hot, cold: j.cold, rec: j.rec }; }).catch(() => (TW = null)));
 /* Climate twins: the places whose months of highs, lows and rain today are closest to what is projected here. Months are counted from midwinter, so hemispheres can match. */
 const kmBetween = (a, b) => { const q = Math.PI / 180, c = Math.sin(a.lat * q) * Math.sin(b.lat * q) + Math.cos(a.lat * q) * Math.cos(b.lat * q) * Math.cos((a.lon - b.lon) * q); return 6371 * Math.acos(Math.max(-1, Math.min(1, c))); };
 const fullName = c => [c.name.replace(/ \(.*/, ""), c.state, c.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
@@ -893,7 +893,7 @@ function meet(pick) {
   if (pick === "hot") days = days.sort((a, b) => FD.then.hi[b] - FD.then.hi[a]).slice(0, Math.max(1, Math.round(days.length / 20)));
   fday = days[Math.floor(Math.random() * days.length)]; drawFutureDay();
 }
-const pathName = () => ({ ssp126: "strong cuts", ssp245: "a middle path", ssp370: "high emissions", ssp585: "very high emissions" })[FD.path];
+const pathName = () => ({ ssp126: "strong cuts", ssp245: "a middle path", high: "high emissions", ssp585: "very high emissions" })[FD.path];
 function drawFutureDay() {
   const T = FD.then, N = FD.now, d = fday, hi = T.hi[d], lo = T.lo[d], was = N.hi[d], wet = T.wet[d], m = FD.month[d], date = FD.date(d), when = `${date.getUTCDate()} ${LONGMON[m]} ${FD.year}`;
   let nowDays = 0, thenDays = 0; FD.month.forEach((v, i) => { if (v === m) { nowDays += N.hi[i] >= hi; thenDays += T.hi[i] >= hi; } }); nowDays /= FD.years; thenDays /= FD.years;
@@ -960,7 +960,7 @@ function address(push) {   // the address holds the place, tab and year, so a li
   if (!city) return; const h = "#" + [wanted || city.key, page === Object.keys(PAGES[tab])[0] ? tab : tab + "." + page, ...(tab === "past" && past ? past.part() : []), ...(guess ? ["guess"] : +$("year").value > NOW ? [$("year").value, $("path").value] : []), ...(seed > 1 ? ["w" + seed] : [])].join("/");
   if (h !== location.hash) try { history[push ? "pushState" : "replaceState"](null, "", h); } catch (e) {}
 }
-function readAddress() { const [c, tp = "", ...q] = location.hash.slice(1).split("/"), [t, pg] = tp.split("."), w = q.find(x => /^w\d{1,6}$/.test(x)), o = q.includes("guess") && !!PAGES.whatif.guess, [y, p] = o ? [OUTLOOK.year] : q.filter(x => x !== w && !/-/.test(x)); return { o, c, t, g: PAGES[t] && PAGES[t][pg] ? pg : "", w: w ? Math.max(1, +w.slice(1)) : 1, y: +y >= NOW && +y <= 2150 ? +y : NOW, p: PATHS[p] ? p : "ssp245" }; }
+function readAddress() { const [c, tp = "", ...q] = location.hash.slice(1).split("/"), [t, pg] = tp.split("."), w = q.find(x => /^w\d{1,6}$/.test(x)), o = q.includes("guess") && !!PAGES.whatif.guess, [y, p] = o ? [OUTLOOK.year] : q.filter(x => x !== w && !/-/.test(x)); return { o, c, t, g: PAGES[t] && PAGES[t][pg] ? pg : "", w: w ? Math.max(1, +w.slice(1)) : 1, y: +y >= NOW && +y <= 2150 ? +y : NOW, p: PATHS[p] ? p : p === "ssp370" ? "high" : "ssp245" }; }
 function named() {   // keeps the year box, the slider and the reminder bar in step
   const y = +$("year").value, S = [NOW, ...[2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100, 2125, 2150].filter(v => v > NOW)]; if (!S.includes(y)) S.push(y); S.sort((a, b) => a - b);
   $("when").innerHTML = S.map(v => `<option value="${v}"${v === y ? " selected" : ""}>${v === NOW ? `${v}, like now` : v === OUTLOOK.year && guess ? `${v}, best guess` : v}</option>`).join(""); $("yearout").value = y === NOW ? "This year" : y;
@@ -971,7 +971,7 @@ function named() {   // keeps the year box, the slider and the reminder bar in s
 let lent = false;   // true while the page, not the visitor, chose 2050
 function setYear(y, wait = 0, ours = false) { lent = ours; kind = ""; if (guess) { guess = false; drawGuess(); drawMixer(); } $("year").value = y; named(); address(); drawWorld(); drawClimate(); drawTwins(); request(wait); }
 let AIR = [], PLACES = {}, ALL = [];                             // airports, and every place on the page
-const airReady = fetch("data/airports.json?v=46").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
+const airReady = fetch("data/airports.json?v=47").then(r => r.json()).then(a => { a.forEach(x => (PLACES[x[0]] = `${x[1]}, ${x[3]}`)); AIR = a.map(([key, name, state, country, lat, lon, pace, airport]) => ({ key, name, state, country, lat, lon, pace, airport, air: true })); }).catch(() => {});
 /* Which places lend this one their days, most used first. */
 async function drawBorrow() {
   await airReady; const c = city, sum = {}; numbers.near.flat().forEach(([id, w]) => { const k = id.split("-")[0]; sum[k] = (sum[k] || 0) + w; });
@@ -1003,7 +1003,7 @@ function drawReport() { const m = city && MINE.find(x => x.row.key === city.key)
 const opened = f => (/\.gz$/i.test(f.name) ? new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text() : f.text());
 /* A real file to try: five years of hourly readings from Geraldton Airport. */
 async function trySample() {
-  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=46"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
+  if (making) return; $("stnote").textContent = "Fetching the sample…"; let text; try { const r = await fetch("data/sample-station.csv?v=47"); if (!r.ok) throw 0; text = await r.text(); } catch (e) { $("stnote").textContent = "The sample could not be loaded. Check the connection and try again."; return; }
   $("stname").value = "Geraldton sample"; $("stlat").value = "-28.80"; $("stlon").value = "114.70"; for (const k of ["stclock", "stunit", "stwind"]) $(k).value = ""; makeStation(text);
 }
 async function makeStation(sample) {
@@ -1085,7 +1085,7 @@ async function hand(name, text, type) {
     else { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   } catch (e) { $("msg").textContent = "The file was not saved."; }
 }
-const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=46` : `data/city/${key}.json?v=46`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
+const fetchCity = key => (store[key] ||= fetch(rowOf(key).air ? `data/air/${key}.json?v=47` : `data/city/${key}.json?v=47`).then(r => { if (!r.ok) throw new Error(key); return r.json(); }).then(o => (rowOf(key).air ? dress(o, rowOf(key)) : o)).catch(e => { delete store[key]; throw e; }));
 async function setCity(key, keep) {
   if (!rowOf(key)) await airReady; if (!rowOf(key)) { key = "singapore"; keep = null; }
   wanted = key; $("city").value = rowOf(key).air ? "" : key; let next;
@@ -1119,7 +1119,7 @@ function startExpert() {
 }
 
 async function start() {
-  [D, G, season.official] = await Promise.all(["data/cities.json?v=46", "data/gmst.json", "data/official.json?v=46"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+  [D, G, season.official] = await Promise.all(["data/cities.json?v=47", "data/gmst.json?v=47", "data/official.json?v=47"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
   Object.assign(OUTLOOK, season.official.outlook); if (Date.now() > Date.parse(season.official.ends) + 864e5) delete PAGES.future.season;   // that season is over
   const regions = [...new Set(D.cities.map(c => c.region))].sort();
   $("city").innerHTML = regions.map(g => `<optgroup label="${esc(g)}">${D.cities.filter(c => c.region === g).sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}">${esc(c.name)}, ${esc(c.country)}</option>`).join("")}</optgroup>`).join("").replaceAll(">Singapore, Singapore<", ">Singapore<").replaceAll(">Kuwait City, Kuwait<", ">Kuwait City<");
@@ -1130,7 +1130,7 @@ async function start() {
   let kept = "singapore"; try { kept = localStorage.getItem("city") || kept; } catch (e) {}
   $("year").min = NOW; const A = readAddress(); if (A.c) kept = A.c; $("year").value = A.y; $("path").value = A.p; seed = A.w; guess = A.o;
   startExpert(); past = makePast({ $, esc, frame, hand, now: NOW, version: 38, city: () => city, page: () => page, address: () => address(), go: p => show("past", true, p) }); past.fromAddress(); const boot = s => {
-    if (s && s.city) { $("year").value = s.year; $("path").value = s.path; seed = s.seed; $("from").value = s.from; $("years").value = s.years || 1; dials = s.dials || {}; cycles = s.cycles || {}; layer = LAYERS[s.layer] ? s.layer : "values"; }
+    if (s && s.city) { $("year").value = s.year; $("path").value = PATHS[s.path] ? s.path : "high"; seed = s.seed; $("from").value = s.from; $("years").value = s.years || 1; dials = s.dials || {}; cycles = s.cycles || {}; layer = LAYERS[s.layer] ? s.layer : "values"; }
     drawLayers(); drawDials(); drawMixer(); clock = (+$("from").value + 7) * 48 + 28;
     named(); show(A.t, false, A.g); setCity(s && s.city || kept, s && s.numbers);
   };
